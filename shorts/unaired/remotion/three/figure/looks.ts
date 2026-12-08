@@ -1,0 +1,235 @@
+// The figure book: how each character is drawn as a stick figure, taken from the "look" block of
+// their sheet in bible/characters/. Heights and districts come from cast.json; tributes without a
+// sheet come from bible/roster23.csv (tools/styleboard.mjs checks this book against both).
+import castFile from '../../../bible/characters/cast.json';
+import type { Build, Pose } from './rig';
+
+export type Hair =
+  | 'fringe-flick'
+  | 'flat-crown'
+  | 'spikes3'
+  | 'loop'
+  | 'tail'
+  | 'braids2'
+  | 'cowlick'
+  | 'bun'
+  | 'swept'
+  | 'topknot'
+  | 'crest'
+  | 'bowl'
+  | 'pigtails'
+  | 'curls'
+  | 'none';
+
+export type Kit =
+  | 'key' // Tally: father's brass pump key on a cord (district 5 glint)
+  | 'rag-knot' // Tor: dust rag knotted at the throat
+  | 'chalk-cuffs' // Tor: red chalk on both cuffs
+  | 'scarf-trail' // Ivo: long thin scarf trailing behind
+  | 'thread-wrist' // Ivo: hank of violet thread round the wrist
+  | 'brooch' // Cameo: brooch on the left collar
+  | 'axe' // Ansel: axe slung across the back
+  | 'bandana' // Merle: bandana at the throat
+  | 'cowbell' // Merle: silent cowbell at the belt
+  | 'scarf-wool' // Wynn: father's grey wool scarf, far too big
+  | 'wick-tin' // Wynn: lamp-wick tin, her colour light
+  | 'coal-cheeks' // Wynn: coal dust on her cheeks
+  | 'headscarf' // Margit
+  | 'apron' // Margit
+  | 'glove-right' // Hollis: one lineman's glove, right hand
+  | 'bow' // Tertius: an enormous bow at the neck
+  | 'card-case' // Tertius: lacquered card case in the left hand
+  | 'coat' // a long coat (Archivist to the ankles; Davin his father's, to the knee)
+  | 'hood' // the Archivist's hood, always up
+  | 'cord-left' // the Archivist's braided cord at the left wrist
+  | 'satchel' // the Archivist's satchel of reel cans, right hip
+  | 'pig-ties'; // Nim: ties on her pigtails
+
+export type Look = {
+  id: string;
+  name: string;
+  district: string; // colour key: '1'..'12' or 'Capitol'
+  heightCm: number;
+  build: Omit<Build, 'height'>;
+  hair: Hair;
+  hairTone?: 'paper' | 'ash' | 'dark';
+  kit: Kit[];
+  /** Resting posture from the sheet, before acting and breathing. */
+  posture: Pose;
+  /** Brow tube weight: 1 is normal, heavier brows read from further away. */
+  brow: number;
+  /** A small split in the LEFT brow (never mirrored). */
+  split?: boolean;
+  /** Coat colour and length (fraction of height from the shoulders down). */
+  coat?: { tone: string; to: number };
+  /** Breaths per minute at rest. */
+  breath?: number;
+};
+
+type Sheet = { id: string; name: string; district: string; look: { height_cm: number; colour: string } };
+const sheets: Sheet[] = (castFile as { cast: Sheet[] }).cast;
+const sheet = (id: string) => {
+  const s = sheets.find((c) => c.id === id);
+  if (!s) throw new Error(`No sheet for ${id}`);
+  return s;
+};
+const fromSheet = (id: string, rest: Omit<Look, 'id' | 'name' | 'district' | 'heightCm'>): Look => {
+  const s = sheet(id);
+  return { id, name: s.name, district: s.look.colour, heightCm: s.look.height_cm, ...rest };
+};
+
+// Poses that recur.
+export const HANDS_ON_HIPS: Pose = {
+  armL: { out: 0.75, fwd: -0.2, bend: 1.4, twist: 1.55 },
+  armR: { out: 0.75, fwd: -0.2, bend: 1.4, twist: 1.55 },
+};
+export const ARMS_FOLDED: Pose = {
+  armL: { out: 0.12, fwd: 0.35, bend: 1.9, twist: 1.45 },
+  armR: { out: 0.1, fwd: 0.32, bend: 1.95, twist: 1.45 },
+};
+export const HANDS_CLASPED: Pose = {
+  armL: { out: 0.05, fwd: 0.22, bend: 1.05, twist: 1.35 },
+  armR: { out: 0.05, fwd: 0.22, bend: 1.05, twist: 1.35 },
+};
+
+export const BOOK: Record<string, Look> = {
+  'tally-brenn': fromSheet('tally-brenn', {
+    // Slightly hunched, head tilted forward as if listening for a machine.
+    build: { shoulder: 0.094, limb: 0.0105 },
+    hair: 'fringe-flick',
+    kit: ['key'],
+    posture: { lean: 0.1, head: { pitch: 0.2, roll: 0.06 }, shoulders: { fwd: 0.012, raise: -0.004 }, armR: { fwd: 0.06, bend: 0.25 } },
+    brow: 1.05,
+    breath: 16,
+  }),
+  'tor-ashlar': fromSheet('tor-ashlar', {
+    // Upright but with the head bowed, weight back on his heels. Broad square shoulders.
+    build: { shoulder: 0.126, hip: 0.058, limb: 0.0125, slope: 0.01 },
+    hair: 'flat-crown',
+    kit: ['rag-knot', 'chalk-cuffs'],
+    posture: { lean: -0.05, head: { pitch: 0.26 }, armL: { out: 0.1, bend: 0.2 }, armR: { out: 0.1, bend: 0.2 } },
+    brow: 1.5,
+    breath: 11,
+  }),
+  'ivo-sett': fromSheet('ivo-sett', {
+    // Loose and restless; his hands are always busy.
+    build: { shoulder: 0.095, limb: 0.0098 },
+    hair: 'spikes3',
+    kit: ['scarf-trail', 'thread-wrist'],
+    posture: { side: 0.05, sway: 0.012, head: { roll: -0.08, pitch: -0.04 }, armL: { fwd: 0.55, out: 0.1, bend: 1.5, twist: 0.9 }, armR: { fwd: 0.45, out: 0.12, bend: 1.7, twist: 1.0 }, legR: { bend: 0.18, fwd: 0.06 } },
+    brow: 0.95,
+    breath: 18,
+  }),
+  'cameo-vane': fromSheet('cameo-vane', {
+    // Very upright, chin high, shoulders back: always posed.
+    build: { shoulder: 0.098, limb: 0.0098 },
+    hair: 'loop',
+    kit: ['brooch'],
+    posture: { lean: -0.06, head: { pitch: -0.14, yaw: 0.1 }, shoulders: { fwd: -0.012, raise: 0.004 }, armL: { out: 0.16, bend: 0.3 }, armR: { fwd: 0.1, out: 0.12, bend: 0.5 }, legL: { fwd: 0.08, out: 0.06, bend: 0.12 } },
+    brow: 0.7,
+    breath: 13,
+  }),
+  'ansel-kerf': fromSheet('ansel-kerf', {
+    // Lanky, long arms, a slight stoop from ducking branches.
+    build: { shoulder: 0.104, limb: 0.0106, arms: 1.12 },
+    hair: 'tail',
+    kit: ['axe'],
+    posture: { lean: 0.12, head: { pitch: 0.12 }, shoulders: { fwd: 0.012 }, armL: { out: 0.05, bend: 0.1 }, armR: { out: 0.05, bend: 0.1 } },
+    brow: 1.05,
+    breath: 12,
+  }),
+  'merle-fold': fromSheet('merle-fold', {
+    // Wide stance, hands on hips. Slight right-leg limp.
+    build: { shoulder: 0.104, hip: 0.058, limb: 0.0112 },
+    hair: 'braids2',
+    kit: ['bandana', 'cowbell'],
+    posture: { ...HANDS_ON_HIPS, sway: 0.01, legL: { out: 0.16 }, legR: { out: 0.14, bend: 0.06 }, head: { pitch: -0.05 } },
+    brow: 1.0,
+    breath: 13,
+  }),
+  'wynn-davey': fromSheet('wynn-davey', {
+    // Crouched, low and quick. Coal dust on her cheeks. Her father's scarf, far too big.
+    build: { shoulder: 0.09, limb: 0.0105, head: 0.074 },
+    hair: 'cowlick',
+    kit: ['scarf-wool', 'wick-tin', 'coal-cheeks'],
+    posture: { crouch: 0.32, lean: 0.1, head: { pitch: -0.1 }, armL: { fwd: 0.35, bend: 0.9 }, armR: { fwd: 0.5, out: 0.1, bend: 1.2, twist: 0.4 } },
+    brow: 1.35,
+    breath: 20,
+  }),
+  'margit-brenn': fromSheet('margit-brenn', {
+    // Straight back, arms folded. A headscarf; a tight bun under it.
+    build: { shoulder: 0.098, limb: 0.0105 },
+    hair: 'bun',
+    kit: ['headscarf', 'apron'],
+    posture: { ...ARMS_FOLDED, lean: -0.01, head: { pitch: 0.05 } },
+    brow: 1.0,
+    breath: 12,
+  }),
+  'hollis-vale': fromSheet('hollis-vale', {
+    // Leans on walls and doorframes. Slight left-leg limp. One glove, right hand.
+    build: { shoulder: 0.104, limb: 0.0105 },
+    hair: 'swept',
+    hairTone: 'ash',
+    kit: ['glove-right'],
+    posture: { side: -0.07, sway: -0.02, lean: 0.02, head: { roll: 0.08 }, legL: { bend: 0.22, fwd: 0.1 }, armR: { fwd: 0.2, out: 0.2, bend: 0.4 } },
+    brow: 1.0,
+    breath: 11,
+  }),
+  'tertius-bloom': fromSheet('tertius-bloom', {
+    // Springy, up on his toes. A perfect round topknot. An enormous bow at the neck.
+    build: { shoulder: 0.098, limb: 0.0098 },
+    hair: 'topknot',
+    kit: ['bow', 'card-case'],
+    posture: { toes: 0.5, lean: -0.03, head: { pitch: -0.06 }, armL: { fwd: 0.5, out: 0.08, bend: 1.3, twist: 0.6 }, armR: { out: 0.25, bend: 0.5 } },
+    brow: 0.75,
+    breath: 15,
+  }),
+  // Nim at eight (TY23): 0.62 on the cast scale, half Tally's height, a child's head.
+  'nim-brenn@8': {
+    id: 'nim-brenn',
+    name: 'Nim Brenn',
+    district: '5',
+    heightCm: Math.round(0.62 * 170),
+    build: { shoulder: 0.1, limb: 0.0125, head: 0.092 },
+    hair: 'pigtails',
+    kit: ['pig-ties'],
+    posture: { toes: 0.15, head: { pitch: -0.18 }, armL: { fwd: 0.25, bend: 0.6 }, armR: { fwd: 0.6, out: 0.3, bend: 0.4 } },
+    brow: 1.1,
+    breath: 22,
+  },
+  // Davin Strake, 13, District 5: roster23.csv ("Bowl cut; his father's coat, sleeves rolled four times").
+  'davin-strake': {
+    id: 'davin-strake',
+    name: 'Davin Strake',
+    district: '5',
+    heightCm: 150,
+    build: { shoulder: 0.092, limb: 0.0108, head: 0.077 },
+    hair: 'bowl',
+    kit: ['coat'],
+    coat: { tone: '#4A4A50', to: 0.56 },
+    posture: { lean: 0.03, head: { pitch: 0.05 }, armL: { bend: 0.3 }, armR: { bend: 0.3 } },
+    brow: 1.05,
+    breath: 18,
+  },
+  // The Archivist: not one of the thirty. Height is set per sighting (seasons.md); 0.97 in TY23.
+  archivist: {
+    id: 'archivist',
+    name: 'The Archivist',
+    district: 'Capitol',
+    heightCm: Math.round(0.97 * 170),
+    build: { shoulder: 0.098, limb: 0.0102 },
+    hair: 'none',
+    kit: ['coat', 'hood', 'cord-left', 'satchel'],
+    coat: { tone: '#3B3B41', to: 0.93 },
+    posture: { head: { pitch: 0.08 }, armL: { fwd: 0.12, out: 0.06, bend: 0.35 }, armR: { out: 0.08, bend: 0.2 } },
+    brow: 1.0,
+    split: true,
+    breath: 7,
+  },
+};
+
+export const look = (key: string): Look => {
+  const l = BOOK[key];
+  if (!l) throw new Error(`No figure-book entry for ${key}`);
+  return l;
+};

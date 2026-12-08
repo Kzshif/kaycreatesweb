@@ -1,0 +1,491 @@
+// A stick figure that lives in the 3D world: paper-white tubes that catch light and cast shadows,
+// a head with brows only (never eyes), one hair tuft, and the one object or garment that makes the
+// silhouette readable at a glance, lit in the district colour. Breathing and weight shifts come
+// from the frame number, so every render of a frame is identical.
+import React, { useMemo } from 'react';
+import { useCurrentFrame } from 'remotion';
+import * as THREE from 'three';
+import { C, districtHex, mix } from '../../kit/tokens';
+import { hash } from '../../kit/noise';
+import { add, layer, len, norm, Pose, qRot, scale, solve, sub, V, type Brows, type Skeleton } from './rig';
+import { look as getLook, type Look } from './looks';
+
+// Shared unit geometry: every tube and ball is one of these, scaled. No geometry is rebuilt per frame.
+const CYL = new THREE.CylinderGeometry(1, 1, 1, 12, 1, false);
+const BALL = new THREE.SphereGeometry(1, 20, 14);
+const HEAD = new THREE.SphereGeometry(1, 48, 32);
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+const UP = new THREE.Vector3(0, 1, 0);
+// An axe head in units of the figure's height: a wedge that flares to the bit.
+const AXE = (() => {
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.012, 0.012);
+  sh.lineTo(0.03, 0.016);
+  sh.quadraticCurveTo(0.068, 0.034, 0.072, 0.0);
+  sh.quadraticCurveTo(0.068, -0.034, 0.03, -0.016);
+  sh.lineTo(-0.012, -0.012);
+  sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: false });
+  g.translate(0, 0, -0.004);
+  return g;
+})();
+
+const quatTo = (d: V) => new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...norm(d)));
+
+type Mat = THREE.Material;
+
+/** A tube from a to b with round ends. */
+const Tube: React.FC<{ a: V; b: V; r: number; mat: Mat; ends?: boolean; shadow?: boolean }> = ({ a, b, r, mat, ends = true, shadow = true }) => {
+  const d = sub(b, a);
+  const l = Math.max(len(d), 1e-4);
+  return (
+    <>
+      <mesh geometry={CYL} material={mat} position={add(a, scale(d, 0.5))} quaternion={quatTo(d)} scale={[r, l, r]} castShadow={shadow} receiveShadow />
+      {ends ? (
+        <>
+          <mesh geometry={BALL} material={mat} position={a} scale={r} castShadow={shadow} />
+          <mesh geometry={BALL} material={mat} position={b} scale={r} castShadow={shadow} />
+        </>
+      ) : null}
+    </>
+  );
+};
+
+/** A tube through several points (Catmull-Rom), for scarves, cords and hair. */
+const Strand: React.FC<{ pts: V[]; r: number; mat: Mat; seg?: number; shadow?: boolean }> = ({ pts, r, mat, seg = 24, shadow = true }) => {
+  const geo = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    return new THREE.TubeGeometry(curve, seg, r, 8, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(pts), r, seg]);
+  const tip = pts[pts.length - 1];
+  return (
+    <>
+      <mesh geometry={geo} material={mat} castShadow={shadow} receiveShadow />
+      <mesh geometry={BALL} material={mat} position={pts[0]} scale={r} castShadow={shadow} />
+      <mesh geometry={BALL} material={mat} position={tip} scale={r} castShadow={shadow} />
+    </>
+  );
+};
+
+type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat };
+
+const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
+  useMemo(() => {
+    const paper = new THREE.MeshStandardMaterial({ color: C.parchment, roughness: 0.8, metalness: 0, emissive: new THREE.Color(C.parchment), emissiveIntensity: glow });
+    const hairTone = lk.hairTone === 'ash' ? '#9C9A94' : lk.hairTone === 'dark' ? '#5E5C58' : '#D9D0BB';
+    const hair = new THREE.MeshStandardMaterial({ color: hairTone, roughness: 0.85, emissive: new THREE.Color(hairTone), emissiveIntensity: glow * 0.8 });
+    const ink = new THREE.MeshStandardMaterial({ color: '#141416', roughness: 0.95 });
+    const accent = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.6, emissive: new THREE.Color(accentHex), emissiveIntensity: 0.55 });
+    const glint = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3, metalness: 0.3, emissive: new THREE.Color(accentHex), emissiveIntensity: 3.2, toneMapped: false });
+    const cloth = new THREE.MeshStandardMaterial({ color: lk.coat?.tone ?? '#3B3B41', roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
+    const dark = new THREE.MeshStandardMaterial({ color: '#2A2A2F', roughness: 0.7 });
+    const wool = new THREE.MeshStandardMaterial({ color: '#77777C', roughness: 1, flatShading: true });
+    const metal = new THREE.MeshStandardMaterial({ color: '#8C8C92', roughness: 0.4, metalness: 0.7 });
+    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal };
+  }, [lk, glow, accentHex]);
+
+// ------------------------------------------------------------------ the face: brows only
+const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; split: boolean; mat: Mat }> = ({ b, r, weight, arch, split, mat }) => {
+  const on = (x: number, y: number): V => {
+    const z = Math.sqrt(Math.max(0.04, 1.03 * 1.03 - x * x - y * y));
+    return [x * r, y * r, z * r];
+  };
+  const out: React.ReactNode[] = [];
+  for (const s of [1, -1] as const) {
+    const lift = (b.lift ?? 0) * 0.13;
+    const fur = b.furrow ?? 0;
+    const y0 = 0.4 + lift + (b.asym ?? 0) * 0.11 * s;
+    const xi = s * (0.13 - fur * 0.04);
+    const xo = s * 0.62;
+    const yi = y0 + (b.inner ?? 0) * 0.17 - fur * 0.06;
+    const yo = y0 + (b.outer ?? 0) * 0.14;
+    const xm = (xi + xo) / 2;
+    const ym = (yi + yo) / 2 + arch * 0.07;
+    const w = 0.062 * weight * r;
+    const pi = on(xi, yi);
+    const pm = on(xm, ym);
+    const po = on(xo, yo);
+    if (split && s === 1) {
+      // The split in the left brow: a clean gap a little outside its middle. Never mirrored.
+      const g1 = on(xm + 0.02, ym - 0.004);
+      const g2 = on(xm + 0.11, (ym + yo) / 2 + 0.005);
+      out.push(<Tube key="l1" a={pi} b={pm} r={w} mat={mat} shadow={false} />, <Tube key="l2" a={pm} b={g1} r={w} mat={mat} shadow={false} />, <Tube key="l3" a={g2} b={po} r={w} mat={mat} shadow={false} />);
+    } else {
+      out.push(<Tube key={`b${s}a`} a={pi} b={pm} r={w} mat={mat} shadow={false} />, <Tube key={`b${s}b`} a={pm} b={po} r={w} mat={mat} shadow={false} />);
+    }
+  }
+  return <>{out}</>;
+};
+
+// ------------------------------------------------------------------ hair, in head space (units of r)
+const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number }> = ({ kind, r, mats }) => {
+  const s = (p: V, k = 1.04): V => scale(norm(p), r * k); // a point on (just above) the skull
+  const m = mats.hair;
+  switch (kind) {
+    case 'fringe-flick': // short straight fringe ending in one flick to the right (the figure's right is -X)
+      return <Strand pts={[s([0.66, 0.6, 0.42]), s([0.32, 0.72, 0.62]), s([-0.04, 0.72, 0.7]), s([-0.42, 0.66, 0.62]), s([-0.7, 0.56, 0.42], 1.06), s([-0.92, 0.82, 0.3], 1.22)]} r={r * 0.085} mat={m} />;
+    case 'flat-crown': // shaved: a flat, slightly squared crown
+      return (
+        <mesh position={[0, r * 0.86, -r * 0.05]} material={mats.dark} castShadow>
+          <cylinderGeometry args={[r * 0.66, r * 0.74, r * 0.1, 8]} />
+        </mesh>
+      );
+    case 'spikes3': {
+      const spikes: [V, number, number][] = [
+        [[-0.32, 0.92, 0.05], 0.45, 0.32],
+        [[0.02, 1.02, -0.02], 0.02, 0.1],
+        [[0.36, 0.9, -0.06], -0.5, 0.28],
+      ];
+      return (
+        <>
+          {spikes.map(([p, rz, rx], i) => (
+            <mesh key={i} position={scale(p, r)} rotation={[rx * 0.4, 0, rz]} castShadow>
+              <coneGeometry args={[r * 0.16, r * 0.62, 6]} />
+              <primitive object={m} attach="material" />
+            </mesh>
+          ))}
+        </>
+      );
+    }
+    case 'loop': // one high, elegant sweeping loop
+      return (
+        <mesh position={[0, r * 1.12, -r * 0.3]} rotation={[0.35, Math.PI / 2, 0]} castShadow>
+          <torusGeometry args={[r * 0.42, r * 0.075, 8, 28]} />
+          <primitive object={m} attach="material" />
+        </mesh>
+      );
+    case 'tail': // long straight hank tied back in a short tail
+      return <Strand pts={[s([0.5, 0.75, -0.45]), s([0, 0.55, -0.9], 1.06), s([0, 0.1, -1.0], 1.12), [0, -r * 0.45, -r * 1.12]]} r={r * 0.11} mat={m} />;
+    case 'braids2': // two short braids, drawn as two small lines
+      return (
+        <>
+          <Tube a={s([0.74, 0.2, -0.52], 1.0)} b={[r * 0.82, -r * 0.72, -r * 0.34]} r={r * 0.07} mat={m} />
+          <Tube a={s([-0.74, 0.2, -0.52], 1.0)} b={[-r * 0.82, -r * 0.72, -r * 0.34]} r={r * 0.07} mat={m} />
+        </>
+      );
+    case 'cowlick': // cropped short with one cowlick
+      return <Strand pts={[s([0.05, 0.98, 0.15]), [r * 0.1, r * 1.26, r * 0.18], [r * 0.3, r * 1.34, r * 0.06], [r * 0.36, r * 1.2, -r * 0.04]]} r={r * 0.08} mat={m} />;
+    case 'bun': // a tight bun, a dot at the back of the head
+      return <mesh geometry={BALL} material={m} position={[0, r * 0.32, -r * 1.02]} scale={r * 0.3} castShadow />;
+    case 'swept': // a single swept tuft
+      return <Strand pts={[s([0.62, 0.72, 0.45]), s([0.12, 0.98, 0.3], 1.06), s([-0.46, 0.92, 0.02], 1.1), [-r * 0.9, r * 0.62, -r * 0.42]]} r={r * 0.1} mat={m} />;
+    case 'topknot': // a perfect round topknot
+      return (
+        <>
+          <mesh geometry={BALL} material={m} position={[0, r * 1.36, -r * 0.08]} scale={r * 0.36} castShadow />
+          <Tube a={[0, r * 0.92, -r * 0.05]} b={[0, r * 1.12, -r * 0.07]} r={r * 0.14} mat={m} />
+        </>
+      );
+    case 'bowl': // bowl cut: a cap over the crown, cut straight just above the brows
+      return (
+        <mesh rotation={[0.5, 0, 0]} scale={[1, 1.06, 1]} material={mats.dark} castShadow>
+          <sphereGeometry args={[r * 1.1, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.4]} />
+        </mesh>
+      );
+    case 'pigtails': // two short pigtails, two dots, high on the sides and sticking out
+      return (
+        <>
+          <Tube a={s([0.7, 0.62, -0.2], 0.98)} b={[r * 1.28, r * 0.98, -r * 0.2]} r={r * 0.09} mat={m} />
+          <Tube a={s([-0.7, 0.62, -0.2], 0.98)} b={[-r * 1.28, r * 0.98, -r * 0.2]} r={r * 0.09} mat={m} />
+          <mesh geometry={BALL} material={m} position={[r * 1.34, r * 1.04, -r * 0.2]} scale={r * 0.2} castShadow />
+          <mesh geometry={BALL} material={m} position={[-r * 1.34, r * 1.04, -r * 0.2]} scale={r * 0.2} castShadow />
+        </>
+      );
+    case 'curls':
+      return (
+        <>
+          {Array.from({ length: 9 }, (_, i) => {
+            const a = (i / 9) * Math.PI * 2;
+            return <mesh key={i} geometry={BALL} material={m} position={s([Math.cos(a) * 0.55, 0.85, Math.sin(a) * 0.5], 1.02)} scale={r * 0.22} castShadow />;
+          })}
+        </>
+      );
+    default:
+      return null;
+  }
+};
+
+// ------------------------------------------------------------------ the figure
+export type FigureProps = {
+  /** Figure-book key, e.g. 'tally-brenn' or 'nim-brenn@8'. */
+  who: string;
+  at?: V;
+  /** Yaw in radians; 0 faces +Z. */
+  facing?: number;
+  /** Acting on top of the resting posture. Angles add to the posture. */
+  pose?: Pose;
+  /** Self-light of the paper, so figures read in the dark. */
+  glow?: number;
+  /** Breathing depth, 0..2 (1 is normal; more when afraid or winded). */
+  breath?: number;
+  /** For the Archivist: the cord's colour (district key) and number of knots, per sighting. */
+  cord?: { district: string; knots: number };
+  /** Hide parts (e.g. legs out of frame) to save draw calls. */
+  shadows?: boolean;
+};
+
+export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0, pose, glow = 0.14, breath = 1, cord, shadows = true }) => {
+  const frame = useCurrentFrame();
+  const lk = getLook(who);
+  const accentHex = who === 'archivist' && cord ? districtHex(cord.district) : lk.district === 'Capitol' ? C.parchment : districtHex(lk.district);
+  const mats = useMats(lk, glow, accentHex);
+  const seed = hash(lk.heightCm, lk.id.length, lk.id.charCodeAt(0));
+
+  // Life: breathing from the frame, a slow weight shift, and a little drift of the head.
+  const t = frame / 30;
+  const bpm = (lk.breath ?? 14) * (0.85 + 0.3 * seed);
+  const ph = Math.sin(2 * Math.PI * (t * bpm) / 60 + seed * 6.28);
+  const sway = Math.sin(2 * Math.PI * t / (6.5 + seed * 3) + seed * 4) * 0.004;
+  const drift = Math.sin(2 * Math.PI * t / (4.1 + seed * 2) + seed * 9);
+  const life: Pose = {
+    shoulders: { raise: ph * 0.0032 * breath },
+    lean: -ph * 0.006 * breath,
+    sway,
+    head: { pitch: drift * 0.012, yaw: Math.sin(2 * Math.PI * t / 7.3 + seed) * 0.015 },
+  };
+  const p = layer(lk.posture, life, pose);
+  const sk = useMemo(() => solve({ height: lk.heightCm / 100, ...lk.build }, p), [JSON.stringify(p), lk]);
+
+  const hr = sk.head.r;
+  const H = sk.height;
+  const headQ = new THREE.Quaternion(...sk.head.q);
+  const chestQ = new THREE.Quaternion(...sk.chestQ);
+  const inChest = (v: V): V => add(sk.j.chest, qRot(sk.chestQ, v));
+  const r = sk.limbR;
+  const isLimb = (part: string) => part.startsWith('arm') || part.startsWith('leg');
+  const coat = lk.kit.includes('coat');
+
+  return (
+    <group position={at} rotation={[0, facing, 0]}>
+      {sk.segments.map((sg, i) => (
+        <Tube key={i} a={sg.a} b={sg.b} r={sg.r} mat={mats.paper} shadow={shadows} />
+      ))}
+      {/* hands */}
+      <mesh geometry={BALL} material={lk.kit.includes('glove-right') ? mats.accent : mats.paper} position={sk.j.handR} scale={r * (lk.kit.includes('glove-right') ? 2.1 : 1.55)} castShadow={shadows} />
+      <mesh geometry={BALL} material={mats.paper} position={sk.j.handL} scale={r * 1.55} castShadow={shadows} />
+
+      {/* head, brows and hair, in head space */}
+      <group position={sk.head.c} quaternion={headQ}>
+        <mesh geometry={HEAD} material={mats.paper} scale={[hr, hr * (lk.hair === 'flat-crown' ? 1.0 : 1.06), hr]} castShadow={shadows} receiveShadow />
+        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow} arch={lk.brow < 0.8 ? 1 : 0.45} split={!!lk.split} mat={mats.ink} />
+        {lk.kit.includes('hood') ? null : <Hair kind={lk.hair} r={hr} mats={mats} frame={frame} />}
+        {lk.kit.includes('coal-cheeks') ? (
+          <>
+            {[
+              [0.46, -0.22, 0.86],
+              [0.56, -0.3, 0.78],
+              [-0.5, -0.26, 0.83],
+            ].map((q, i) => (
+              <mesh key={i} geometry={BALL} material={mats.dark} position={scale(norm(q as V), hr * 1.0)} scale={hr * 0.07} />
+            ))}
+          </>
+        ) : null}
+        {lk.kit.includes('hood') ? (
+          // The hood, always up: open at the face, peaked a little at the back.
+          <mesh material={mats.cloth} position={[0, hr * 0.06, -hr * 0.1]} scale={[1, 1.12, 1.08]} castShadow={shadows}>
+            <sphereGeometry args={[hr * 1.24, 28, 18, Math.PI / 2 + 0.78, Math.PI * 2 - 1.56, 0, Math.PI * 0.78]} />
+          </mesh>
+        ) : null}
+        {lk.kit.includes('headscarf') ? (
+          <mesh position={[0, hr * 0.05, -hr * 0.06]} rotation={[-0.42, 0, 0]} castShadow={shadows}>
+            <sphereGeometry args={[hr * 1.12, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
+            <meshStandardMaterial color={mix('#6B6A66', accentHex, 0.42)} roughness={0.95} />
+          </mesh>
+        ) : null}
+      </group>
+
+      {/* ---------- kit ---------- */}
+      {lk.kit.includes('key') ? (
+        <>
+          <Strand pts={[inChest([hr * 0.5, H * 0.03, hr * 0.15]), inChest([hr * 0.28, -H * 0.04, hr * 0.42]), inChest([0, -H * 0.085, hr * 0.5])]} r={r * 0.22} mat={mats.dark} seg={10} shadow={false} />
+          <Strand pts={[inChest([-hr * 0.5, H * 0.03, hr * 0.15]), inChest([-hr * 0.28, -H * 0.04, hr * 0.42]), inChest([0, -H * 0.085, hr * 0.5])]} r={r * 0.22} mat={mats.dark} seg={10} shadow={false} />
+          <group position={inChest([0, -H * 0.1, hr * 0.52])} quaternion={chestQ}>
+            <mesh material={mats.glint} position={[0, H * 0.012, 0]} rotation={[0, 0, 0]}>
+              <torusGeometry args={[H * 0.007, H * 0.0022, 6, 14]} />
+            </mesh>
+            <mesh geometry={BOX} material={mats.glint} position={[0, -H * 0.012, 0]} scale={[H * 0.0045, H * 0.03, H * 0.004]} />
+            <mesh geometry={BOX} material={mats.glint} position={[H * 0.004, -H * 0.024, 0]} scale={[H * 0.008, H * 0.004, H * 0.004]} />
+          </group>
+        </>
+      ) : null}
+
+      {lk.kit.includes('rag-knot') ? (
+        <>
+          <mesh material={mats.accent} position={add(sk.j.neck, qRot(sk.chestQ, [0, hr * 0.12, 0]))} quaternion={chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)))} castShadow={shadows}>
+            <torusGeometry args={[hr * 0.5, hr * 0.17, 8, 18]} />
+          </mesh>
+          <mesh geometry={BALL} material={mats.accent} position={inChest([hr * 0.1, hr * 0.1, hr * 0.55])} scale={hr * 0.2} castShadow={shadows} />
+          <Tube a={inChest([hr * 0.1, hr * 0.05, hr * 0.58])} b={inChest([hr * 0.22, -hr * 0.55, hr * 0.52])} r={hr * 0.08} mat={mats.accent} shadow={shadows} />
+          <Tube a={inChest([hr * 0.08, hr * 0.05, hr * 0.58])} b={inChest([-hr * 0.08, -hr * 0.5, hr * 0.55])} r={hr * 0.08} mat={mats.accent} shadow={shadows} />
+        </>
+      ) : null}
+
+      {lk.kit.includes('chalk-cuffs')
+        ? (['L', 'R'] as const).map((k) => {
+            const e = sk.j[`elbow${k}`];
+            const h = sk.j[`hand${k}`];
+            const c = add(e, scale(sub(h, e), 0.82));
+            return <mesh key={k} geometry={CYL} material={mats.accent} position={c} quaternion={quatTo(sub(h, e))} scale={[r * 1.45, len(sub(h, e)) * 0.14, r * 1.45]} />;
+          })
+        : null}
+
+      {lk.kit.includes('scarf-trail') ? (
+        <>
+          <mesh material={mats.accent} position={add(sk.j.neck, qRot(sk.chestQ, [0, hr * 0.12, 0]))} quaternion={chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)))} castShadow={shadows}>
+            <torusGeometry args={[hr * 0.48, hr * 0.12, 8, 18]} />
+          </mesh>
+          <Strand
+            pts={(() => {
+              const w = (k: number) => Math.sin(t * 2.2 + k * 1.3 + seed * 5) * hr * 0.25 * k;
+              return [inChest([-hr * 0.2, hr * 0.1, -hr * 0.45]), inChest([-hr * 0.3 + w(0.4), -hr * 0.9, -hr * 1.4]), inChest([w(0.8), -hr * 2.2, -hr * 2.5]), inChest([hr * 0.3 + w(1.2), -hr * 3.5, -hr * 3.3]), inChest([w(1.6), -hr * 4.6, -hr * 4.0])];
+            })()}
+            r={hr * 0.09}
+            mat={mats.accent}
+            shadow={shadows}
+          />
+          <Strand pts={[inChest([hr * 0.3, hr * 0.05, hr * 0.48]), inChest([hr * 0.36, -hr * 1.0, hr * 0.62]), inChest([hr * 0.3, -hr * 2.0, hr * 0.6])]} r={hr * 0.09} mat={mats.accent} shadow={shadows} />
+        </>
+      ) : null}
+
+      {lk.kit.includes('thread-wrist') ? (
+        <mesh material={mats.accent} position={add(sk.j.elbowL, scale(sub(sk.j.handL, sk.j.elbowL), 0.88))} quaternion={quatTo(sub(sk.j.handL, sk.j.elbowL)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)))}>
+          <torusGeometry args={[r * 1.5, r * 0.6, 6, 14]} />
+        </mesh>
+      ) : null}
+
+      {lk.kit.includes('brooch') ? <mesh geometry={BALL} material={mats.glint} position={inChest([H * 0.045, H * 0.012, H * 0.03])} scale={[H * 0.011, H * 0.013, H * 0.006]} /> : null}
+
+      {lk.kit.includes('axe') ? (
+        <>
+          <Tube a={inChest([-H * 0.11, H * 0.12, -H * 0.075])} b={inChest([H * 0.13, -H * 0.33, -H * 0.075])} r={r * 0.75} mat={mats.dark} shadow={shadows} />
+          <mesh geometry={AXE} material={mats.metal} position={inChest([-H * 0.112, H * 0.125, -H * 0.075])} quaternion={chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.46)))} scale={H} castShadow={shadows} />
+          <Tube a={inChest([H * 0.03, -H * 0.12, -H * 0.075])} b={inChest([H * 0.06, -H * 0.18, -H * 0.075])} r={r * 1.05} mat={mats.accent} ends={false} shadow={false} />
+        </>
+      ) : null}
+
+      {lk.kit.includes('bandana') ? (
+        <>
+          <mesh material={mats.accent} position={add(sk.j.neck, qRot(sk.chestQ, [0, hr * 0.1, 0]))} quaternion={chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)))} castShadow={shadows}>
+            <torusGeometry args={[hr * 0.46, hr * 0.1, 8, 18]} />
+          </mesh>
+          <mesh material={mats.accent} position={inChest([0, -hr * 0.22, hr * 0.5])} quaternion={chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI, 0, 0)))} castShadow={shadows}>
+            <coneGeometry args={[hr * 0.42, hr * 0.7, 3]} />
+          </mesh>
+        </>
+      ) : null}
+
+      {lk.kit.includes('cowbell') ? (
+        <mesh material={mats.metal} position={add(sk.j.hipR, qRot(sk.pelvisQ, [-H * 0.01, -H * 0.05, H * 0.02]))} castShadow={shadows}>
+          <cylinderGeometry args={[H * 0.012, H * 0.022, H * 0.04, 8]} />
+        </mesh>
+      ) : null}
+
+      {lk.kit.includes('scarf-wool') ? (
+        <>
+          <mesh material={mats.wool} position={add(sk.j.neck, qRot(sk.chestQ, [0, hr * 0.1, 0]))} quaternion={chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)))} castShadow={shadows}>
+            <torusGeometry args={[hr * 0.6, hr * 0.3, 8, 16]} />
+          </mesh>
+          <Strand pts={[inChest([hr * 0.35, -hr * 0.05, hr * 0.55]), inChest([hr * 0.5, -hr * 1.2, hr * 0.75]), inChest([hr * 0.42, -hr * 2.6, hr * 0.7])]} r={hr * 0.2} mat={mats.wool} shadow={shadows} />
+        </>
+      ) : null}
+
+      {lk.kit.includes('wick-tin') ? (
+        <group position={add(sk.j.handR, [0, -r * 0.5, r * 0.8])}>
+          <mesh material={mats.dark}>
+            <cylinderGeometry args={[H * 0.016, H * 0.016, H * 0.012, 10]} />
+          </mesh>
+          <mesh geometry={BALL} material={mats.glint} position={[0, H * 0.012, 0]} scale={H * 0.008} />
+        </group>
+      ) : null}
+
+      {lk.kit.includes('apron') ? <mesh geometry={BOX} material={mats.cloth} position={add(sk.j.pelvis, qRot(sk.chestQ, [0, H * 0.0, H * 0.035]))} quaternion={chestQ} scale={[H * 0.17, H * 0.26, H * 0.006]} castShadow={shadows} /> : null}
+
+      {lk.kit.includes('bow') ? (
+        <group position={inChest([0, hr * 0.02, hr * 0.5])} quaternion={chestQ}>
+          <mesh material={mats.paper} position={[hr * 0.66, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow={shadows}>
+            <coneGeometry args={[hr * 0.62, hr * 1.25, 4]} />
+          </mesh>
+          <mesh material={mats.paper} position={[-hr * 0.66, 0, 0]} rotation={[0, 0, -Math.PI / 2]} castShadow={shadows}>
+            <coneGeometry args={[hr * 0.62, hr * 1.25, 4]} />
+          </mesh>
+          <mesh geometry={BALL} material={mats.paper} scale={hr * 0.2} />
+        </group>
+      ) : null}
+
+      {lk.kit.includes('card-case') ? <mesh geometry={BOX} material={mats.dark} position={add(sk.j.handL, [0, 0, r * 1.2])} quaternion={chestQ} scale={[H * 0.04, H * 0.055, H * 0.008]} castShadow={shadows} /> : null}
+
+      {coat ? (
+        <Coat sk={sk} tone={mats.cloth} to={lk.coat?.to ?? 0.6} rolled={lk.id === 'davin-strake'} shadows={shadows} />
+      ) : null}
+
+      {lk.kit.includes('cord-left') ? (
+        <group position={add(sk.j.elbowL, scale(sub(sk.j.handL, sk.j.elbowL), 0.86))} quaternion={quatTo(sub(sk.j.handL, sk.j.elbowL))}>
+          <mesh material={mats.glint} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[r * 2.6, r * 0.5, 6, 16]} />
+          </mesh>
+          {Array.from({ length: cord?.knots ?? 1 }, (_, i) => (
+            <mesh key={i} geometry={BALL} material={mats.glint} position={[r * 2.7, -r * 1.2 * i, 0]} scale={r * 0.85} />
+          ))}
+        </group>
+      ) : null}
+
+      {lk.kit.includes('satchel') ? (
+        <>
+          <mesh geometry={BOX} material={mats.dark} position={add(sk.j.hipR, qRot(sk.pelvisQ, [-H * 0.06, H * 0.02, 0]))} quaternion={new THREE.Quaternion(...sk.pelvisQ)} scale={[H * 0.06, H * 0.1, H * 0.085]} castShadow={shadows} />
+          <Tube a={inChest([H * 0.09, H * 0.0, H * 0.02])} b={add(sk.j.hipR, qRot(sk.pelvisQ, [-H * 0.06, H * 0.07, 0]))} r={r * 0.45} mat={mats.dark} shadow={shadows} />
+        </>
+      ) : null}
+
+      {lk.kit.includes('pig-ties') ? (
+        <group position={sk.head.c} quaternion={headQ}>
+          <mesh material={mats.accent} position={[hr * 1.16, hr * 0.88, -hr * 0.2]} rotation={[0, 0, 0.9]}>
+            <torusGeometry args={[hr * 0.1, hr * 0.04, 6, 12]} />
+          </mesh>
+          <mesh material={mats.accent} position={[-hr * 1.16, hr * 0.88, -hr * 0.2]} rotation={[0, 0, -0.9]}>
+            <torusGeometry args={[hr * 0.1, hr * 0.04, 6, 12]} />
+          </mesh>
+        </group>
+      ) : null}
+    </group>
+  );
+};
+
+/** A long coat hung from the shoulders: a low-poly lathe shell plus sleeves over the arm tubes. */
+const Coat: React.FC<{ sk: Skeleton; tone: Mat; to: number; rolled: boolean; shadows: boolean }> = ({ sk, tone, to, rolled, shadows }) => {
+  const H = sk.height;
+  const sw = len(sub(sk.j.shoulderL, sk.j.shoulderR)) / 2;
+  const top = sk.j.neck;
+  const drop = H * to;
+  const geo = useMemo(() => {
+    const prof = [
+      new THREE.Vector2(sk.head.r * 0.62, H * 0.03),
+      new THREE.Vector2(sk.head.r * 0.56, 0),
+      new THREE.Vector2(sw * 1.02, -H * 0.03),
+      new THREE.Vector2(sw * 0.92, -H * 0.2),
+      new THREE.Vector2(sw * 0.86, -H * 0.3),
+      new THREE.Vector2(sw * 1.05, -drop * 0.75),
+      new THREE.Vector2(sw * 1.22, -drop),
+    ];
+    const g = new THREE.LatheGeometry(prof, 9);
+    g.scale(1, 1, 0.62); // flatter front to back
+    return g;
+  }, [H, sw, drop, sk.head.r]);
+  // The coat hangs: it follows the chest's lean but stays upright below the waist.
+  const q = new THREE.Quaternion(...sk.chestQ).slerp(new THREE.Quaternion(), 0.45);
+  const sleeves: React.ReactNode[] = [];
+  for (const k of ['L', 'R'] as const) {
+    const s = sk.j[`shoulder${k}`];
+    const e = sk.j[`elbow${k}`];
+    const h = sk.j[`hand${k}`];
+    const end = rolled ? add(e, scale(sub(h, e), 0.42)) : add(e, scale(sub(h, e), 0.9));
+    sleeves.push(<Tube key={`${k}u`} a={s} b={e} r={sk.limbR * 2.5} mat={tone} shadow={shadows} />, <Tube key={`${k}f`} a={e} b={end} r={sk.limbR * 2.3} mat={tone} shadow={shadows} />);
+    if (rolled) sleeves.push(<Tube key={`${k}r`} a={add(e, scale(sub(h, e), 0.3))} b={end} r={sk.limbR * 3.1} mat={tone} ends={false} shadow={shadows} />);
+  }
+  return (
+    <>
+      <mesh geometry={geo} material={tone} position={top} quaternion={q} castShadow={shadows} receiveShadow />
+      {sleeves}
+    </>
+  );
+};
