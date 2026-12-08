@@ -70,24 +70,27 @@ called anything on air but "the 23rd arena"; "the Stair" is what the tributes ca
 
 ## The 24 tributes of the 23rd
 
-| District | Girl | Boy |
+| District | Girl, age | Boy, age |
 |---|---|---|
-| 1 | Cameo Vane | Orrin Lune |
-| 2 | Petra Holm | **Tor Ashlar** |
-| 3 | Ada Rook | Fenn Ohlin |
-| 4 | Maren Holt | Skerry Dunn |
-| 5 | **Tally Brenn** (victor) | Davin Strake, 13 |
-| 6 | Lina Spur | Rollo Brask |
-| 7 | Briony Fell | **Ansel Kerf** |
-| 8 | Odile Mire | **Ivo Sett** |
-| 9 | Sorrel Gant | Hob Tiller |
-| 10 | **Merle Fold** | Abe Crowe |
-| 11 | Lettie Marsh | Rufus Hale |
-| 12 | **Wynn Davey** | Cole Pritchard |
+| 1 | Cameo Vane, 17 | Orrin Lune, 16 |
+| 2 | Petra Holm, 17 | **Tor Ashlar**, 18 |
+| 3 | Ada Rook, 15 | Fenn Ohlin, 13 |
+| 4 | Maren Holt, 16 | Skerry Dunn, 17 |
+| 5 | **Tally Brenn**, 16 (victor) | Davin Strake, 13 |
+| 6 | Lina Spur, 15 | Rollo Brask, 14 |
+| 7 | Briony Fell, 14 | **Ansel Kerf**, 18 |
+| 8 | Odile Mire, 16 | **Ivo Sett**, 15 |
+| 9 | Sorrel Gant, 17 | Hob Tiller, 12 |
+| 10 | **Merle Fold**, 16 | Abe Crowe, 15 |
+| 11 | Lettie Marsh, 14 | Rufus Hale, 17 |
+| 12 | **Wynn Davey**, 14 | Cole Pritchard, 16 |
 
-Names in bold have full character sheets in `characters/`; Cameo Vane has one too. The others are
-seen as faces in the fog, in a record line, or in a single beat. None of their names reuses a canon
-name.
+Ages are at the reaping: every child from 12 to 18 is entered, and older children hold more entries,
+so the line-up skews older. Names in bold have full character sheets in `characters/`; Cameo Vane has
+one too. Every tribute's key details (trade, height, look, Capitol odds, fate, and the file where their
+face is shown) are in [roster23.csv](roster23.csv). The others are seen as faces in the fog, in a
+record line, or in a single beat. None of their names reuses a canon name. On screen, a face in the fog
+carries its record line: `DAVIN STRAKE · DISTRICT 5 · 13`.
 
 **Who dies when** (each is a cannon, and a face in the fog that night):
 

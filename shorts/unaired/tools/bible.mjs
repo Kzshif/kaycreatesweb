@@ -246,6 +246,90 @@ function check() {
     }
   }
 
+  // The 23rd's roster: all 24 tributes with their key details, tied to cast.json, the timeline and the
+  // beats in seasons.md (the roster table, who dies when, and the faces and cannons the beats count).
+  if (existsSync(join(BIBLE, 'roster23.csv'))) {
+    const ro = parseCsv(read('roster23.csv'));
+    const md = read('seasons.md');
+    const sections = {};
+    for (const m of md.matchAll(/^### (#\d{3}) ·[^\n]*\n([\s\S]*?)(?=^##)/gm)) sections[m[1]] = m[2];
+    if (ro.length !== 24) bad(`roster23.csv has ${ro.length} tributes, expected 24`);
+    for (let d = 1; d <= 12; d++) for (const sex of ['F', 'M']) {
+      if (ro.filter((r) => r.district === String(d) && r.sex === sex).length !== 1) bad(`roster23.csv: District ${d} needs exactly one ${sex === 'F' ? 'girl' : 'boy'}`);
+    }
+    const castFirst = new Map(cast.map((c) => [c.name.split(' ')[0], c.name]));
+    const firsts = new Set();
+    for (const r of ro) {
+      const age = Number(r.age);
+      const first = r.name.split(' ')[0];
+      if (!(age >= 12 && age <= 18)) bad(`roster23.csv ${r.name}: age ${r.age} (tributes are 12-18)`);
+      if (Number(r.born_ty) !== 23 - age) bad(`roster23.csv ${r.name}: born TY${r.born_ty} but ${age} in TY23`);
+      for (const part of r.name.split(/\s+/)) if (canonTokens.has(part.toLowerCase())) bad(`roster23.csv ${r.name}: "${part}" is a canon name`);
+      if (firsts.has(first)) bad(`roster23.csv: first name ${first} used twice`);
+      firsts.add(first);
+      if (castFirst.has(first) && castFirst.get(first) !== r.name) bad(`roster23.csv ${r.name}: the first name already belongs to ${castFirst.get(first)}`);
+      if (!/^\d+-1$/.test(r.odds)) bad(`roster23.csv ${r.name}: odds "${r.odds}"`);
+      if (!['victor', 'day 1', 'day 2', 'night 3', 'day 4', 'day 5'].includes(r.fate)) bad(`roster23.csv ${r.name}: fate "${r.fate}"`);
+      const h = Number(r.height_cm);
+      if (!(h >= 135 && h <= 200)) bad(`roster23.csv ${r.name}: height ${r.height_cm} cm`);
+      if (!r.trade || !r.look) bad(`roster23.csv ${r.name}: missing trade or look`);
+      if (r.face_in_sky && !sections[r.face_in_sky]) bad(`roster23.csv ${r.name}: face_in_sky ${r.face_in_sky} is not a file`);
+      if (r.sheet) {
+        const c = cast.find((x) => x.id === r.sheet);
+        if (!c) { bad(`roster23.csv ${r.name}: no sheet ${r.sheet}`); continue; }
+        if (c.name !== r.name || c.district !== r.district || c.sex !== r.sex || c.game !== 23) bad(`roster23.csv ${r.name}: differs from cast.json`);
+        if (c.game - c.born_ty !== age) bad(`roster23.csv ${r.name}: age ${age}, cast.json says ${c.game - c.born_ty}`);
+        if (String(c.look.height_cm) !== r.height_cm) bad(`roster23.csv ${r.name}: ${r.height_cm} cm, cast.json says ${c.look.height_cm}`);
+        if (r.seen_in !== c.appears.join(' ')) bad(`roster23.csv ${r.name}: seen_in differs from cast.json appears`);
+      } else {
+        const rx = new RegExp(`\\b(?:${first}|${first.toUpperCase()})\\b(?!'s)|\\b${first}'s group\\b`);
+        const named = Object.entries(sections).filter(([, t]) => rx.test(t)).map(([f]) => f).join(' ');
+        if (named !== r.seen_in) bad(`roster23.csv ${r.name}: seen_in "${r.seen_in}", but the beats name them in "${named}"`);
+      }
+    }
+    for (const c of cast) {
+      const tribute23 = c.game === 23 && c.district !== 'Capitol' && !/mother/i.test(c.role);
+      if (tribute23 && !ro.find((r) => r.sheet === c.id)) bad(`${c.name} is a tribute of the 23rd but missing from roster23.csv`);
+    }
+    const victors = ro.filter((r) => r.fate === 'victor');
+    if (victors.length !== 1) bad(`roster23.csv has ${victors.length} victors`);
+    else if (!byGame[23].victor_on_record.includes(victors[0].name)) bad(`roster23.csv's victor ${victors[0].name} is not the timeline's (${byGame[23].victor_on_record})`);
+    const fav = cast.find((c) => c.game === 23 && /favourite/i.test(c.role));
+    const odds = (r) => Number(r.odds.split('-')[0]);
+    const shortest = [...ro].sort((a, b) => odds(a) - odds(b))[0];
+    if (fav && shortest.name !== fav.name) bad(`roster23.csv: ${fav.name} is the Capitol's favourite on his sheet, but ${shortest.name} has the shortest odds`);
+    // the roster table in seasons.md
+    const table = md.split('## The 24 tributes of the 23rd')[1]?.split('**Who dies when**')[0] ?? '';
+    let cells = 0;
+    for (const m of table.matchAll(/^\| (\d+) \|([^|]+)\|([^|]+)\|$/gm)) {
+      for (const [cell, sex] of [[m[2], 'F'], [m[3], 'M']]) {
+        cells++;
+        const mm = cell.match(/^\s*(?:\*\*)?([^*,]+?)(?:\*\*)?, (\d+)/);
+        const r = ro.find((x) => x.district === m[1] && x.sex === sex);
+        if (!mm || !r || mm[1] !== r.name || mm[2] !== r.age) bad(`seasons.md roster: District ${m[1]} "${cell.trim()}" does not match roster23.csv`);
+      }
+    }
+    if (cells !== 24) bad(`seasons.md roster table has ${cells} tributes, expected 24`);
+    // who dies when
+    const fates = { 'Day 1': 'day 1', 'Day 2': 'day 2', 'Night 3': 'night 3', 'Day 4': 'day 4', 'Day 5': 'day 5' };
+    const deaths = md.split('**Who dies when**')[1]?.split('\n---')[0] ?? '';
+    for (const m of deaths.matchAll(/^\| (Day \d|Night \d) \| ([^|]+) \|/gm)) {
+      const listed = m[2].split(',').map((s) => s.replace(/\(.*?\)/g, '').trim()).sort().join(', ');
+      const want = ro.filter((r) => r.fate === fates[m[1]]).map((r) => r.name.split(' ')[0]).sort().join(', ');
+      if (listed !== want) bad(`seasons.md who dies when, ${m[1]}: ${listed}; roster23.csv says ${want}`);
+    }
+    // faces and cannons the beats count
+    const WORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+    const counted = [['#005', /Night 1\. (\w+) faces/, 'day 1'], ['#005', /Night 2\. (\w+) faces/, 'day 2'],
+      ['#010', /(\w+) faces in the fog/, 'night 3'], ['#011', /(\w+) cannons\./, 'day 4']];
+    for (const [f, re, fate] of counted) {
+      const m = (sections[f] || '').match(re);
+      const n = m ? WORD[m[1].toLowerCase()] ?? Number(m[1]) : null;
+      const want = ro.filter((r) => r.fate === fate).length;
+      if (n !== want) bad(`${f}: the beats count ${n} deaths for ${fate}, roster23.csv has ${want}`);
+    }
+  }
+
   // public files must not carry the mystery's answer (the repository is public): every file in bible/
   // except the private secrets.
   const walk = (dir) => readdirSync(join(BIBLE, dir), { withFileTypes: true }).flatMap((e) => {
@@ -275,7 +359,8 @@ function check() {
     console.error(`${problems.length} problem(s)`);
     process.exit(1);
   }
-  console.log(`bible OK: 75 Games, ${cast.length} characters across ${games.size} Games, ${s.length} Season 1 files, victor budget 5/5`);
+  const rosterN = existsSync(join(BIBLE, "roster23.csv")) ? parseCsv(read("roster23.csv")).length : 0;
+  console.log(`bible OK: 75 Games, ${cast.length} characters across ${games.size} Games, ${s.length} Season 1 files, ${rosterN} tributes of the 23rd, victor budget 5/5`);
 }
 
 const cmd = process.argv[2];

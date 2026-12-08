@@ -18,6 +18,7 @@ script disagrees with the bible, the script is wrong.
 | [characters/](characters/README.md) | Thirty original characters across twelve Games, plus the figure called the Archivist. Sheets are generated from `characters/cast.json`. |
 | [seasons.md](seasons.md) | Season 1, *The Stair*: Game 23 in ten files and five fragments from other Games, beat by beat, with hooks, turns and end cards. |
 | [season1.csv](season1.csv) | The same plan as a table, read by the tools. |
+| [roster23.csv](roster23.csv) | All 24 tributes of the 23rd: district, age at the reaping, trade, height, look, Capitol odds, fate, and the files where each is seen and where their face is shown. Checked against the cast, the timeline and the beats. |
 | [threads.md](threads.md) | Every link between Shorts: objects passed between Games, families, victors who become mentors, records that lie, habits that echo, and viewer theories. |
 | `secrets.md` | The answer to the mystery, for planning only. **Not in git** (the repository is public). The owner holds it; an encrypted copy, `secrets.md.enc`, is committed. |
 
@@ -59,5 +60,6 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in unaired/bible/secrets.md.en
 
 ## Status
 
-Phase 1 (this bible) is waiting for the owner's approval. Phase 2 is the look: a ten-still style
-board. Nothing is animated before both are approved.
+Phase 1 is done. On 2026-12-08 the owner said to go ahead and adjust the finished Shorts, so the
+phases run on without stopping: Phase 2, the look (a ten-still style board), then the pipeline and the
+pilots, Files #001-#003. The owner reviews the finished work.

@@ -1,17 +1,21 @@
 {
   "engine": "Kokoro-82M v1.0 via kokoro-onnx 0.6.1. Apache-2.0. Runs locally: no account, no key, no cost.",
   "note": "Every candidate uses its own Kokoro stock voice: no stock voice is offered for two roles, so any set of picks gives nine distinct voices. Voices were placed by measured pitch: the lowest female voices for the mother, the highest for the child, the deepest male voices for Tor. pitch is in semitones (ffmpeg rubberband); formant 'preserved' keeps an adult voice natural, 'shifted' raises the formants too, for a child.",
+  "picked_by": "Picked 2026-12-08 on Kokoro's published quality grades, measured pitch against each character's age, and voice-fingerprint distance between characters who share scenes. The owner may change any pick.",
   "accents": {
     "rule": "Accent follows home: every district speaks with American vowels (lang en-us), the Capitol with British (en-gb). Families and districts therefore always match, whatever voice is picked. The narrator is free.",
     "district": "en-us",
     "Capitol": "en-gb"
   },
+  "ageing": "A character keeps one base voice for life. Younger or older appearances move pitch and formants from that base (a child: up 3-5 semitones, formants shifted; a teenager: up to +1; past fifty: down 1-2, formants preserved, a little slower). Tributes are 12-18, so no tribute is ever given a voice that measures as an adult's without this check.",
   "pause_between_lines": 0.45,
   "roles": [
     {
       "id": "narrator",
       "name": "The Narrator",
       "district": null,
+      "pick": "A",
+      "why": "Highest-graded voice offered for the part (B-); clear and measured. Capitol vowels suit a voice reading Capitol files.",
       "who": "Never named on screen. Reads the file cards and the records.",
       "brief": "A young woman. Low, steady, careful. Archival calm, never dramatic.",
       "colour": "#E9E1CF",
@@ -47,6 +51,8 @@
       "id": "tally-brenn",
       "name": "Tally Brenn",
       "district": "5",
+      "pick": "A",
+      "why": "Kokoro's best voice (grade A) for the lead, unprocessed. 197 Hz sits in a sixteen-year-old's range.",
       "who": "District 5 · sixteen · the lead",
       "brief": "Low and steady, a slight rasp. Quiet. Never shouts until File 9.",
       "colour": "#F4D03F",
@@ -82,6 +88,8 @@
       "id": "tor-ashlar",
       "name": "Tor Ashlar",
       "district": "2",
+      "pick": "C",
+      "why": "Best-graded of the three (C+); 106 Hz, the deep, gentle voice of a big eighteen-year-old.",
       "who": "District 2 · eighteen · the Capitol's favourite",
       "brief": "Deep and slow, almost gentle. Never raises his voice.",
       "colour": "#E5484D",
@@ -119,6 +127,8 @@
       "id": "ivo-sett",
       "name": "Ivo Sett",
       "district": "8",
+      "pick": "C",
+      "why": "Best-graded (C+) and unprocessed; at 160 Hz the lightest male voice, right for fifteen.",
       "who": "District 8 · fifteen · Tally's first ally",
       "brief": "Light and quick, a grin in it.",
       "colour": "#9D6CF0",
@@ -158,6 +168,8 @@
       "id": "margit-brenn",
       "name": "Margit Brenn",
       "district": "5",
+      "pick": "B",
+      "why": "The lowest (147 Hz): clearly older and more tired than her daughter.",
       "who": "District 5 · forty-one · Tally and Nim's mother",
       "brief": "Low, unhurried, tired. A hum under it.",
       "colour": "#F4D03F",
@@ -196,6 +208,8 @@
       "id": "nim-brenn",
       "name": "Nim Brenn",
       "district": "5",
+      "pick": "B",
+      "why": "Built on the second-best voice (A-), so it survives the child processing best; 250 Hz is an eight-year-old's range.",
       "who": "District 5 · eight · Tally's little sister",
       "brief": "A small, clear child's voice, counting.",
       "colour": "#F4D03F",
@@ -231,12 +245,26 @@
           "pitch": 3.5,
           "formant": "shifted"
         }
+      },
+      "at_other_ages": {
+        "16": {
+          "mix": {
+            "af_bella": 1
+          },
+          "lang": "en-us",
+          "speed": 1.0,
+          "pitch": 1,
+          "formant": "shifted",
+          "note": "Game 31: the same voice, eight years older, with only a slight lift."
+        }
       }
     },
     {
       "id": "tertius-bloom",
       "name": "Tertius Bloom",
       "district": "Capitol",
+      "pick": "A",
+      "why": "Best-graded (C), unprocessed; the brightest of the three Capitol readings.",
       "who": "The Capitol · thirty-one · District 5's escort",
       "brief": "A bright Capitol lilt, with a catch on names.",
       "colour": "#E9E1CF",
@@ -274,6 +302,8 @@
       "id": "hollis-vale",
       "name": "Hollis Vale",
       "district": "5",
+      "pick": "A",
+      "why": "Best-graded (C), unprocessed; soft and dry. Its fingerprint is far from Tertius, who shares his scenes.",
       "who": "District 5 · twenty-four · victor of the 16th, Tally's mentor",
       "brief": "A young man who sounds older. Soft, dry, tired.",
       "colour": "#F4D03F",
@@ -309,6 +339,8 @@
       "id": "ilse-sett",
       "name": "Ilse Sett",
       "district": "8",
+      "pick": "B",
+      "why": "Best-graded (C+); a native American-vowel voice, so she matches her brother Ivo.",
       "who": "District 8 · eighteen · victor of record of the 17th",
       "brief": "Soft, measured, low.",
       "colour": "#9D6CF0",

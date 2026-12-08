@@ -34,3 +34,5 @@ unaired/bible/secrets.md
 
 # Unaired Games renders, voice samples and reels (never stored in git)
 unaired/output/
+# Voice recipes that would give the mystery away (same reason as secrets.md)
+unaired/voices/private.json

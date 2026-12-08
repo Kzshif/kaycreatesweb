@@ -1,0 +1,25 @@
+district,sex,name,age,born_ty,trade,height_cm,look,odds,fate,sheet,seen_in,face_in_sky
+1,F,Cameo Vane,17,6,Polisher in a District 1 jewellery workshop,173,sheet,6-1,day 4,cameo-vane,#002 #004 #005 #008 #010 #011,#011
+1,M,Orrin Lune,16,7,Polishes stones in a gem-cutting house,174,Slicked side parting; a ring on a chain round his neck,12-1,day 4,,#005 #011,#011
+2,F,Petra Holm,17,6,A stonecutter's daughter; she has split granite since she was ten,170,Tight bun; stone dust on her sleeves,8-1,day 2,,#005,#005
+2,M,Tor Ashlar,18,5,Quarry cutter,187,sheet,3-1,day 5,tor-ashlar,#002 #004 #005 #007 #008 #010 #011 #013 #014,#014
+3,F,Ada Rook,15,8,Works a radio repair bench,160,Two short bunches; a copper-wire bracelet,20-1,day 4,,#005 #011,#011
+3,M,Fenn Ohlin,13,10,Winds coils at the transformer works,152,A cowlick; a jacket two sizes too big,40-1,day 1,,,#005
+4,F,Maren Holt,16,7,Mends nets on the harbour wall,165,A long braid; a rope belt,15-1,day 1,,,#005
+4,M,Skerry Dunn,17,6,Deckhand on a trawler; the strongest swimmer in the Games,180,Salt-stiff crop; a knitted cap,9-1,night 3,,#005 #010,#010
+5,F,Tally Brenn,16,7,Apprentice on the reservoir pump crew at the power station,158,sheet,22-1,victor,tally-brenn,#001 #002 #004 #005 #007 #008 #010 #011 #013 #014 #015,
+5,M,Davin Strake,13,10,Walks the meter rounds with his father,150,"Bowl cut; his father's coat, sleeves rolled four times",45-1,day 1,,#002 #005,#005
+6,F,Lina Spur,15,8,Throws the points in the rail yard,159,Short bob; a signal whistle on a string,25-1,day 5,,#005 #013,
+6,M,Rollo Brask,14,9,Patches tyres at the bus depot,160,Shaved head; goggles pushed up on his forehead,34-1,day 1,,,#005
+7,F,Briony Fell,14,9,Sweeps and stacks at the sawmill,155,A bun with a pencil through it,30-1,day 1,,,#005
+7,M,Ansel Kerf,18,5,Tree-faller,184,sheet,5-1,day 5,ansel-kerf,#002 #004 #005 #013,
+8,F,Odile Mire,16,7,Works the vats at the dye works,163,A headscarf; dye-stained hands,18-1,day 2,,,#005
+8,M,Ivo Sett,15,8,Son of a dye-works family who mends looms,162,sheet,28-1,night 3,ivo-sett,#002 #004 #005 #007 #008 #010,#010
+9,F,Sorrel Gant,17,6,Threshing crew,166,A straw-coloured plait; sleeves rolled,14-1,night 3,,#010,#010
+9,M,Hob Tiller,12,11,Sews grain sacks,145,A mop of curls; the smallest in the line,50-1,day 1,,,#005
+10,F,Merle Fold,16,7,Cattle drover,167,sheet,16-1,day 4,merle-fold,#002 #007 #008 #010 #011,#011
+10,M,Abe Crowe,15,8,A drover's boy,170,A wide drover's hat,26-1,day 2,,,#005
+11,F,Lettie Marsh,14,9,Picks beans in the long fields,152,Two tight braids; a sun hat hanging at her back,32-1,day 1,,,#005
+11,M,Rufus Hale,17,6,Mechanic in the tractor sheds,182,Close crop; oil-stained overalls,11-1,day 2,,,#005
+12,F,Wynn Davey,14,9,A coal miner's daughter who sorts coal at the pithead and has been underground with her father,143,sheet,36-1,day 5,wynn-davey,#002 #005 #007 #008 #010 #011 #013,
+12,M,Cole Pritchard,16,7,Sorts coal at the tipple,168,A fringe over one eye; coal dust in his collar,24-1,day 1,,,#005
