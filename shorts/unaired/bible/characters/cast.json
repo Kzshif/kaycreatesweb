@@ -1,0 +1,1286 @@
+{
+  "scale": "Height is relative to an average adult (1.00 = 170 cm, about 7 heads tall). Children scale down.",
+  "colours": {
+    "1": {
+      "trade": "luxury",
+      "name": "Orchid",
+      "hex": "#E05BC9"
+    },
+    "2": {
+      "trade": "masonry, Peacekeepers",
+      "name": "Ember red",
+      "hex": "#E5484D"
+    },
+    "3": {
+      "trade": "technology",
+      "name": "Signal cyan",
+      "hex": "#35C2E6"
+    },
+    "4": {
+      "trade": "fishing",
+      "name": "Sea teal",
+      "hex": "#1FB5A4"
+    },
+    "5": {
+      "trade": "power",
+      "name": "Arc yellow",
+      "hex": "#F4D03F"
+    },
+    "6": {
+      "trade": "transportation",
+      "name": "Rail blue",
+      "hex": "#4C7CF0"
+    },
+    "7": {
+      "trade": "lumber",
+      "name": "Moss green",
+      "hex": "#3FB56B"
+    },
+    "8": {
+      "trade": "textiles",
+      "name": "Dye violet",
+      "hex": "#9D6CF0"
+    },
+    "9": {
+      "trade": "grain",
+      "name": "Harvest amber",
+      "hex": "#E9A23B"
+    },
+    "10": {
+      "trade": "livestock",
+      "name": "Clay rose",
+      "hex": "#E87A90"
+    },
+    "11": {
+      "trade": "agriculture",
+      "name": "Shoot lime",
+      "hex": "#9BCB3C"
+    },
+    "12": {
+      "trade": "coal",
+      "name": "Coal-fire orange",
+      "hex": "#F07A2A"
+    },
+    "Capitol": {
+      "trade": "the Capitol",
+      "name": "Parchment (no saturated colour)",
+      "hex": "#E9E1CF"
+    }
+  },
+  "cast": [
+    {
+      "id": "tally-brenn",
+      "name": "Tally Brenn",
+      "game": 23,
+      "district": "5",
+      "sex": "F",
+      "born_ty": 7,
+      "role": "Season 1 lead. Tribute, then victor of the 23rd. Mentor in later Games.",
+      "on_record": "Victor of the 23rd Games.",
+      "appears": [
+        "#001",
+        "#002",
+        "#004",
+        "#005",
+        "#007",
+        "#008",
+        "#010",
+        "#011",
+        "#013",
+        "#014",
+        "#015"
+      ],
+      "trade": "Apprentice on the reservoir pump crew at the power station. She thinks in flow, pressure and timing, and hears machines the way others hear voices. She fights by moving the arena itself, water, valves and weight, and avoids a straight fight she would lose.",
+      "want": "To be home for her little sister Nim's first reaping, four years away, so Nim is not alone in the square.",
+      "fear": "Deep water. She cannot swim, and nearly drowned the day her father died.",
+      "secret": "She opened the reservoir sluice on the wrong count the day her father drowned. She was twelve. Everyone was told a valve failed.",
+      "wound": "Watching the reservoir take her father, and the inquiry that blamed a valve.",
+      "object": "Her father's brass pump key, on a cord round her neck. It opens pump housings. The token board logged it as a key.",
+      "habit": "Counts under her breath when afraid, keeping time with two fingers tapping her thigh. Taught Nim to count to sixty, then breathe.",
+      "speech": "Precise and short. Numbers instead of feelings. Says things like: Forty beats. Then it drops.",
+      "voice": "Young woman, low and steady, slight rasp. Quiet; never shouts until File 9.",
+      "loves_or_owes": "Loves Nim and her mother. Owes Tor her life from the first day. Owes Ivo a debt she can never pay.",
+      "person": "She out-thinks the arena, and on the third day she risks everything to stop a trap that would have killed her rivals.",
+      "look": {
+        "height": 0.92,
+        "height_cm": 158,
+        "posture": "Slightly hunched, head tilted forward as if listening for a machine.",
+        "hair": "Short straight fringe ending in one flick to the right.",
+        "scarf": "None. The key cord crosses her collarbone.",
+        "limp": "None in Season 1. From the 31st on: a stiff left knee from the rockfall.",
+        "colour": "5",
+        "brows": "Straight and close together, inner ends tilted up (worried).",
+        "marks": "None.",
+        "silhouette": "The small yellow glint of the key at her chest and the forward listening tilt of the head."
+      },
+      "continuity": [
+        "The key is always on her. Merle takes it on night 3 and returns it on day 4.",
+        "From File 2, Ivo's violet knot is tied round her left wrist and stays there."
+      ]
+    },
+    {
+      "id": "tor-ashlar",
+      "name": "Tor Ashlar",
+      "game": 23,
+      "district": "2",
+      "sex": "M",
+      "born_ty": 5,
+      "role": "Tribute of the 23rd. The Capitol's favourite to win. Tally's protector.",
+      "on_record": "Died in the 23rd Games, day 5 (rockfall).",
+      "appears": [
+        "#002",
+        "#004",
+        "#005",
+        "#007",
+        "#008",
+        "#010",
+        "#011",
+        "#013",
+        "#014"
+      ],
+      "trade": "Quarry cutter. He reads stone like a doctor reads a pulse: he knocks on it and listens for a dull note that means a fault. He fights with leverage and patience, and would rather wait than chase.",
+      "want": "To come home rich enough that his younger brother Cassius never has to put on the Peacekeepers' white.",
+      "fear": "Becoming his father, a Peacekeeper who came home hard and silent.",
+      "secret": "His mentor told him the arena would be a quarry. He trained on it for a month before the reaping.",
+      "wound": "At fifteen he marked a ledge as sound and it gave way under a friend on his crew. He has not trusted his own mark since.",
+      "object": "A cutter's chalk-line reel: a brass spool of string dusted with red chalk.",
+      "habit": "Knocks on stone with one knuckle and listens before he trusts it. Cracks his knuckles before a decision.",
+      "speech": "Few words, flat and certain. Stone words. Says things like: It'll hold. That one won't.",
+      "voice": "Deep young man, slow, almost gentle. Never raises his voice.",
+      "loves_or_owes": "Loves Cassius. Owes his dead crew-mate's family. Owes his mentor the secret, and hates owing it.",
+      "person": "Twice he chooses Tally over the win the Capitol arranged for him.",
+      "look": {
+        "height": 1.1,
+        "height_cm": 187,
+        "posture": "Upright but with the head bowed, weight back on his heels.",
+        "hair": "Shaved: a flat, slightly squared crown.",
+        "scarf": "A short dust rag knotted at the throat, in district colour.",
+        "limp": "None.",
+        "colour": "2",
+        "brows": "Heavy, low and straight. They barely move, so when they do it matters.",
+        "marks": "Red chalk on both cuffs.",
+        "silhouette": "Broad square shoulders and the knotted neck rag."
+      },
+      "continuity": [
+        "Red chalk on his cuffs in every shot.",
+        "The chalk reel goes home to Cassius after the Games."
+      ]
+    },
+    {
+      "id": "ivo-sett",
+      "name": "Ivo Sett",
+      "game": 23,
+      "district": "8",
+      "sex": "M",
+      "born_ty": 8,
+      "role": "Tribute of the 23rd. Tally's first ally. Younger brother of Ilse Sett, victor of record of the 17th.",
+      "on_record": "Died in the 23rd Games, night 3.",
+      "appears": [
+        "#002",
+        "#004",
+        "#005",
+        "#007",
+        "#008",
+        "#010"
+      ],
+      "trade": "Son of a dye-works family who mends looms. He thinks in threads, tension and knots. He fights with rope and snares, never blades.",
+      "want": "To find out what really happened to his sister Ilse, who won the 17th and was said to have died of illness a year later.",
+      "fear": "Being forgotten the way Ilse has been: her Game is never replayed.",
+      "secret": "The winter after Ilse's death, a parcel with no sender reached his family. Inside was a length of thread tied in a knot only she tied. He told no one.",
+      "wound": "Ilse left on her Victory Tour and never came home. The family got a box of her clothes and no body.",
+      "object": "A hank of violet thread wound round his wrist, his mother's dye.",
+      "habit": "Ties and unties knots without looking while he thinks.",
+      "speech": "Quick and warm, jokes when scared, asks too many questions.",
+      "voice": "Teenage boy, light and fast, a grin in it.",
+      "loves_or_owes": "Loves Ilse and his mother. Bound to Tally by the knot he ties on her wrist.",
+      "person": "He turns his only proof that Ilse might be alive into a rope for the group.",
+      "look": {
+        "height": 0.95,
+        "height_cm": 162,
+        "posture": "Loose and restless; his hands are always busy.",
+        "hair": "A messy three-spike crown.",
+        "scarf": "A long thin violet scarf that trails behind him.",
+        "limp": "None.",
+        "colour": "8",
+        "brows": "High, quick and expressive.",
+        "marks": "None.",
+        "silhouette": "The trailing violet scarf and the busy hands."
+      },
+      "continuity": [
+        "The violet cord from the gift (File 5) is coiled over his shoulder from then on."
+      ]
+    },
+    {
+      "id": "cameo-vane",
+      "name": "Cameo Vane",
+      "game": 23,
+      "district": "1",
+      "sex": "F",
+      "born_ty": 6,
+      "role": "Tribute of the 23rd. The rival who plays to the cameras.",
+      "on_record": "Died in the 23rd Games, day 4 (ledge collapse).",
+      "appears": [
+        "#002",
+        "#004",
+        "#005",
+        "#008",
+        "#010",
+        "#011"
+      ],
+      "trade": "Polisher in a District 1 jewellery workshop. She thinks in value, angles and presentation, and knows exactly where the light falls. She fights for the camera, because sponsors are survival.",
+      "want": "To be the tribute the Capitol loves, so her family's workshop keeps its Capitol orders.",
+      "fear": "Being invisible. A polisher's work is never signed.",
+      "secret": "On the train she overheard that the Gamemakers favour District 2 this year. She decided to make herself the story anyway.",
+      "wound": "Her older brother was reaped for the 21st and died in the first hour. No one in the Capitol remembers his name.",
+      "object": "A polished brooch carved with a blank, featureless profile.",
+      "habit": "Checks her reflection in anything that shines; straightens her collar before every move.",
+      "speech": "Bright and performed when watched; clipped and cold when not.",
+      "voice": "Young woman, polished Capitol-friendly diction that drops into a flatter District 1 voice off camera.",
+      "loves_or_owes": "Owes her family's workshop everything. Uses Merle.",
+      "person": "She chooses her own story over the one the Capitol wrote for the year.",
+      "look": {
+        "height": 1.02,
+        "height_cm": 173,
+        "posture": "Very upright, chin high, shoulders back: always posed.",
+        "hair": "One high, elegant sweeping loop.",
+        "scarf": "None. A brooch glint at the collar.",
+        "limp": "None.",
+        "colour": "1",
+        "brows": "Thin high arches; one is often raised.",
+        "marks": "None.",
+        "silhouette": "The loop of hair and the posed stance."
+      },
+      "continuity": [
+        "Brooch on her left collar in every shot."
+      ]
+    },
+    {
+      "id": "ansel-kerf",
+      "name": "Ansel Kerf",
+      "game": 23,
+      "district": "7",
+      "sex": "M",
+      "born_ty": 5,
+      "role": "Tribute of the 23rd. The lone hunter on the crane.",
+      "on_record": "Died in the 23rd Games, day 5 (crane collapse).",
+      "appears": [
+        "#002",
+        "#004",
+        "#005",
+        "#013"
+      ],
+      "trade": "Tree-faller. He reads height, sway and weight, and climbs anything. He fights with an axe and the patience of someone who waits for a tree to tell him where it will fall.",
+      "want": "To come home with clean hands. He has sworn never to strike anyone who has not attacked him first.",
+      "fear": "Falling. He climbs higher so he never has to think about it.",
+      "secret": "On the first day a boy ran at him at the rim and he struck back. He is still not sure the boy meant to attack.",
+      "wound": "His older sister was taken by Peacekeepers for selling timber and never came back.",
+      "object": "A whetstone worn smooth in the middle.",
+      "habit": "Hums low while sharpening; counts the rings on any stump he passes.",
+      "speech": "Slow and polite, very few words. Says things like: I don't go first.",
+      "voice": "Young man, slow drawl, deep and calm.",
+      "loves_or_owes": "Loves his mother. Wants to owe nobody anything.",
+      "person": "He holds to his rule when breaking it would win him the Games.",
+      "look": {
+        "height": 1.08,
+        "height_cm": 184,
+        "posture": "Lanky, long arms, a slight stoop from ducking branches.",
+        "hair": "Long straight hank tied back in a short tail.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "7",
+        "brows": "Low, level and calm.",
+        "marks": "None.",
+        "silhouette": "Long arms and the axe slung across his back."
+      },
+      "continuity": [
+        "Lives on the gantry crane from day 2."
+      ]
+    },
+    {
+      "id": "merle-fold",
+      "name": "Merle Fold",
+      "game": 23,
+      "district": "10",
+      "sex": "F",
+      "born_ty": 7,
+      "role": "Tribute of the 23rd. The friendly ally who sells the group out, then comes back.",
+      "on_record": "Died in the 23rd Games, day 4.",
+      "appears": [
+        "#002",
+        "#007",
+        "#008",
+        "#010",
+        "#011"
+      ],
+      "trade": "Cattle drover. She thinks in herds, panic and fences, and knows how to make a crowd run where she wants. She fights by driving people, never meeting them head on.",
+      "want": "To get her four little brothers fed; her family took tesserae for every one of them.",
+      "fear": "Sleeping alone. Drovers never sleep alone with the herd.",
+      "secret": "On the train she struck a deal with Cameo: she would lead Cameo to whatever alliance she joined, for a share of Cameo's sponsor gifts.",
+      "wound": "At nine she had to put down her favourite calf herself, because her father could not.",
+      "object": "A cowbell with its clapper tied silent.",
+      "habit": "Clicks her tongue softly, as to cattle, when calming someone. Always sits with her back to a wall.",
+      "speech": "Friendly and folksy; lies kindly and easily. Says things like: Easy now. Easy.",
+      "voice": "Young woman, warm country lilt, laughs easily.",
+      "loves_or_owes": "Loves her brothers. Owes Cameo the deal, and Tally the last of her water.",
+      "person": "She betrays the group for her brothers, then chooses to return the one thing she stole.",
+      "look": {
+        "height": 0.98,
+        "height_cm": 167,
+        "posture": "Wide stance, hands on hips.",
+        "hair": "Two short braids, drawn as two small lines.",
+        "scarf": "A bandana tied at the throat.",
+        "limp": "Slight right-leg limp from an old kick.",
+        "colour": "10",
+        "brows": "Soft, rounded, friendly.",
+        "marks": "None.",
+        "silhouette": "Two braid lines, the wide stance and the bandana."
+      },
+      "continuity": [
+        "The silent cowbell hangs from her belt.",
+        "She has Tally's key from night 3 until she returns it on day 4."
+      ]
+    },
+    {
+      "id": "wynn-davey",
+      "name": "Wynn Davey",
+      "game": 23,
+      "district": "12",
+      "sex": "F",
+      "born_ty": 9,
+      "role": "Tribute of the 23rd. The tunnel guide.",
+      "on_record": "Died in the 23rd Games, day 5.",
+      "appears": [
+        "#002",
+        "#005",
+        "#007",
+        "#008",
+        "#010",
+        "#011",
+        "#013"
+      ],
+      "trade": "A coal miner's daughter who sorts coal at the pithead and has been underground with her father. She thinks in tunnels, air and darkness. She fights by disappearing.",
+      "want": "To last longer than any District 12 tribute since the 10th Games.",
+      "fear": "Open sky. Out in the open she freezes.",
+      "secret": "She stole the lamp wick she carries from the company store the day before the reaping.",
+      "wound": "Her father died in a collapse. She was with him, and was pulled out alone.",
+      "object": "A miner's lamp wick in a small tin, which she can light in the tunnels.",
+      "habit": "Whistles two soft notes in the dark, the way miners find each other.",
+      "speech": "Blunt and funny, very short sentences.",
+      "voice": "Young girl, husky, quick wit.",
+      "loves_or_owes": "Loves her mother. Owes Tally, who chose to save her.",
+      "person": "She makes her own last choice and walks into the dark on her own terms.",
+      "look": {
+        "height": 0.84,
+        "height_cm": 143,
+        "posture": "Crouched, low and quick.",
+        "hair": "Cropped short with one cowlick.",
+        "scarf": "Her father's grey wool scarf, far too big for her.",
+        "limp": "None.",
+        "colour": "12",
+        "brows": "Thick, straight, frowning.",
+        "marks": "Coal dust on her cheeks.",
+        "silhouette": "The oversized scarf and the crouch."
+      },
+      "continuity": [
+        "The lamp-wick tin glows orange in the tunnels; it is her colour light."
+      ]
+    },
+    {
+      "id": "margit-brenn",
+      "name": "Margit Brenn",
+      "game": 23,
+      "district": "5",
+      "sex": "F",
+      "born_ty": -18,
+      "role": "Tally and Nim's mother.",
+      "on_record": "District 5 resident.",
+      "appears": [
+        "#001",
+        "#014"
+      ],
+      "trade": "Works the turbine hall. She thinks in endurance and maintenance: keep it running, whatever it costs. She fights by enduring.",
+      "want": "To keep both daughters out of the Games. She has already failed once.",
+      "fear": "The reservoir.",
+      "secret": "She saw Tally open the sluice on the wrong count. She told the inquiry it was a valve, and has never told Tally she knows.",
+      "wound": "Her husband's death.",
+      "object": "Her husband's work gloves, folded in her apron pocket.",
+      "habit": "Hums the low note of the turbines when she is upset.",
+      "speech": "Plain and firm, few words. Never cries in public.",
+      "voice": "Woman in her forties, low, unhurried, a hum under it.",
+      "loves_or_owes": "Loves Tally and Nim.",
+      "person": "She hands her daughter the key that killed her husband, and with it, permission.",
+      "look": {
+        "height": 0.98,
+        "height_cm": 167,
+        "posture": "Straight back, arms folded.",
+        "hair": "A tight bun, drawn as a dot at the back of the head.",
+        "scarf": "A headscarf.",
+        "limp": "None.",
+        "colour": "5",
+        "brows": "Level and tired, outer ends turned down.",
+        "marks": "None.",
+        "silhouette": "Headscarf and folded arms."
+      },
+      "continuity": [
+        "Gloves in her apron pocket in both appearances."
+      ]
+    },
+    {
+      "id": "hollis-vale",
+      "name": "Hollis Vale",
+      "game": 16,
+      "district": "5",
+      "sex": "M",
+      "born_ty": -1,
+      "role": "Victor of the 16th. Mentor of District 5 in the 23rd.",
+      "on_record": "Victor of the 16th Games.",
+      "appears": [
+        "#001",
+        "#002",
+        "#014"
+      ],
+      "trade": "A line-walker who kept the power lines on the pylons. He thinks in heights, current and grounding. He won by never being where the hunter was.",
+      "want": "To bring one tribute home. He has mentored District 5 since the 17th and lost every one.",
+      "fear": "The roar of a crowd. It takes him back to his crowning.",
+      "secret": "In his Games he shouted a warning to the boy hunting him as the tide came in. The Capitol cut it. He has never told anyone he tried to save his hunter.",
+      "wound": "The boy drowned anyway.",
+      "object": "One lineman's insulated glove. He lost the other in the arena.",
+      "habit": "Rubs his thumb across his fingertips as if feeling for current. Never sits with his back to a door.",
+      "speech": "Dry, quiet, gallows humour. Gives advice as questions. Says things like: Where's the high ground?",
+      "voice": "Man in his twenties who sounds older; soft, dry, tired.",
+      "loves_or_owes": "Owes the boy from the 16th. Owes Margit Brenn, who nursed him after his Games.",
+      "person": "He breaks the mentor's habit of distance and lets himself hope.",
+      "look": {
+        "height": 1.05,
+        "height_cm": 179,
+        "posture": "Leans on walls and doorframes; never stands in the open.",
+        "hair": "A single swept tuft, ash grey too early.",
+        "scarf": "None.",
+        "limp": "Slight left-leg limp from a fall off a pylon.",
+        "colour": "5",
+        "brows": "One higher than the other: permanently sardonic.",
+        "marks": "None.",
+        "silhouette": "The single glove and the lean."
+      },
+      "continuity": [
+        "Glove on his right hand only."
+      ]
+    },
+    {
+      "id": "aemilia-quoin",
+      "name": "Aemilia Quoin",
+      "game": 19,
+      "district": "2",
+      "sex": "F",
+      "born_ty": 2,
+      "role": "Victor of the 19th. Mentor of District 2 in the 23rd.",
+      "on_record": "Victor of the 19th Games.",
+      "appears": [
+        "#002"
+      ],
+      "trade": "From a quarry family, but she trained as a Peacekeeper cadet. She thinks in order, rank and duty. She fights with discipline.",
+      "want": "To make District 2 the district the Capitol trusts most, and to mentor back-to-back winners.",
+      "fear": "Losing the Capitol's favour. Her family's quarry contracts depend on it.",
+      "secret": "A Gamemaker told her the 23rd's arena in return for her private reports on the other mentors.",
+      "wound": "In her own Games she won by following a hint from a Gamemaker she did not understand at the time. She has never been sure she earned it.",
+      "object": "A Peacekeeper cadet's whistle on a chain.",
+      "habit": "Straightens things: chairs, cutlery, other people's collars.",
+      "speech": "Crisp, commanding and polite. Says we when she means District 2.",
+      "voice": "Woman in her early twenties, clipped and precise.",
+      "loves_or_owes": "Owes the Gamemaker. Loves her district's pride more than any tribute.",
+      "person": "She makes a cold bargain with her eyes open, for her district.",
+      "look": {
+        "height": 1.03,
+        "height_cm": 175,
+        "posture": "Parade rest: hands clasped behind her back.",
+        "hair": "Tight flat crop.",
+        "scarf": "None. A high collar.",
+        "limp": "None.",
+        "colour": "2",
+        "brows": "Straight, level, composed.",
+        "marks": "None.",
+        "silhouette": "Hands behind the back and the high collar."
+      },
+      "continuity": [
+        "Whistle on a chain at her chest."
+      ]
+    },
+    {
+      "id": "severa-lusk",
+      "name": "Severa Lusk",
+      "game": 23,
+      "district": "Capitol",
+      "sex": "F",
+      "born_ty": -6,
+      "role": "Gamemaker who designed the 23rd's arena and its drain.",
+      "on_record": "Gamemaker, 23rd Games.",
+      "appears": [
+        "#002",
+        "#008",
+        "#011",
+        "#013",
+        "#014"
+      ],
+      "trade": "A hydraulic engineer turned Gamemaker. She thinks in systems, schedules and spectacle. She fights with the arena.",
+      "want": "To be made Head Gamemaker. The 23rd is her audition.",
+      "fear": "An arena that will not obey her.",
+      "secret": "She gave the arena to District 2's mentor to guarantee the finish the Capitol wanted. If it comes out, she is finished.",
+      "wound": "Her father, a Capitol engineer, had certified the old Capitol Arena as safe before it was bombed during the 10th Games, and was publicly dismissed.",
+      "object": "A silver stylus.",
+      "habit": "Clicks the stylus three times before she gives an order.",
+      "speech": "Crisp and amused, technical words, never wastes a sentence.",
+      "voice": "Woman around thirty, light Capitol polish, a smile in it that does not reach anything.",
+      "loves_or_owes": "Loves her work. Fears the archive's keeper.",
+      "person": "She is good at her job and chooses, every time, to be better at it than at being kind.",
+      "look": {
+        "height": 1,
+        "height_cm": 170,
+        "posture": "Very straight, head tilted with curiosity.",
+        "hair": "A tall upward crest in Capitol fashion.",
+        "scarf": "A high, stiff ruff collar.",
+        "limp": "None.",
+        "colour": "Capitol",
+        "brows": "Painted, thin and angular.",
+        "marks": "None.",
+        "silhouette": "The tall crest and the ruff."
+      },
+      "continuity": [
+        "Always shot in the control room or behind glass."
+      ]
+    },
+    {
+      "id": "tertius-bloom",
+      "name": "Tertius Bloom",
+      "game": 23,
+      "district": "Capitol",
+      "sex": "M",
+      "born_ty": -8,
+      "role": "District 5's escort. He draws the names, year after year.",
+      "on_record": "Escort, District 5.",
+      "appears": [
+        "#001",
+        "#015"
+      ],
+      "trade": "An escort. He thinks in etiquette, timing and schedules. He fights with charm and paperwork.",
+      "want": "To be promoted to a better district.",
+      "fear": "Being blamed when anything runs off schedule.",
+      "secret": "He keeps every slip he has ever drawn, in a lacquered case, so the names are not lost.",
+      "wound": "He remembers hunger in the Capitol during the war, and has never forgiven the districts for it, or himself for not forgiving them.",
+      "object": "A lacquered card case of reaping slips.",
+      "habit": "Says each name twice, the second time softer.",
+      "speech": "Florid and cheerful, too many adjectives, and he stumbles on the second name.",
+      "voice": "Man around thirty, bright Capitol lilt, a catch on names.",
+      "loves_or_owes": "Loves his schedule. In the end he owes the Brenn family more than he will admit.",
+      "person": "After the reaping he gives eight-year-old Nim the slip with her sister's name on it.",
+      "look": {
+        "height": 1,
+        "height_cm": 170,
+        "posture": "Springy, up on his toes.",
+        "hair": "A perfect round topknot.",
+        "scarf": "An enormous bow at the neck.",
+        "limp": "None. A cane in later years.",
+        "colour": "Capitol",
+        "brows": "High, delicate arches.",
+        "marks": "None.",
+        "silhouette": "The topknot circle and the bow."
+      },
+      "continuity": [
+        "The card case is always in his left hand at reapings."
+      ]
+    },
+    {
+      "id": "ilse-sett",
+      "name": "Ilse Sett",
+      "game": 17,
+      "district": "8",
+      "sex": "F",
+      "born_ty": 0,
+      "role": "Victor of record of the 17th. Ivo Sett's older sister.",
+      "on_record": "Victor of the 17th Games. Struck from the Hall of Victors. Died of illness, TY18.",
+      "appears": [
+        "#003"
+      ],
+      "trade": "A weaver at the cloth mills. She thinks in patterns, warp and weft, and sees how one pulled thread moves the whole cloth. She fights with snares and binding, and with patience.",
+      "want": "To win and clear her family's debt to the mill.",
+      "fear": "Fire. She has seen a mill burn.",
+      "secret": "In the arena she made a pact with Emmer Hask of District 9 that never appeared on air.",
+      "wound": "A mill fire when she was twelve that killed her closest friend.",
+      "object": "A braided cord of her mother's violet thread, knotted once.",
+      "habit": "Ties knots while she thinks; tucks her hair behind her ear.",
+      "speech": "Soft and careful. Says less than she knows.",
+      "voice": "Young woman, soft, measured, low.",
+      "loves_or_owes": "Loves Ivo and her mother. Owes Emmer.",
+      "person": "On her Victory Tour she says a name she was told not to say.",
+      "look": {
+        "height": 0.97,
+        "height_cm": 165,
+        "posture": "Very still, hands clasped, head slightly down.",
+        "hair": "A long straight lock tucked behind the right ear.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "8",
+        "brows": "Straight, with a small split in the left brow.",
+        "marks": "The split in the left brow, a scar from the mill fire.",
+        "silhouette": "The split left brow and the tucked lock."
+      },
+      "continuity": [
+        "The split is in the LEFT brow (her left). Never mirror it."
+      ]
+    },
+    {
+      "id": "emmer-hask",
+      "name": "Emmer Hask",
+      "game": 17,
+      "district": "9",
+      "sex": "M",
+      "born_ty": 0,
+      "role": "Tribute of the 17th.",
+      "on_record": "Died in the 17th Games.",
+      "appears": [
+        "#003"
+      ],
+      "trade": "A thresher and miller's boy. He thinks in seasons, weight and sacks, and plans the long way round. He is strong and slow to anger.",
+      "want": "To see the sea once. He has never left the prairie.",
+      "fear": "Grain silos.",
+      "secret": "He cannot read. He memorises songs instead.",
+      "wound": "His brother died in a grain-silo accident.",
+      "object": "A pocket of seed grain.",
+      "habit": "Rubs a few grains between his fingers.",
+      "speech": "Slow and kind; sometimes speaks in rhyme without meaning to.",
+      "voice": "Young man, warm and slow, a soft burr.",
+      "loves_or_owes": "Owes Ilse, who cut him out of a snare on the second day.",
+      "person": "He keeps a promise in an arena built to break them.",
+      "look": {
+        "height": 1.06,
+        "height_cm": 180,
+        "posture": "Relaxed, big hands hanging easy.",
+        "hair": "A wild, straw-like tuft sticking up.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "9",
+        "brows": "Bushy and soft.",
+        "marks": "None.",
+        "silhouette": "The wild straw tuft and the big hands."
+      },
+      "continuity": [
+        "Seen only in the 17th's cut footage and as a name."
+      ]
+    },
+    {
+      "id": "aurelian-vosk",
+      "name": "Aurelian Vosk",
+      "game": 17,
+      "district": "Capitol",
+      "sex": "M",
+      "born_ty": -17,
+      "role": "Gamemaker in the 17th who directed its broadcast. Later keeper of the Games archive.",
+      "on_record": "Gamemaker, 17th Games. Keeper of the Archive from TY18. Died TY52.",
+      "appears": [
+        "#002",
+        "#014"
+      ],
+      "trade": "A broadcast director among the Gamemakers. He thinks in shots, cuts and what an audience will believe. He fights with what people are allowed to see.",
+      "want": "A Games without a single unscripted moment.",
+      "fear": "Silence on air.",
+      "secret": "He keeps a room in the archive that no one else may enter.",
+      "wound": "As a boy during the war he watched rebels break into a Capitol broadcast and saw the city panic.",
+      "object": "Small silver splicing shears on a chain.",
+      "habit": "Times everything on his fingers, counting frames.",
+      "speech": "Soft and exact. Never says no; says not on air.",
+      "voice": "Man in his forties to sixties, soft, unhurried, perfectly polite.",
+      "loves_or_owes": "Loves order. Answers only to the President's office.",
+      "person": "He believes he is protecting Panem, and he never once doubts it.",
+      "look": {
+        "height": 1.04,
+        "height_cm": 177,
+        "posture": "A slight forward lean, fingertips steepled.",
+        "hair": "Bald crown with a thin line of silver at the back.",
+        "scarf": "A long dark scarf wound high.",
+        "limp": "None.",
+        "colour": "Capitol",
+        "brows": "Thin, straight, slightly raised: always attentive.",
+        "marks": "None.",
+        "silhouette": "The bald dome, steepled hands and the glint of the shears."
+      },
+      "continuity": [
+        "The shears are always on his chest."
+      ]
+    },
+    {
+      "id": "nim-brenn",
+      "name": "Nim Brenn",
+      "game": 31,
+      "district": "5",
+      "sex": "F",
+      "born_ty": 15,
+      "role": "Tally's little sister: eight in Season 1, sixteen in the 31st. Victor of record of the 31st.",
+      "on_record": "Victor of the 31st Games. Struck from the Hall of Victors. Died of illness, TY32.",
+      "appears": [
+        "#001",
+        "#014",
+        "#015"
+      ],
+      "trade": "Grew up reading the power station's gauges. She thinks in numbers and readings and notices the needle before anyone hears the alarm. She fights by noticing.",
+      "want": "To make Tally proud, and to be more than the victor's little sister.",
+      "fear": "Being alone somewhere loud, since the reaping day Tally left.",
+      "secret": "She has counted to sixty every night since she was eight.",
+      "wound": "Watching her sister leave for the 23rd and come back as someone else.",
+      "object": "The reaping slip with Tally's name on it, which the escort gave her when she was eight.",
+      "habit": "Counts under her breath to sixty, then breathes out. Tally's lesson.",
+      "speech": "Fast and bright, teasing, full of numbers.",
+      "voice": "At eight: a small clear voice. At sixteen: quick, bright, a laugh in it.",
+      "loves_or_owes": "Loves Tally above everyone. Owes Amos Furrow.",
+      "person": "At sixteen she makes the bravest choice of anyone in the Brenn family.",
+      "look": {
+        "height": 0.94,
+        "height_cm": 160,
+        "posture": "Bouncy and upright. At eight: 0.62, half Tally's height and always holding her sleeve.",
+        "hair": "Two short pigtails, drawn as two dots.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "5",
+        "brows": "Arched and lively.",
+        "marks": "None.",
+        "silhouette": "The pigtail dots and the bounce."
+      },
+      "continuity": [
+        "The slip is folded small and kept in her left pocket."
+      ]
+    },
+    {
+      "id": "amos-furrow",
+      "name": "Amos Furrow",
+      "game": 31,
+      "district": "11",
+      "sex": "M",
+      "born_ty": 14,
+      "role": "Tribute of the 31st.",
+      "on_record": "Died in the 31st Games.",
+      "appears": [
+        "#015"
+      ],
+      "trade": "An orchard grafter. He thinks in growth, grafts and seasons, and sees where two things can be joined. He fights by climbing and staying hidden in the canopy.",
+      "want": "To bring his mother a seed from the arena's strange pale trees.",
+      "fear": "The whip. Peacekeepers flog orchard workers.",
+      "secret": "He has never killed anything, not even a bird.",
+      "wound": "His father was flogged for eating fruit from the trees he tended.",
+      "object": "A twist of raffia grafting ties.",
+      "habit": "Hums work songs while he climbs.",
+      "speech": "Gentle and slow; makes up his own proverbs.",
+      "voice": "Young man, gentle, low, musical.",
+      "loves_or_owes": "Loves his mother. Owes Nim Brenn.",
+      "person": "He will not become what the arena needs him to be.",
+      "look": {
+        "height": 1.04,
+        "height_cm": 177,
+        "posture": "Easy and loose, a climber's long arms.",
+        "hair": "Short twists, drawn as a row of small dots.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "11",
+        "brows": "Gentle curves.",
+        "marks": "None.",
+        "silhouette": "The row-of-dots hair and the loose climber's arms."
+      },
+      "continuity": [
+        "Raffia ties at his wrist."
+      ]
+    },
+    {
+      "id": "garner-mott",
+      "name": "Garner Mott",
+      "game": 28,
+      "district": "9",
+      "sex": "M",
+      "born_ty": 12,
+      "role": "Victor of the 28th. A future season.",
+      "on_record": "Victor of the 28th Games (false record).",
+      "appears": [],
+      "trade": "A silo hand. He thinks in storage, rationing and patience. He won the silo-city arena by outlasting everyone's hunger.",
+      "want": "Never to be hungry again.",
+      "fear": "An empty cupboard.",
+      "secret": "The record says he hoarded his food and let his district partner starve. He shared his last ration with her; she died anyway. He lets the lie stand, because the Capitol rewards District 9 for the ruthless boy it invented.",
+      "wound": "The partner he could not keep alive.",
+      "object": "A dented tin ration cup.",
+      "habit": "Divides everything into equal portions, even when he is alone.",
+      "speech": "Gruff and economical.",
+      "voice": "Man, gravelly, short sentences.",
+      "loves_or_owes": "Owes his dead partner's family, who believe the record.",
+      "person": "He carries a lie to protect future tributes from his district.",
+      "look": {
+        "height": 1,
+        "height_cm": 170,
+        "posture": "Hunched over the cup in his hands.",
+        "hair": "A flat cap of straw-coloured hair.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "9",
+        "brows": "A heavy frown.",
+        "marks": "None.",
+        "silhouette": "The tin cup, always in his hands."
+      },
+      "continuity": [
+        "Alive at the 75th; not reaped."
+      ]
+    },
+    {
+      "id": "mara-gauge",
+      "name": "Mara Gauge",
+      "game": 36,
+      "district": "6",
+      "sex": "F",
+      "born_ty": 19,
+      "role": "Victor of the 36th. Mentor of District 6 in later Games.",
+      "on_record": "Victor of the 36th Games (false record).",
+      "appears": [],
+      "trade": "A rail signalwoman. She thinks in timetables, switches and collisions. She fights by timing: she puts her enemies on the wrong track.",
+      "want": "To be believed.",
+      "fear": "A train that will not stop.",
+      "secret": "The record says she killed her ally Pell Rennick to win. Pell died throwing a switch to save her. She was ordered to accept the record, and did.",
+      "wound": "The 36th, and the lie she agreed to.",
+      "object": "A blue glass signal-lamp lens.",
+      "habit": "Checks a pocket watch that stopped during her Games.",
+      "speech": "Terse railway calls. Says things like: Clear. Hold.",
+      "voice": "Woman, clipped, exact, a little hoarse.",
+      "loves_or_owes": "Owes Pell Rennick everything.",
+      "person": "She mentors every District 6 tribute as if she could pay Pell back through them.",
+      "look": {
+        "height": 0.99,
+        "height_cm": 168,
+        "posture": "Rigid, elbows held close.",
+        "hair": "A short straight bob drawn as a cap.",
+        "scarf": "A neckerchief in district colour.",
+        "limp": "None.",
+        "colour": "6",
+        "brows": "Straight and tight.",
+        "marks": "None.",
+        "silhouette": "The neckerchief and the pocket-watch gesture."
+      },
+      "continuity": [
+        "Alive at the 75th; not reaped."
+      ]
+    },
+    {
+      "id": "cassius-ashlar",
+      "name": "Cassius Ashlar",
+      "game": 43,
+      "district": "2",
+      "sex": "M",
+      "born_ty": 9,
+      "role": "Tor's younger brother. A Peacekeeper sergeant on duty at District 2's reaping for the 43rd, where his daughter is reaped.",
+      "on_record": "Peacekeeper, District 2.",
+      "appears": [
+        "#006"
+      ],
+      "trade": "A Peacekeeper. He thinks in orders, posts and lines that must not break. He fights by holding his ground.",
+      "want": "To keep his daughter safe without breaking his oath.",
+      "fear": "The uniform he wears, the one Tor died trying to keep him out of.",
+      "secret": "He has never believed the record of his brother's death, and quietly hates the Capitol for it.",
+      "wound": "Tor's death in the 23rd, and twenty years of hearing how his brother died.",
+      "object": "Tor's chalk-line reel, sent home after the 23rd.",
+      "habit": "Knocks on walls with one knuckle, as Tor did.",
+      "speech": "Formal and clipped; softens only with his daughter.",
+      "voice": "Man in his thirties, deep, controlled, close to Tor's.",
+      "loves_or_owes": "Loves Vesta. Owes Tor.",
+      "person": "In one second at the reaping he chooses his daughter over his post.",
+      "look": {
+        "height": 1.08,
+        "height_cm": 184,
+        "posture": "At attention, but with his head turned toward the crowd.",
+        "hair": "Shaved like Tor, under a white helmet.",
+        "scarf": "None. A white uniform with a red armband.",
+        "limp": "None.",
+        "colour": "2",
+        "brows": "Heavy, low and straight: Tor's brows.",
+        "marks": "None.",
+        "silhouette": "The helmet, the armband and the knuckle knock."
+      },
+      "continuity": [
+        "Gives Tor's reel to Vesta at the reaping."
+      ]
+    },
+    {
+      "id": "vesta-ashlar",
+      "name": "Vesta Ashlar",
+      "game": 43,
+      "district": "2",
+      "sex": "F",
+      "born_ty": 26,
+      "role": "Tor's niece. Victor of record of the 43rd.",
+      "on_record": "Victor of the 43rd Games. Struck from the Hall of Victors. Died of illness, TY44.",
+      "appears": [
+        "#006"
+      ],
+      "trade": "Trained at District 2's academy. She thinks in drills, stone and lines of attack. A real contender.",
+      "want": "To win clean, and prove the record of her uncle Tor wrong.",
+      "fear": "Becoming whatever story the Capitol decides to tell about her.",
+      "secret": "She watched the 23rd's recap until the tape wore thin, and found the place where it was cut.",
+      "wound": "Growing up as the niece of the boy who, the record says, turned on the District 5 girl.",
+      "object": "Tor's chalk-line reel, from her father, as her token.",
+      "habit": "Snaps an invisible chalk line in the air when she plans.",
+      "speech": "Direct, proud, fierce, and funnier than she lets on.",
+      "voice": "Young woman, strong and direct, quick laugh.",
+      "loves_or_owes": "Loves her father. Owes Tobin Larch.",
+      "person": "She goes into the arena to fight the record as much as the tributes.",
+      "look": {
+        "height": 1.04,
+        "height_cm": 177,
+        "posture": "Athletic, forward on her toes.",
+        "hair": "A high ponytail drawn as a short arc.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "2",
+        "brows": "Low and straight like Tor's, turned up at the ends.",
+        "marks": "Red chalk on her cuffs, like Tor's.",
+        "silhouette": "The ponytail arc and the chalk reel."
+      },
+      "continuity": [
+        "Red chalk on her cuffs."
+      ]
+    },
+    {
+      "id": "tobin-larch",
+      "name": "Tobin Larch",
+      "game": 43,
+      "district": "7",
+      "sex": "M",
+      "born_ty": 27,
+      "role": "Tribute of the 43rd. A future season.",
+      "on_record": "Died in the 43rd Games.",
+      "appears": [],
+      "trade": "A sawmill boy. He thinks in the grain of wood and where it will split. He fights with leverage, and carves.",
+      "want": "To carve his name somewhere it will last.",
+      "fear": "Forest fire.",
+      "secret": "He carved Vesta's initials beside his own on a beam in the arena.",
+      "wound": "His older brother died in the 37th.",
+      "object": "A wooden spinning top he carved.",
+      "habit": "Whittles; flicks shavings with his thumb.",
+      "speech": "Shy, stammers when nervous, quiet jokes.",
+      "voice": "Teenage boy, soft, hesitant, then sudden warmth.",
+      "loves_or_owes": "Owes Vesta Ashlar; she becomes the sister he lost a brother to find.",
+      "person": "The quietest tribute in the 43rd makes its loudest choice.",
+      "look": {
+        "height": 1.06,
+        "height_cm": 180,
+        "posture": "Hunched and shy.",
+        "hair": "A shaggy fringe that half hides his brows.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "7",
+        "brows": "Hidden by the fringe until the moment he decides.",
+        "marks": "None.",
+        "silhouette": "The shaggy fringe and the top in his hand."
+      },
+      "continuity": [
+        "Never a romance with Vesta: they are comrades."
+      ]
+    },
+    {
+      "id": "tansy-graft",
+      "name": "Tansy Graft",
+      "game": 54,
+      "district": "11",
+      "sex": "F",
+      "born_ty": 39,
+      "role": "Victor of the 54th. A future season.",
+      "on_record": "Victor of the 54th Games.",
+      "appears": [],
+      "trade": "An irrigation keeper on the terraced farms. She thinks in channels, slopes and where water wants to go. She won by steering the arena's water.",
+      "want": "To bring water to her district's dry terraces.",
+      "fear": "Drought.",
+      "secret": "She sends her victor's stipend to the families of District 11's dead tributes, which is forbidden.",
+      "wound": "Her mother died in a drought year.",
+      "object": "A clay cup with a crack she never mends.",
+      "habit": "Smells the air for rain.",
+      "speech": "Musical and hopeful; fierce when crossed.",
+      "voice": "Young woman, warm, sing-song, steel underneath.",
+      "loves_or_owes": "Loves her district. Owes nobody, and makes sure of it.",
+      "person": "The cut footage shows her turning the water toward a rival's terrace to save him.",
+      "look": {
+        "height": 0.96,
+        "height_cm": 163,
+        "posture": "Open, hands always moving.",
+        "hair": "A big round puff drawn as a circle crown.",
+        "scarf": "A head wrap.",
+        "limp": "None.",
+        "colour": "11",
+        "brows": "Expressive, turned up.",
+        "marks": "None.",
+        "silhouette": "The round crown and the clay cup."
+      },
+      "continuity": [
+        "Alive at the 75th; not reaped."
+      ]
+    },
+    {
+      "id": "jory-pastern",
+      "name": "Jory Pastern",
+      "game": 59,
+      "district": "10",
+      "sex": "M",
+      "born_ty": 42,
+      "role": "Victor of record of the 59th.",
+      "on_record": "Victor of the 59th Games. Struck from the Hall of Victors. Died of illness, TY60.",
+      "appears": [
+        "#009"
+      ],
+      "trade": "A horse breaker. He thinks in trust and patience with frightened animals. He fights by calming, and never corners anything.",
+      "want": "To keep his promise to Dory Wain that neither of them would be the reason the other died.",
+      "fear": "Being cornered.",
+      "secret": "His stammer disappears when he talks to animals.",
+      "wound": "His father sold his horse to the Capitol.",
+      "object": "A braided horsehair bracelet.",
+      "habit": "Hums low to calm people, as he would a horse; moves slowly near anyone afraid.",
+      "speech": "Slow and gentle, with a stammer on hard sounds.",
+      "voice": "Young man, low, gentle, careful stammer.",
+      "loves_or_owes": "Owes Dory.",
+      "person": "He keeps his promise when the arena does everything it can to make him break it.",
+      "look": {
+        "height": 1.07,
+        "height_cm": 182,
+        "posture": "Easy, hands held low and open.",
+        "hair": "A long fringe swept to one side.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "10",
+        "brows": "Soft, slanting down at the outer ends.",
+        "marks": "None.",
+        "silhouette": "Low open hands and the swept fringe."
+      },
+      "continuity": [
+        "The horsehair bracelet is on his right wrist."
+      ]
+    },
+    {
+      "id": "dory-wain",
+      "name": "Dory Wain",
+      "game": 59,
+      "district": "6",
+      "sex": "F",
+      "born_ty": 43,
+      "role": "Tribute of the 59th. A volunteer.",
+      "on_record": "Died in the 59th Games.",
+      "appears": [
+        "#009"
+      ],
+      "trade": "A truck mechanic's apprentice. She thinks in engines, routes and ways out. She fights by escaping.",
+      "want": "To drive the bridges' maintenance cart off the arena's edge and see what lies beyond.",
+      "fear": "Heights, in an arena made of bridges.",
+      "secret": "She volunteered, to take the place of a friend who was expecting a baby.",
+      "wound": "Being the one in her street who always fixed things, and not being able to fix that.",
+      "object": "A spark plug on a chain.",
+      "habit": "Wipes her hands on her trousers, over and over.",
+      "speech": "Quick and sarcastic, mechanic's slang.",
+      "voice": "Young woman, fast, sardonic, warm underneath.",
+      "loves_or_owes": "Loves her friend. Owes her mentor, Mara Gauge.",
+      "person": "She chose the arena for someone else before it chose her.",
+      "look": {
+        "height": 0.93,
+        "height_cm": 158,
+        "posture": "Wiry and restless.",
+        "hair": "A short spiky tuft at the front, under a short-brimmed cap.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "6",
+        "brows": "Sharp and angled.",
+        "marks": "Grease on her hands.",
+        "silhouette": "The brimmed cap and the hand-wiping."
+      },
+      "continuity": [
+        "Seen in Season 1 only as a face in the sky."
+      ]
+    },
+    {
+      "id": "nonus-pike",
+      "name": "Nonus Pike",
+      "game": 59,
+      "district": "Capitol",
+      "sex": "M",
+      "born_ty": 21,
+      "role": "Hovercraft collection crew. He brings up the dead, and the victors.",
+      "on_record": "Retrieval crew, Capitol hovercraft fleet.",
+      "appears": [
+        "#009",
+        "#012"
+      ],
+      "trade": "A retrieval technician. He thinks in procedure, winches and weights. He survives by following the checklist.",
+      "want": "A ground job, anywhere away from the claw.",
+      "fear": "The claw failing, and being blamed for it.",
+      "secret": "He keeps one small thing from every tribute he collects: a button, a thread, a pin.",
+      "wound": "A poor Capitol childhood; the fleet was the only job that would take him.",
+      "object": "A tin box of buttons and threads.",
+      "habit": "Takes off his cap whenever the claw lifts.",
+      "speech": "Plain Capitol, not florid. Nervous jokes.",
+      "voice": "Man in his thirties and forties, plain, quick, uneasy.",
+      "loves_or_owes": "Loves his mother in the Capitol's outer streets.",
+      "person": "A small Capitol man who decides what he will remember.",
+      "look": {
+        "height": 1.01,
+        "height_cm": 172,
+        "posture": "Stooped, cap in both hands.",
+        "hair": "A neat side parting.",
+        "scarf": "None. A crew collar.",
+        "limp": "None.",
+        "colour": "Capitol",
+        "brows": "Worried, slanting up in the middle.",
+        "marks": "None.",
+        "silhouette": "The cap held in both hands."
+      },
+      "continuity": [
+        "Crew grey uniform; the tin box in his breast pocket."
+      ]
+    },
+    {
+      "id": "della-rye",
+      "name": "Della Rye",
+      "game": 66,
+      "district": "9",
+      "sex": "F",
+      "born_ty": 48,
+      "role": "Victor of the 66th. A future season.",
+      "on_record": "Victor of the 66th Games (false record).",
+      "appears": [],
+      "trade": "A harvest crew boss. She thinks in crews, shifts and morale. She fights by leading.",
+      "want": "To be forgiven by the family of her district partner.",
+      "fear": "Seeing herself on a screen.",
+      "secret": "The record credits her with five kills. She made none. The Capitol needed a star.",
+      "wound": "The 66th, and the five families who believe she killed their children.",
+      "object": "A ring braided from wheat straw.",
+      "habit": "Braids straw when her hands are idle.",
+      "speech": "Loud, warm, a crew boss's calls.",
+      "voice": "Young woman, big warm voice, rough edges.",
+      "loves_or_owes": "Owes her partner's family the truth she cannot tell.",
+      "person": "She lives inside a lie she did not choose, and keeps choosing to stay kind.",
+      "look": {
+        "height": 1.01,
+        "height_cm": 172,
+        "posture": "Hands on hips.",
+        "hair": "A thick single braid over one shoulder.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "9",
+        "brows": "Bold and straight.",
+        "marks": "None.",
+        "silhouette": "The braid over her shoulder."
+      },
+      "continuity": [
+        "Alive at the 75th; not reaped."
+      ]
+    },
+    {
+      "id": "senna-vey",
+      "name": "Senna Vey",
+      "game": 68,
+      "district": "5",
+      "sex": "F",
+      "born_ty": 52,
+      "role": "Tally's granddaughter. Victor of record of the 68th.",
+      "on_record": "Victor of the 68th Games. Struck from the Hall of Victors. Died of illness, TY69.",
+      "appears": [
+        "#012"
+      ],
+      "trade": "Keeps the logbooks in the power station's control room. She thinks in systems and records, and trusts a log over a memory. She fights by understanding the machine she is in.",
+      "want": "To learn why her grandmother never speaks about her great-aunt Nim.",
+      "fear": "Becoming one line in someone else's ledger.",
+      "secret": "In the station's logbook for TY31 she found a surge on the night Nim's Game ended, and a note in the margin: feed cut by order.",
+      "wound": "Tally's silences, and growing up in the Victors' Village as the victor's granddaughter.",
+      "object": "A logbook pencil stub.",
+      "habit": "Writes everything down: on paper, on walls, on the back of her hand.",
+      "speech": "Measured and curious; asks exact questions.",
+      "voice": "Young woman, low, steady, careful.",
+      "loves_or_owes": "Loves Tally and her mother, Hesper. Owes Pascal Dane.",
+      "person": "She goes into the arena already investigating it.",
+      "look": {
+        "height": 0.97,
+        "height_cm": 165,
+        "posture": "Upright, head tilted forward as if listening: Tally's tilt.",
+        "hair": "A short fringe with one flick: Tally's fringe.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "5",
+        "brows": "Straight and close together: Tally's brows.",
+        "marks": "Pencil marks on the back of her left hand.",
+        "silhouette": "Young Tally's silhouette, with a pencil behind her ear."
+      },
+      "continuity": [
+        "Her look deliberately echoes young Tally's."
+      ]
+    },
+    {
+      "id": "pascal-dane",
+      "name": "Pascal Dane",
+      "game": 68,
+      "district": "3",
+      "sex": "M",
+      "born_ty": 51,
+      "role": "Tribute of the 68th.",
+      "on_record": "Died in the 68th Games.",
+      "appears": [
+        "#012"
+      ],
+      "trade": "Repairs radios. He thinks in signals, frequencies and interference. He fights by listening, and by jamming.",
+      "want": "To send one message home that the Capitol cannot edit.",
+      "fear": "Silence: no signal at all.",
+      "secret": "He built a crystal receiver from arena wire and can hear the Gamemakers' control channel.",
+      "wound": "His mother was taken for owning an unlicensed receiver.",
+      "object": "A copper coil.",
+      "habit": "Hums at radio pitches and taps signals on his leg.",
+      "speech": "Fast, dry, technical, sardonic.",
+      "voice": "Teenage boy, quick, nasal edge, clever.",
+      "loves_or_owes": "Loves his mother. Owes Senna Vey.",
+      "person": "Given one signal to send, he sends someone else's name.",
+      "look": {
+        "height": 0.99,
+        "height_cm": 168,
+        "posture": "Neck craned, always listening.",
+        "hair": "A single upright tuft like an antenna.",
+        "scarf": "None.",
+        "limp": "None.",
+        "colour": "3",
+        "brows": "Raised and curious.",
+        "marks": "None.",
+        "silhouette": "The antenna tuft and the coil."
+      },
+      "continuity": [
+        "District 3's mentors in the 68th are canon victors and are never shown."
+      ]
+    },
+    {
+      "id": "hesper-vey",
+      "name": "Hesper Vey",
+      "game": 68,
+      "district": "5",
+      "sex": "F",
+      "born_ty": 33,
+      "role": "Tally's daughter and Senna's mother, born Hesper Brenn. A future season.",
+      "on_record": "District 5 resident, Victors' Village.",
+      "appears": [],
+      "trade": "A nurse at the power station's clinic, treating burns and shocks. She thinks in triage. She fights by keeping people alive.",
+      "want": "To keep Senna invisible to the Capitol.",
+      "fear": "The Capitol noticing her family again.",
+      "secret": "Before the 68th's reaping she tried to bribe the District 5 escort to lose Senna's slips.",
+      "wound": "Growing up with a mother who woke screaming, and an aunt she never knew who died the year before she was born.",
+      "object": "A nurse's watch pinned upside down.",
+      "habit": "Takes people's pulse while they talk to her.",
+      "speech": "Soft, practical and firm.",
+      "voice": "Woman in her thirties, soft, steady, worn.",
+      "loves_or_owes": "Loves Senna. Owes Tally a forgiveness she has not given.",
+      "person": "She tries the one dangerous thing a careful person can try.",
+      "look": {
+        "height": 0.99,
+        "height_cm": 168,
+        "posture": "Protective, arms half raised.",
+        "hair": "A neat bun.",
+        "scarf": "A nurse's headscarf.",
+        "limp": "None.",
+        "colour": "5",
+        "brows": "Worried, inner ends raised.",
+        "marks": "None.",
+        "silhouette": "The half-raised arms and the bun."
+      },
+      "continuity": [
+        "Born in TY33, the year after Nim's death on record."
+      ]
+    }
+  ]
+}
