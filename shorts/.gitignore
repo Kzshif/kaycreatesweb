@@ -31,3 +31,6 @@ gameplay/videos/*/out/
 # The Unaired Games: the mystery's answer never goes into git in plain text (the repository is public).
 # secrets.md.enc, the encrypted copy, is committed.
 unaired/bible/secrets.md
+
+# Unaired Games renders, voice samples and reels (never stored in git)
+unaired/output/

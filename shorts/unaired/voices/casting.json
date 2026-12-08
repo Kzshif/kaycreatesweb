@@ -1,0 +1,344 @@
+{
+  "engine": "Kokoro-82M v1.0 via kokoro-onnx 0.6.1. Apache-2.0. Runs locally: no account, no key, no cost.",
+  "note": "Every candidate uses its own Kokoro stock voice: no stock voice is offered for two roles, so any set of picks gives nine distinct voices. Voices were placed by measured pitch: the lowest female voices for the mother, the highest for the child, the deepest male voices for Tor. pitch is in semitones (ffmpeg rubberband); formant 'preserved' keeps an adult voice natural, 'shifted' raises the formants too, for a child.",
+  "accents": {
+    "rule": "Accent follows home: every district speaks with American vowels (lang en-us), the Capitol with British (en-gb). Families and districts therefore always match, whatever voice is picked. The narrator is free.",
+    "district": "en-us",
+    "Capitol": "en-gb"
+  },
+  "pause_between_lines": 0.45,
+  "roles": [
+    {
+      "id": "narrator",
+      "name": "The Narrator",
+      "district": null,
+      "who": "Never named on screen. Reads the file cards and the records.",
+      "brief": "A young woman. Low, steady, careful. Archival calm, never dramatic.",
+      "colour": "#E9E1CF",
+      "lines": [
+        "Game twenty-three. File one. District Five.",
+        "This footage was never broadcast."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "bf_emma": 1
+          },
+          "lang": "en-gb",
+          "speed": 0.9
+        },
+        "B": {
+          "mix": {
+            "af_nicole": 1
+          },
+          "lang": "en-us",
+          "speed": 0.92
+        },
+        "C": {
+          "mix": {
+            "af_kore": 1
+          },
+          "lang": "en-us",
+          "speed": 0.9
+        }
+      }
+    },
+    {
+      "id": "tally-brenn",
+      "name": "Tally Brenn",
+      "district": "5",
+      "who": "District 5 · sixteen · the lead",
+      "brief": "Low and steady, a slight rasp. Quiet. Never shouts until File 9.",
+      "colour": "#F4D03F",
+      "lines": [
+        "I said I'd never touch it.",
+        "Count to sixty. Then breathe."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "af_heart": 1
+          },
+          "lang": "en-us",
+          "speed": 0.95
+        },
+        "B": {
+          "mix": {
+            "af_sarah": 1
+          },
+          "lang": "en-us",
+          "speed": 0.95
+        },
+        "C": {
+          "mix": {
+            "af_river": 1
+          },
+          "lang": "en-us",
+          "speed": 0.95
+        }
+      }
+    },
+    {
+      "id": "tor-ashlar",
+      "name": "Tor Ashlar",
+      "district": "2",
+      "who": "District 2 · eighteen · the Capitol's favourite",
+      "brief": "Deep and slow, almost gentle. Never raises his voice.",
+      "colour": "#E5484D",
+      "lines": [
+        "To hear if it's lying.",
+        "Count later. Climb."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "am_adam": 1
+          },
+          "lang": "en-us",
+          "speed": 0.88,
+          "pitch": -3
+        },
+        "B": {
+          "mix": {
+            "am_onyx": 1
+          },
+          "lang": "en-us",
+          "speed": 0.88
+        },
+        "C": {
+          "mix": {
+            "am_michael": 1
+          },
+          "lang": "en-us",
+          "speed": 0.9,
+          "pitch": -2
+        }
+      }
+    },
+    {
+      "id": "ivo-sett",
+      "name": "Ivo Sett",
+      "district": "8",
+      "who": "District 8 · fifteen · Tally's first ally",
+      "brief": "Light and quick, a grin in it.",
+      "colour": "#9D6CF0",
+      "lines": [
+        "My sister won the seventeenth.",
+        "Then she got sick. That's what the letter said."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "am_puck": 1
+          },
+          "lang": "en-us",
+          "speed": 0.95,
+          "pitch": 1.5,
+          "formant": "shifted"
+        },
+        "B": {
+          "mix": {
+            "am_liam": 1
+          },
+          "lang": "en-us",
+          "speed": 1.05,
+          "pitch": 1.5,
+          "formant": "shifted"
+        },
+        "C": {
+          "mix": {
+            "am_fenrir": 1
+          },
+          "lang": "en-us",
+          "speed": 1.05
+        }
+      }
+    },
+    {
+      "id": "margit-brenn",
+      "name": "Margit Brenn",
+      "district": "5",
+      "who": "District 5 · forty-one · Tally and Nim's mother",
+      "brief": "Low, unhurried, tired. A hum under it.",
+      "colour": "#F4D03F",
+      "lines": [
+        "Then don't use it.",
+        "Carry it."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "af_sky": 1
+          },
+          "lang": "en-us",
+          "speed": 0.88,
+          "pitch": -2
+        },
+        "B": {
+          "mix": {
+            "af_alloy": 1
+          },
+          "lang": "en-us",
+          "speed": 0.9,
+          "pitch": -1
+        },
+        "C": {
+          "mix": {
+            "af_nova": 1
+          },
+          "lang": "en-us",
+          "speed": 0.88,
+          "pitch": -1
+        }
+      }
+    },
+    {
+      "id": "nim-brenn",
+      "name": "Nim Brenn",
+      "district": "5",
+      "who": "District 5 · eight · Tally's little sister",
+      "brief": "A small, clear child's voice, counting.",
+      "colour": "#F4D03F",
+      "lines": [
+        "Fifty-eight. Fifty-nine.",
+        "Sixty."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "bf_alice": 1
+          },
+          "lang": "en-us",
+          "speed": 1.0,
+          "pitch": 2.5,
+          "formant": "shifted"
+        },
+        "B": {
+          "mix": {
+            "af_bella": 1
+          },
+          "lang": "en-us",
+          "speed": 1.0,
+          "pitch": 4.5,
+          "formant": "shifted"
+        },
+        "C": {
+          "mix": {
+            "af_jessica": 1
+          },
+          "lang": "en-us",
+          "speed": 1.0,
+          "pitch": 3.5,
+          "formant": "shifted"
+        }
+      }
+    },
+    {
+      "id": "tertius-bloom",
+      "name": "Tertius Bloom",
+      "district": "Capitol",
+      "who": "The Capitol · thirty-one · District 5's escort",
+      "brief": "A bright Capitol lilt, with a catch on names.",
+      "colour": "#E9E1CF",
+      "lines": [
+        "Tally Brenn.",
+        "Only paper. Keep it."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "bm_fable": 1
+          },
+          "lang": "en-gb",
+          "speed": 1.02
+        },
+        "B": {
+          "mix": {
+            "bm_lewis": 1
+          },
+          "lang": "en-gb",
+          "speed": 1.0,
+          "pitch": 1
+        },
+        "C": {
+          "mix": {
+            "am_eric": 1
+          },
+          "lang": "en-gb",
+          "speed": 1.05,
+          "pitch": 2
+        }
+      }
+    },
+    {
+      "id": "hollis-vale",
+      "name": "Hollis Vale",
+      "district": "5",
+      "who": "District 5 · twenty-four · victor of the 16th, Tally's mentor",
+      "brief": "A young man who sounds older. Soft, dry, tired.",
+      "colour": "#F4D03F",
+      "lines": [
+        "Find the one who knows what you don't."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "bm_george": 1
+          },
+          "lang": "en-us",
+          "speed": 0.92
+        },
+        "B": {
+          "mix": {
+            "bm_daniel": 1
+          },
+          "lang": "en-us",
+          "speed": 0.9,
+          "pitch": -1
+        },
+        "C": {
+          "mix": {
+            "am_echo": 1
+          },
+          "lang": "en-us",
+          "speed": 0.9
+        }
+      }
+    },
+    {
+      "id": "ilse-sett",
+      "name": "Ilse Sett",
+      "district": "8",
+      "who": "District 8 · eighteen · victor of record of the 17th",
+      "brief": "Soft, measured, low.",
+      "colour": "#9D6CF0",
+      "lines": [
+        "There was a boy from District Nine.",
+        "His name was Emmer Hask."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "bf_isabella": 1
+          },
+          "lang": "en-us",
+          "speed": 0.9
+        },
+        "B": {
+          "mix": {
+            "af_aoede": 1
+          },
+          "lang": "en-us",
+          "speed": 0.92
+        },
+        "C": {
+          "mix": {
+            "bf_lily": 1
+          },
+          "lang": "en-us",
+          "speed": 0.9
+        }
+      }
+    }
+  ]
+}
