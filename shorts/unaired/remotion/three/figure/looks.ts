@@ -39,6 +39,7 @@ export type Kit =
   | 'glove-right' // Hollis: one lineman's glove, right hand
   | 'bow' // Tertius: an enormous bow at the neck
   | 'card-case' // Tertius: lacquered card case in the left hand
+  | 'ruff' // Severa: a high, stiff ruff collar
   | 'coat' // a long coat (Archivist to the ankles; Davin his father's, to the knee)
   | 'hood' // the Archivist's hood, always up
   | 'cord-left' // the Archivist's braided cord at the left wrist
@@ -58,6 +59,8 @@ export type Look = {
   posture: Pose;
   /** Brow tube weight: 1 is normal, heavier brows read from further away. */
   brow: number;
+  /** How sharply the brows peak (default: 1 for thin brows, 0.45 for heavy ones). */
+  arch?: number;
   /** A small split in the LEFT brow (never mirrored). */
   split?: boolean;
   /** Coat colour and length (fraction of height from the shoulders down). */
@@ -183,6 +186,19 @@ export const BOOK: Record<string, Look> = {
     posture: { toes: 0.5, lean: -0.03, head: { pitch: -0.06 }, armL: { fwd: 0.5, out: 0.08, bend: 1.3, twist: 0.6 }, armR: { out: 0.25, bend: 0.5 } },
     brow: 0.75,
     breath: 15,
+  }),
+  'severa-lusk': fromSheet('severa-lusk', {
+    // Very straight, head tilted with curiosity. A tall upward crest; a high, stiff ruff. Painted,
+    // thin, angular brows. A silver stylus she clicks three times before an order.
+    build: { shoulder: 0.094, limb: 0.0098 },
+    hair: 'crest',
+    hairTone: 'paper',
+    kit: ['ruff'],
+    coat: { tone: '#55545A', to: 0.6 },
+    posture: { lean: -0.02, head: { roll: 0.12, pitch: -0.04 }, armL: { fwd: 0.12, out: 0.05, bend: 0.3 }, armR: { fwd: 0.45, out: 0.12, bend: 1.5, twist: 0.5 } },
+    brow: 0.55,
+    arch: 3,
+    breath: 13,
   }),
   // Nim at eight (TY23): 0.62 on the cast scale, half Tally's height, a child's head.
   'nim-brenn@8': {

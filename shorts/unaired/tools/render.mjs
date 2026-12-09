@@ -9,6 +9,9 @@ import { openBrowser, renderMedia, renderStill, selectComposition } from '@remot
 import { CACHE, ROOT } from '../../pipeline/lib/paths.mjs';
 import { common } from '../../pipeline/lib/render.mjs';
 
+// No GPU in this container: WebGL runs on SwiftShader unless SHORTS_GL says otherwise.
+process.env.SHORTS_GL ??= 'swangle';
+
 export const UNAIRED = path.join(ROOT, 'unaired');
 export const OUT = path.join(UNAIRED, 'output');
 const SRC = path.join(UNAIRED, 'remotion');

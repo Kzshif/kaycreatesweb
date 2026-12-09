@@ -17,11 +17,26 @@ import { hash } from '../kit/noise';
 export const SkyPortrait: React.FC<{ cx: number; cy: number; r: number; hair?: 'bowl' | 'none'; brows?: { inner: number; outer: number }; f: number; alpha?: number }> = ({ cx, cy, r, hair = 'bowl', brows = { inner: 0.12, outer: -0.05 }, f, alpha = 1 }) => {
   const flicker = 0.9 + 0.1 * hash(Math.floor(f / 2), 31);
   const roll = ((f * 7) % (r * 5)) - r * 2.5; // a bright bar rolling down through the picture
-  const by = cy - r * 0.08;
+  // Brows, never eyes: a flat line at mid-face reads as a closed eye, so each brow is a filled,
+  // tapered arch (thick head by the nose, fine tail, peak two-thirds out) set just under the hair.
+  const by = cy - r * 0.15;
   const brow = (s: 1 | -1) => {
-    const xi = cx + s * r * 0.16;
-    const xo = cx + s * r * 0.55;
-    return `M ${xi} ${by - brows.inner * r * 0.18} L ${xo} ${by - brows.outer * r * 0.18}`;
+    const xi = cx + s * r * 0.14;
+    const xo = cx + s * r * 0.58;
+    const yi = by - brows.inner * r * 0.2;
+    const yo = by - brows.outer * r * 0.2;
+    const arch = r * 0.075;
+    const top: string[] = [];
+    const bot: string[] = [];
+    for (let k = 0; k <= 16; k++) {
+      const u = k / 16;
+      const x = xi + (xo - xi) * u;
+      const y = yi + (yo - yi) * u - arch * Math.sin(Math.PI * Math.pow(u, 1.6));
+      const w = r * (0.095 * (1 - u) + 0.02 * u + 0.01 * Math.sin(Math.PI * u));
+      top.push(`${x.toFixed(1)} ${(y - w / 2).toFixed(1)}`);
+      bot.push(`${x.toFixed(1)} ${(y + w / 2).toFixed(1)}`);
+    }
+    return `M ${top.join(' L ')} L ${bot.reverse().join(' L ')} Z`;
   };
   return (
     <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, opacity: alpha * flicker }} aria-hidden>
@@ -54,8 +69,8 @@ export const SkyPortrait: React.FC<{ cx: number; cy: number; r: number; hair?: '
           <rect x={cx - r} y={cy + roll - r * 0.12} width={r * 2} height={r * 0.24} fill="#FFF8E6" opacity={0.14} />
           <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} fill="url(#pscan)" />
         </g>
-        <path d={brow(1)} stroke="#141416" strokeWidth={r * 0.075} strokeLinecap="round" opacity={0.85} />
-        <path d={brow(-1)} stroke="#141416" strokeWidth={r * 0.075} strokeLinecap="round" opacity={0.85} />
+        <path d={brow(1)} fill="#141416" stroke="#141416" strokeWidth={r * 0.012} strokeLinejoin="round" opacity={0.85} />
+        <path d={brow(-1)} fill="#141416" stroke="#141416" strokeWidth={r * 0.012} strokeLinejoin="round" opacity={0.85} />
       </g>
     </svg>
   );

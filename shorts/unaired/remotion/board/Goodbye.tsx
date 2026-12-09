@@ -19,7 +19,7 @@ const turbineMat = new THREE.MeshStandardMaterial({ color: '#8E9096', roughness:
 const beacon = new THREE.MeshBasicMaterial({ color: '#F4D03F', toneMapped: false });
 
 /** `offer` sets Margit's offering arm: higher for the close-up, lower in a wide shot so it never crosses Tally's throat. */
-export const Goodbye: React.FC<{ cam?: Cam; lens?: Lens; offer?: Limb; brows?: Record<string, number>; at?: [number, number, number]; facing?: number }> = ({ cam, lens, offer, brows, at, facing }) => {
+export const Goodbye: React.FC<{ cam?: Cam; lens?: Lens; offer?: Limb; brows?: Record<string, number>; at?: [number, number, number]; facing?: number; brass?: boolean; children?: React.ReactNode }> = ({ cam, lens, offer, brows, at, facing, brass, children }) => {
   const { width, height } = useVideoConfig();
   const f = useCurrentFrame();
   const settle = Math.min(1, f / 60);
@@ -86,11 +86,13 @@ export const Goodbye: React.FC<{ cam?: Cam; lens?: Lens; offer?: Limb; brows?: R
         free={['armL']}
         hold={{ L: 'key' }}
         holdYaw={2.27}
+        brass={brass}
         pose={{ armL: offer ?? { fwd: 1.25, out: 0.05, bend: 0.55 }, head: { pitch: 0.2 }, brows: { inner: 0.2, outer: -0.45, lift: -0.1 } }}
         glow={0.12}
       />
       <LightShaft from={[1.2, 4.2, -7.5]} to={[-0.1, 0, 0.4]} radius={1.05} opacity={0.09} />
       <Motes box={[-0.6, 0.4, -2.2, 1.4, 2.8, 0.4]} count={220} frame={f} size={0.012} opacity={0.5} fall={0.0015} />
+      {children}
     </Stage>
   );
 };

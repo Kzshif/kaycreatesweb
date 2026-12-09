@@ -104,12 +104,12 @@ const Paper: React.FC<{ w: number; h: number; seed: number }> = ({ w, h, seed })
 );
 
 /** A rubber stamp in dark ink: double border, worn where the ink did not take. */
-export const StampMark: React.FC<{ text: Stamp; size?: number; seed?: number }> = ({ text, size = 86, seed = 4 }) => {
+export const StampMark: React.FC<{ text: Stamp; size?: number; seed?: number; ink?: string }> = ({ text, size = 86, seed = 4, ink = C.ink }) => {
   const id = `wear${seed}`;
   const long = text.length > 8;
   const fs = long ? size * 0.72 : size;
   return (
-    <div style={{ position: 'relative', display: 'inline-block', padding: `${fs * 0.16}px ${fs * 0.34}px`, border: `${fs * 0.075}px solid ${C.ink}`, outline: `${fs * 0.03}px solid ${C.ink}`, outlineOffset: `${fs * 0.06}px`, color: C.ink, fontFamily: TYPE.record, fontWeight: 700, fontSize: fs, letterSpacing: fs * 0.12, lineHeight: 1, filter: `url(#${id})`, opacity: 0.88 }}>
+    <div style={{ position: 'relative', display: 'inline-block', padding: `${fs * 0.16}px ${fs * 0.34}px`, border: `${fs * 0.075}px solid ${ink}`, outline: `${fs * 0.03}px solid ${ink}`, outlineOffset: `${fs * 0.06}px`, color: ink, fontFamily: TYPE.record, fontWeight: 700, fontSize: fs, letterSpacing: fs * 0.12, lineHeight: 1, filter: `url(#${id})`, opacity: 0.88 }}>
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
         <filter id={id}>
           <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves={3} seed={seed} result="n" />

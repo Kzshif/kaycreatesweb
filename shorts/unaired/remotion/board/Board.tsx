@@ -12,6 +12,9 @@ import { Goodbye } from './Goodbye';
 import { CaptionStill } from './CaptionStill';
 import { SquareStill } from './Square';
 import { Night } from './Night';
+import { ArchiveStill } from './ArchiveStill';
+import { Capitol } from './Capitol';
+import { Thumb001 } from './Thumbs';
 
 import type { Cam, V3 } from '../three/Stage';
 
@@ -20,6 +23,6 @@ export type BoardProps = { still: string; cam?: Cam; at?: V3; facing?: number };
 
 export const Board: React.FC<BoardProps> = ({ still, cam, at, facing }) => (
   <AbsoluteFill style={{ background: C.black }}>
-    <Type>{still === 'test' ? <TestLineup /> : still === 'debug' ? <Debug lens={false} /> : still === 'debug-lens' ? <Debug lens /> : still === 'card' ? <CardStill /> : still === 'goodbye' ? <Goodbye cam={cam} /> : still === 'caption' ? <CaptionStill cam={cam} /> : still === 'square' ? <SquareStill cam={cam} /> : still === 'night' ? <Night cam={cam} at={at} facing={facing} /> : still === 'arena' ? <Arena cam={cam} at={at} facing={facing} /> : still === 'qtop' ? <QuarryDebug view="top" /> : still === 'qside' ? <QuarryDebug view="side" /> : null}</Type>
+    <Type>{still === 'test' ? <TestLineup /> : still === 'debug' ? <Debug lens={false} /> : still === 'debug-lens' ? <Debug lens /> : still === 'card' ? <CardStill /> : still === 'goodbye' ? <Goodbye cam={cam} /> : still === 'caption' ? <CaptionStill cam={cam} /> : still === 'square' ? <SquareStill cam={cam} /> : still === 'night' ? <Night cam={cam} at={at} facing={facing} /> : still === 'archive' ? <ArchiveStill cam={cam} /> : still === 'capitol' ? <Capitol cam={cam} at={at} facing={facing} /> : still === 'thumb' ? <Thumb001 layout="tall" cam={cam} /> : still === 'thumb-wide' ? <Thumb001 layout="wide" cam={cam} /> : still === 'arena' ? <Arena cam={cam} at={at} facing={facing} /> : still === 'qtop' ? <QuarryDebug view="top" /> : still === 'qside' ? <QuarryDebug view="side" /> : null}</Type>
   </AbsoluteFill>
 );

@@ -100,9 +100,9 @@ const paint = (g: THREE.BufferGeometry, top: number, seed: number, wet: number) 
 };
 
 /** One slab of the stair: ground out to the margin, with a hole the size of the terrace below. */
-const slab = (n: number, seed: number, wet: number) => {
-  const hx = STAIR.halfX + STAIR.margin;
-  const hz = STAIR.halfZ + STAIR.margin;
+const slab = (n: number, seed: number, wet: number, margin: number = STAIR.margin) => {
+  const hx = STAIR.halfX + margin;
+  const hz = STAIR.halfZ + margin;
   const outer = rrect(hx, hz, 10, 2);
   const i = inset(n);
   const hx0 = STAIR.halfX - i;
@@ -140,11 +140,11 @@ const onRing = (pts: THREE.Vector2[], t: number) => {
  * The open ground round the rim: thin soil over granite, rising gently away from the edge toward the
  * mountainside, in metre-scale facets. Lies a hair above the T1 slab, whose top it hides.
  */
-const rimGround = (seed: number) => {
+const rimGround = (seed: number, margin = 60) => {
   const r1 = Math.min(16 - 0.8, Math.min(STAIR.halfX - STAIR.ledge, STAIR.halfZ - STAIR.ledge) * 0.7);
   const hole = (x: number, z: number, grow = 0) => inRRect(x, z, STAIR.halfX - STAIR.ledge + grow, STAIR.halfZ - STAIR.ledge + grow, r1 + grow);
-  const W = (STAIR.halfX + 60) * 2;
-  const D = (STAIR.halfZ + 60) * 2;
+  const W = (STAIR.halfX + margin) * 2;
+  const D = (STAIR.halfZ + margin) * 2;
   const soil = new THREE.Color('#7A7975');
   const scrub = new THREE.Color('#4D4F4B');
   return terrain({
@@ -290,9 +290,13 @@ export type QuarryProps = {
   seed?: number;
   /** Supply crates surfaced on these terraces. */
   crates?: number[];
+  /** The Gamemakers' table model: no mountain range, no ladder, and the ground cut off at MODEL_MARGIN. */
+  model?: boolean;
 };
+/** How much ground the table model keeps beyond the rim, metres (at full scale). */
+export const MODEL_MARGIN = 16;
 
-export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, crates = [] }) => {
+export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, crates = [], model = false }) => {
   const rock = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.95, flatShading: true }), []);
   const wetRock = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.6, metalness: 0.05, flatShading: true }), []);
   const iron = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2E2E33', roughness: 0.7, metalness: 0.4 }), []);
@@ -300,7 +304,8 @@ export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, cr
   const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4A4540', roughness: 0.9, flatShading: true }), []);
   // Terraces the water left today are still dark with it; those it left yesterday have begun to dry.
   const wetness = (n: number) => (waterBelow <= 0 ? 1 : Math.max(0, Math.min(1, (n - (waterBelow - 2)) / 2)));
-  const slabs = useMemo(() => Array.from({ length: STAIR.terraces }, (_, i) => slab(i + 1, seed, wetness(i + 1))), [seed, waterBelow]);
+  const margin = model ? MODEL_MARGIN : undefined;
+  const slabs = useMemo(() => Array.from({ length: STAIR.terraces }, (_, i) => slab(i + 1, seed, wetness(i + 1), margin)), [seed, waterBelow, margin]);
   const water = useMemo(() => {
     // Dielectric, so Fresnel does the work: near water looks down into black, far water mirrors the sky.
     const m = new THREE.MeshStandardMaterial({ color: '#070A0B', roughness: 0.07, metalness: 0, envMapIntensity: 1.4, normalMap: rippleNormals(), normalScale: new THREE.Vector2(0.3, 0.3) });
@@ -309,8 +314,8 @@ export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, cr
   }, []);
   water.normalMap!.offset.set(frame * 0.0004, frame * 0.0002);
   const bed = useMemo(() => floor(seed), [seed]);
-  const ground = useMemo(() => rimGround(seed), [seed]);
-  const range = useMemo(() => mountains({ inner: 230, outer: 590, peak: 62, seed: seed + 3, cell: 20 }), [seed]);
+  const ground = useMemo(() => rimGround(seed, margin), [seed, margin]);
+  const range = useMemo(() => (model ? null : mountains({ inner: 230, outer: 590, peak: 62, seed: seed + 3, cell: 20 })), [seed, model]);
 
   const waterY = waterBelow <= 0 ? 0.3 : terraceY(waterBelow) - 0.6;
   // The water's open area: the hole of the slab it stands in.
@@ -369,7 +374,7 @@ export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, cr
       ))}
       <mesh geometry={bed} material={wetRock} receiveShadow />
       <mesh geometry={ground} material={rock} receiveShadow />
-      <mesh geometry={range} material={rock} />
+      {range ? <mesh geometry={range} material={rock} /> : null}
       {tunnels}
       {crateMeshes}
       <Rubble above={waterY} seed={seed} mat={stoneMat} />
@@ -379,7 +384,7 @@ export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, cr
         <planeGeometry args={[wx * 2, wz * 2]} />
       </mesh>
       {/* Rope ladders were how they came in: one still hangs from the rim on the near side. */}
-      <group position={[STAIR.halfX * 0.3, terraceY(1), STAIR.halfZ - 0.4]}>
+      <group position={[STAIR.halfX * 0.3, terraceY(1), STAIR.halfZ - 0.4]} visible={!model}>
         {Array.from({ length: 6 }, (_, i) => (
           <mesh key={i} position={[0, -0.5 - i * 0.7, -0.1 - hash(i) * 0.05]} material={wood}>
             <boxGeometry args={[0.8, 0.06, 0.08]} />

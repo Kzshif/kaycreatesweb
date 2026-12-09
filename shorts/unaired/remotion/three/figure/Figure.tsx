@@ -68,7 +68,7 @@ const Strand: React.FC<{ pts: V[]; r: number; mat: Mat; seg?: number; shadow?: b
   );
 };
 
-type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat };
+type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat };
 
 const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
   useMemo(() => {
@@ -84,7 +84,9 @@ const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
     const metal = new THREE.MeshStandardMaterial({ color: '#8C8C92', roughness: 0.4, metalness: 0.7 });
     // Worn cloth in the district colour, faded most of the way to grey.
     const scarf = new THREE.MeshStandardMaterial({ color: mix('#6B6A66', accentHex, 0.38), roughness: 0.95, side: THREE.DoubleSide });
-    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal, scarf };
+    // Real metal for close-ups: worn brass that takes its colour from the district light on it.
+    const brass = new THREE.MeshStandardMaterial({ color: mix('#7C735F', accentHex, 0.4), roughness: 0.3, metalness: 0.88, emissive: new THREE.Color(accentHex), emissiveIntensity: 0.12 });
+    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal, scarf, brass };
   }, [lk, glow, accentHex]);
 
 // ------------------------------------------------------------------ the face: brows only
@@ -123,6 +125,20 @@ const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; sp
 };
 
 // ------------------------------------------------------------------ hair, in head space (units of r)
+/** Severa's ruff: a high, stiff millstone collar of pleats, alternately lit and in shadow. */
+const Ruff: React.FC<{ at: V; q: THREE.Quaternion; hr: number; light: Mat; shade: Mat; shadows: boolean }> = ({ at, q, hr, light, shade, shadows }) => {
+  const N = 24;
+  return (
+    <group position={at} quaternion={q}>
+      {Array.from({ length: N }, (_, i) => {
+        const a = (i / N) * Math.PI * 2;
+        const rr = hr * 0.6;
+        return <mesh key={i} geometry={BALL} material={i % 2 ? light : shade} position={[Math.sin(a) * rr, 0, Math.cos(a) * rr]} rotation={[0, a, 0]} scale={[hr * 0.15, hr * 0.27, hr * 0.44]} castShadow={shadows} />;
+      })}
+    </group>
+  );
+};
+
 const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number }> = ({ kind, r, mats }) => {
   const s = (p: V, k = 1.04): V => scale(norm(p), r * k); // a point on (just above) the skull
   const m = mats.hair;
@@ -197,6 +213,21 @@ const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number 
           <mesh geometry={BALL} material={m} position={[-r * 1.34, r * 1.04, -r * 0.2]} scale={r * 0.2} castShadow />
         </>
       );
+    case 'crest': // a tall upward crest in Capitol fashion: a centre blade and two shorter ones splayed out.
+      // Cones flattened front to back: a fan of points from the front, thin swept blades from the side.
+      return (
+        <>
+          <mesh position={[0, r * 1.62, -r * 0.16]} rotation={[-0.3, 0, 0]} scale={[1, 1, 0.4]} material={m} castShadow>
+            <coneGeometry args={[r * 0.4, r * 1.7, 12]} />
+          </mesh>
+          <mesh position={[r * 0.42, r * 1.32, -r * 0.1]} rotation={[-0.22, 0, -0.52]} scale={[1, 1, 0.4]} material={m} castShadow>
+            <coneGeometry args={[r * 0.3, r * 1.2, 12]} />
+          </mesh>
+          <mesh position={[-r * 0.42, r * 1.32, -r * 0.1]} rotation={[-0.22, 0, 0.52]} scale={[1, 1, 0.4]} material={m} castShadow>
+            <coneGeometry args={[r * 0.3, r * 1.2, 12]} />
+          </mesh>
+        </>
+      );
     case 'curls':
       return (
         <>
@@ -213,18 +244,36 @@ const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number 
 
 // ------------------------------------------------------------------ props in hand
 /** The brass pump key: a bow (ring), a shank and a bit. Glints in the district colour. */
-const KeyMesh: React.FC<{ s: number; mat: Mat }> = ({ s, mat }) => (
+export const KeyMesh: React.FC<{ s: number; mat: Mat }> = ({ s, mat }) => (
+  // Built along +y with the bow up, in units of s (the key's length): an open bow with a small ring
+  // held in it by a cross-bar, a collar, a round shank, and a bit with three wards.
   <group>
     <mesh material={mat} position={[0, s * 0.3, 0]}>
-      <torusGeometry args={[s * 0.16, s * 0.05, 8, 18]} />
+      <torusGeometry args={[s * 0.155, s * 0.042, 10, 32]} />
     </mesh>
-    <mesh geometry={BOX} material={mat} position={[0, -s * 0.12, 0]} scale={[s * 0.07, s * 0.7, s * 0.06]} />
-    <mesh geometry={BOX} material={mat} position={[s * 0.09, -s * 0.38, 0]} scale={[s * 0.16, s * 0.07, s * 0.06]} />
-    <mesh geometry={BOX} material={mat} position={[s * 0.07, -s * 0.26, 0]} scale={[s * 0.11, s * 0.05, s * 0.06]} />
+    <mesh material={mat} position={[0, s * 0.3, 0]}>
+      <torusGeometry args={[s * 0.06, s * 0.02, 8, 20]} />
+    </mesh>
+    <mesh geometry={BOX} material={mat} position={[0, s * 0.3, 0]} scale={[s * 0.3, s * 0.026, s * 0.026]} />
+    <mesh material={mat} position={[0, s * 0.125, 0]}>
+      <cylinderGeometry args={[s * 0.05, s * 0.056, s * 0.05, 16]} />
+    </mesh>
+    <mesh material={mat} position={[0, -s * 0.12, 0]}>
+      <cylinderGeometry args={[s * 0.03, s * 0.03, s * 0.46, 14]} />
+    </mesh>
+    <mesh geometry={BALL} material={mat} position={[0, -s * 0.35, 0]} scale={s * 0.03} />
+    {/* The bit: three wards of different reach, the shape of the lock it turns. */}
+    {[
+      [-0.325, 0.15],
+      [-0.285, 0.105],
+      [-0.245, 0.14],
+    ].map(([y, w], i) => (
+      <mesh key={i} geometry={BOX} material={mat} position={[s * (0.02 + w / 2), s * y, 0]} scale={[s * w, s * 0.032, s * 0.03]} />
+    ))}
   </group>
 );
 
-const HeldProp: React.FC<{ what: Held; at: V; H: number; r: number; mats: Mats; frame: number; side: 1 | -1; yaw?: number }> = ({ what, at, H, r, mats, frame, side, yaw }) => {
+const HeldProp: React.FC<{ what: Held; at: V; H: number; r: number; mats: Mats; frame: number; side: 1 | -1; yaw?: number; brass?: boolean }> = ({ what, at, H, r, mats, frame, side, yaw, brass }) => {
   const swing = Math.sin(frame / 30 * 2 * Math.PI * 0.7) * 0.06;
   switch (what) {
     case 'key': {
@@ -235,7 +284,7 @@ const HeldProp: React.FC<{ what: Held; at: V; H: number; r: number; mats: Mats; 
         <>
           <Tube a={at} b={end} r={r * 0.18} mat={mats.dark} ends={false} shadow={false} />
           <group position={[end[0], end[1] - H * 0.026, end[2]]} rotation={[0, yaw ?? 0.6 * side, swing]}>
-            <KeyMesh s={H * 0.046} mat={mats.glint} />
+            <KeyMesh s={H * 0.046} mat={brass ? mats.brass : mats.glint} />
           </group>
         </>
       );
@@ -252,8 +301,15 @@ const HeldProp: React.FC<{ what: Held; at: V; H: number; r: number; mats: Mats; 
       return (
         <Strand pts={[at, [at[0] + H * 0.006, at[1] - H * 0.03, at[2] + H * 0.004], [at[0] - H * 0.004, at[1] - H * 0.06, at[2]]]} r={r * 0.14} mat={mats.accent} seg={10} shadow={false} />
       );
-    case 'stylus':
-      return <Tube a={at} b={[at[0] + H * 0.01 * side, at[1] + H * 0.05, at[2] + H * 0.02]} r={r * 0.25} mat={mats.metal} shadow={false} />;
+    case 'stylus': {
+      const tip: V = [at[0] + H * 0.01 * side, at[1] + H * 0.06, at[2] + H * 0.024];
+      return (
+        <>
+          <Tube a={at} b={tip} r={r * 0.32} mat={mats.metal} shadow={false} />
+          <mesh geometry={BALL} material={mats.paper} position={tip} scale={r * 0.42} />
+        </>
+      );
+    }
     default:
       return null;
   }
@@ -281,6 +337,8 @@ export type FigureProps = {
   hold?: { R?: Held; L?: Held };
   /** Turn of a held key around its cord, in the figure's frame (to show its face to the camera). */
   holdYaw?: number;
+  /** Draw a held key as real brass (close-ups, thumbnails) instead of the glowing district glint. */
+  brass?: boolean;
   /** Line weight of the body tubes (1 = as built). Close-ups draw thinner, as a 2D animator would. */
   line?: number;
   /** Parts of the resting posture to drop, so the pose sets them outright (Margit unfolds an arm). */
@@ -290,7 +348,7 @@ export type FigureProps = {
 /** Props a hand can hold. */
 export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus';
 
-export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0, pose, glow = 0.14, breath = 1, cord, shadows = true, without, hold, holdYaw, free, line = 1 }) => {
+export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0, pose, glow = 0.14, breath = 1, cord, shadows = true, without, hold, holdYaw, brass, free, line = 1 }) => {
   const frame = useCurrentFrame();
   const base = getLook(who);
   const lk = without?.length ? { ...base, kit: base.kit.filter((k) => !without.includes(k)) } : base;
@@ -331,13 +389,13 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
       {/* hands */}
       <mesh geometry={BALL} material={lk.kit.includes('glove-right') ? mats.accent : mats.paper} position={sk.j.handR} scale={r * (lk.kit.includes('glove-right') ? 2.1 : 1.55)} castShadow={shadows} />
       <mesh geometry={BALL} material={mats.paper} position={sk.j.handL} scale={r * 1.55} castShadow={shadows} />
-      {hold?.R ? <HeldProp what={hold.R} at={sk.j.handR} H={H} r={r} mats={mats} frame={frame} side={-1} yaw={holdYaw} /> : null}
-      {hold?.L ? <HeldProp what={hold.L} at={sk.j.handL} H={H} r={r} mats={mats} frame={frame} side={1} yaw={holdYaw} /> : null}
+      {hold?.R ? <HeldProp what={hold.R} at={sk.j.handR} H={H} r={r} mats={mats} frame={frame} side={-1} yaw={holdYaw} brass={brass} /> : null}
+      {hold?.L ? <HeldProp what={hold.L} at={sk.j.handL} H={H} r={r} mats={mats} frame={frame} side={1} yaw={holdYaw} brass={brass} /> : null}
 
       {/* head, brows and hair, in head space */}
       <group position={sk.head.c} quaternion={headQ}>
         <mesh geometry={HEAD} material={mats.paper} scale={[hr, hr * (lk.hair === 'flat-crown' ? 1.0 : 1.06), hr]} castShadow={shadows} receiveShadow />
-        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow} arch={lk.brow < 0.8 ? 1 : 0.45} split={!!lk.split} mat={mats.ink} />
+        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow} arch={lk.arch ?? (lk.brow < 0.8 ? 1 : 0.45)} split={!!lk.split} mat={mats.ink} />
         {lk.kit.includes('hood') ? null : <Hair kind={lk.hair} r={hr} mats={mats} frame={frame} />}
         {lk.kit.includes('coal-cheeks') ? (
           <>
@@ -487,6 +545,8 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
           <mesh geometry={BALL} material={mats.paper} scale={hr * 0.2} />
         </group>
       ) : null}
+
+      {lk.kit.includes('ruff') ? <Ruff at={add(sk.j.neck, scale(sub(sk.j.neckTop, sk.j.neck), 0.55))} q={chestQ} hr={hr} light={mats.paper} shade={mats.hair} shadows={shadows} /> : null}
 
       {lk.kit.includes('card-case') ? <mesh geometry={BOX} material={mats.dark} position={add(sk.j.handL, [0, 0, r * 1.2])} quaternion={chestQ} scale={[H * 0.04, H * 0.055, H * 0.008]} castShadow={shadows} /> : null}
 
