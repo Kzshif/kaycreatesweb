@@ -1,0 +1,162 @@
+{
+  "licence": "Original. Synthesised by unaired/tools/sound.py from seeded noise and oscillators; no samples.",
+  "sample_rate": 48000,
+  "sounds": {
+    "typewriter": {
+      "file": "typewriter.wav",
+      "seconds": 1.75,
+      "loop": false,
+      "what": "A record typed: key strikes on a low thunk."
+    },
+    "burn": {
+      "file": "burn.wav",
+      "seconds": 1.5,
+      "loop": false,
+      "what": "A redaction bar burning away: hiss and embers."
+    },
+    "stamp": {
+      "file": "stamp.wav",
+      "seconds": 1.2,
+      "loop": false,
+      "what": "A rubber stamp on card on a wooden desk."
+    },
+    "motif": {
+      "file": "motif.wav",
+      "seconds": 6.0,
+      "loop": false,
+      "what": "The archive motif: four notes (D F E A) on a worn bell, with tape wow."
+    },
+    "motif-low": {
+      "file": "motif-low.wav",
+      "seconds": 6.8,
+      "loop": false,
+      "what": "The motif's first two notes, an octave down."
+    },
+    "hum": {
+      "file": "hum.wav",
+      "seconds": 2.8,
+      "loop": false,
+      "what": "A woman humming one low note."
+    },
+    "rustle": {
+      "file": "rustle.wav",
+      "seconds": 1.6,
+      "loop": false,
+      "what": "Paper slips stirred in a glass ball."
+    },
+    "pa-hum": {
+      "file": "pa-hum.wav",
+      "seconds": 4.0,
+      "loop": false,
+      "what": "Loudspeakers switched on: mains hum and hiss."
+    },
+    "swell": {
+      "file": "swell.wav",
+      "seconds": 3.6,
+      "loop": false,
+      "what": "A low swell under everything."
+    },
+    "chime": {
+      "file": "chime.wav",
+      "seconds": 3.0,
+      "loop": false,
+      "what": "A small brass note."
+    },
+    "steam": {
+      "file": "steam.wav",
+      "seconds": 3.2,
+      "loop": false,
+      "what": "A train letting off steam."
+    },
+    "whistle": {
+      "file": "whistle.wav",
+      "seconds": 4.8,
+      "loop": false,
+      "what": "A train whistle a long way off."
+    },
+    "static": {
+      "file": "static.wav",
+      "seconds": 0.8,
+      "loop": false,
+      "what": "The tape tearing: hiss, crackle, a sweep."
+    },
+    "cannon": {
+      "file": "cannon.wav",
+      "seconds": 9.3,
+      "loop": false,
+      "what": "The cannon: a deep boom and its echo. The channel's signature."
+    },
+    "step-stone": {
+      "file": "step-stone.wav",
+      "seconds": 0.68,
+      "loop": false,
+      "what": "A footstep on stone."
+    },
+    "step-gravel": {
+      "file": "step-gravel.wav",
+      "seconds": 0.68,
+      "loop": false,
+      "what": "A footstep on gravel."
+    },
+    "knock": {
+      "file": "knock.wav",
+      "seconds": 2.1,
+      "loop": false,
+      "what": "Two knocks on a wall."
+    },
+    "applause": {
+      "file": "applause.wav",
+      "seconds": 5.2,
+      "loop": false,
+      "what": "An audience in a hall, applauding."
+    },
+    "amb-square": {
+      "file": "amb-square.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: wind, the turbines' hum, a held-down crowd. Loops."
+    },
+    "amb-room": {
+      "file": "amb-room.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: a closed room, a crowd outside. Loops."
+    },
+    "amb-platform": {
+      "file": "amb-platform.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: a train idling at a platform. Loops."
+    },
+    "amb-archive": {
+      "file": "amb-archive.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: the archive's hum. Loops."
+    },
+    "amb-prairie": {
+      "file": "amb-prairie.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: wind through tall grass. Loops."
+    },
+    "amb-tour": {
+      "file": "amb-tour.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: a winter square, cold wind, a crowd held quiet. Loops."
+    },
+    "amb-hall": {
+      "file": "amb-hall.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: a large hall, an audience settling. Loops."
+    },
+    "amb-capitol": {
+      "file": "amb-capitol.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: a sealed glass room high over a city. Loops."
+    }
+  }
+}

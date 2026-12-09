@@ -2,13 +2,14 @@
 // a head with brows only (never eyes), one hair tuft, and the one object or garment that makes the
 // silhouette readable at a glance, lit in the district colour. Breathing and weight shifts come
 // from the frame number, so every render of a frame is identical.
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { useCurrentFrame } from 'remotion';
 import * as THREE from 'three';
 import { C, districtHex, mix } from '../../kit/tokens';
 import { hash } from '../../kit/noise';
 import { add, layer, len, norm, Pose, qRot, scale, solve, sub, V, type Brows, type Skeleton } from './rig';
 import { look as getLook, type Look } from './looks';
+import { CameraPos } from '../Stage';
 
 // Shared unit geometry: every tube and ball is one of these, scaled. No geometry is rebuilt per frame.
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 12, 1, false);
@@ -43,8 +44,8 @@ const Tube: React.FC<{ a: V; b: V; r: number; mat: Mat; ends?: boolean; shadow?:
       <mesh geometry={CYL} material={mat} position={add(a, scale(d, 0.5))} quaternion={quatTo(d)} scale={[r, l, r]} castShadow={shadow} receiveShadow />
       {ends ? (
         <>
-          <mesh geometry={BALL} material={mat} position={a} scale={r} castShadow={shadow} />
-          <mesh geometry={BALL} material={mat} position={b} scale={r} castShadow={shadow} />
+          <mesh geometry={BALL} material={mat} position={a} scale={r} castShadow={shadow} receiveShadow />
+          <mesh geometry={BALL} material={mat} position={b} scale={r} castShadow={shadow} receiveShadow />
         </>
       ) : null}
     </>
@@ -62,13 +63,13 @@ const Strand: React.FC<{ pts: V[]; r: number; mat: Mat; seg?: number; shadow?: b
   return (
     <>
       <mesh geometry={geo} material={mat} castShadow={shadow} receiveShadow />
-      <mesh geometry={BALL} material={mat} position={pts[0]} scale={r} castShadow={shadow} />
-      <mesh geometry={BALL} material={mat} position={tip} scale={r} castShadow={shadow} />
+      <mesh geometry={BALL} material={mat} position={pts[0]} scale={r} castShadow={shadow} receiveShadow />
+      <mesh geometry={BALL} material={mat} position={tip} scale={r} castShadow={shadow} receiveShadow />
     </>
   );
 };
 
-type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat };
+type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat; apron: Mat };
 
 const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
   useMemo(() => {
@@ -86,39 +87,49 @@ const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
     const scarf = new THREE.MeshStandardMaterial({ color: mix('#6B6A66', accentHex, 0.38), roughness: 0.95, side: THREE.DoubleSide });
     // Real metal for close-ups: worn brass that takes its colour from the district light on it.
     const brass = new THREE.MeshStandardMaterial({ color: mix('#7C735F', accentHex, 0.4), roughness: 0.3, metalness: 0.88, emissive: new THREE.Color(accentHex), emissiveIntensity: 0.12 });
-    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal, scarf, brass };
+    const apron = new THREE.MeshStandardMaterial({ color: mix('#7A776F', accentHex, 0.12), roughness: 1, side: THREE.DoubleSide });
+    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal, scarf, brass, apron };
   }, [lk, glow, accentHex]);
 
 // ------------------------------------------------------------------ the face: brows only
-const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; split: boolean; mat: Mat }> = ({ b, r, weight, arch, split, mat }) => {
+/**
+ * Brows are all the face there is, so they must never read as eyes. Each is a tapered arch: heavy at
+ * the inner end, rising to a peak a little past its middle, falling away to a fine point outside.
+ * They sit high on the face, and ride a little higher still when the head bows, so that they stay
+ * in the upper part of the face the camera sees. A flat dark bar in the middle of a round face is an
+ * eye; a tapered arch near its top is a brow.
+ */
+const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; split: boolean; mat: Mat; pitch: number; base?: number }> = ({ b, r, weight, arch, split, mat, pitch, base }) => {
   const on = (x: number, y: number): V => {
-    const z = Math.sqrt(Math.max(0.04, 1.03 * 1.03 - x * x - y * y));
+    const z = Math.sqrt(Math.max(0.04, 1.025 * 1.025 - x * x - y * y));
     return [x * r, y * r, z * r];
   };
+  const N = 7;
   const out: React.ReactNode[] = [];
   for (const s of [1, -1] as const) {
-    // Brows sit high and run nearly straight: with no eyes under them, a curved stroke low on the
-    // face reads as a closed eye. They taper from a heavy inner end to a fine outer end.
-    const lift = (b.lift ?? 0) * 0.14;
+    const lift = (b.lift ?? 0) * 0.13;
     const fur = b.furrow ?? 0;
-    const y0 = 0.46 + lift + (b.asym ?? 0) * 0.11 * s;
-    const xi = s * (0.15 - fur * 0.05);
-    const xo = s * 0.6;
+    // `base`: the height on the head at which the lens sees the upper third of the face. Without a
+    // lens to go by, an eye-level camera is assumed and only a bowed head is allowed for.
+    const y0 = (base ?? 0.58 + Math.min(0.5, Math.max(0, pitch)) * 0.45) + lift + (b.asym ?? 0) * 0.1 * s;
+    const xi = s * (0.13 - fur * 0.045);
+    const xo = s * 0.58;
     const yi = y0 + (b.inner ?? 0) * 0.2 - fur * 0.07;
-    const yo = y0 + (b.outer ?? 0) * 0.17;
-    const xm = xi + (xo - xi) * 0.45;
-    const ym = yi + (yo - yi) * 0.45 + arch * 0.035;
-    const w = 0.07 * weight * r;
-    const pi = on(xi, yi);
-    const pm = on(xm, ym);
-    const po = on(xo, yo);
-    if (split && s === 1) {
-      // The split in the left brow: a clean gap a little outside its middle. Never mirrored.
-      const g1 = on(xm + 0.03, ym + (yo - ym) * 0.1);
-      const g2 = on(xm + 0.12, ym + (yo - ym) * 0.4);
-      out.push(<Tube key="l1" a={pi} b={pm} r={w} mat={mat} shadow={false} />, <Tube key="l2" a={pm} b={g1} r={w * 0.86} mat={mat} shadow={false} />, <Tube key="l3" a={g2} b={po} r={w * 0.7} mat={mat} shadow={false} />);
-    } else {
-      out.push(<Tube key={`b${s}a`} a={pi} b={pm} r={w} mat={mat} shadow={false} />, <Tube key={`b${s}b`} a={pm} b={po} r={w * 0.7} mat={mat} shadow={false} />);
+    const yo = y0 - 0.07 + (b.outer ?? 0) * 0.16;
+    const pts: V[] = [];
+    const rad: number[] = [];
+    for (let k = 0; k < N; k++) {
+      const u = k / (N - 1);
+      const x = xi + (xo - xi) * u;
+      // However high they lift, they stay on the forehead: never up over the crown.
+      const y = Math.min(0.8, yi + (yo - yi) * u + (0.02 + arch * 0.03) * Math.sin(Math.PI * Math.pow(u, 0.7)));
+      pts.push(on(x, y));
+      rad.push(r * weight * (0.04 * Math.pow(1 - u, 0.8) + 0.009));
+    }
+    for (let k = 0; k < N - 1; k++) {
+      // The split in the left brow: one segment left out a little outside its middle. Never mirrored.
+      if (split && s === 1 && k === 3) continue;
+      out.push(<Tube key={`${s}${k}`} a={pts[k]} b={pts[k + 1]} r={(rad[k] + rad[k + 1]) / 2} mat={mat} shadow={false} />);
     }
   }
   return <>{out}</>;
@@ -237,6 +248,37 @@ const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number 
           })}
         </>
       );
+    case 'tucked': // Ilse: one long straight lock from a parting, over the crown, tucked behind the right ear
+      // It runs back along the side of the head, well behind the brows, and ends at the nape.
+      // (The skull is 6% taller than wide, so points near the crown sit at 1.08-1.1 r to clear it.)
+      return <Strand pts={[s([0.32, 0.95, 0.0], 1.09), s([-0.12, 0.97, 0.16], 1.1), s([-0.58, 0.8, 0.06], 1.09), s([-0.9, 0.35, -0.14], 1.08), s([-0.8, -0.1, -0.56], 1.07), [-r * 0.58, -r * 0.64, -r * 0.72]]} r={r * 0.1} mat={m} />;
+    case 'straw': {
+      // Emmer: a wild, straw-like tuft from the crown, every stalk a different length and lean.
+      const stalks: V[][] = [
+        [[-0.1, 0.99, 0.05], [-0.2, 1.3, 0.12], [-0.4, 1.5, 0.1]],
+        [[0.05, 1.0, -0.05], [0.08, 1.36, -0.02], [0.0, 1.64, 0.06]],
+        [[0.18, 0.97, 0.02], [0.36, 1.25, 0.06], [0.58, 1.38, 0.0]],
+        [[-0.02, 0.98, 0.18], [-0.04, 1.22, 0.38], [0.08, 1.34, 0.56]],
+        [[0.0, 0.97, -0.22], [-0.1, 1.2, -0.42], [-0.24, 1.3, -0.6]],
+        [[-0.22, 0.95, -0.05], [-0.46, 1.15, -0.1], [-0.64, 1.2, -0.22]],
+      ];
+      return (
+        <>
+          {stalks.map((p, i) => (
+            <Strand key={i} pts={p.map((q) => scale(q, r))} r={r * (0.05 + (i % 3) * 0.008)} mat={m} seg={10} />
+          ))}
+        </>
+      );
+    }
+    case 'crop': // Aemilia: a tight, flat crop, a smooth cap set back from the forehead
+      return (
+        // A shell over the skull (which is 6% taller than wide), tilted back so the forehead stays bare.
+        <mesh rotation={[-0.28, 0, 0]} scale={[1, 1.06, 1]} material={m} castShadow>
+          <sphereGeometry args={[r * 1.05, 32, 12, 0, Math.PI * 2, 0, Math.PI * 0.29]} />
+        </mesh>
+      );
+    case 'bald-ring': // Aurelian: a bald crown, a thin line of silver round the back of the head
+      return <Strand pts={[s([0.86, 0.06, -0.5], 1.03), s([0.5, 0.0, -0.87], 1.04), s([0, -0.03, -1], 1.04), s([-0.5, 0.0, -0.87], 1.04), s([-0.86, 0.06, -0.5], 1.03)]} r={r * 0.05} mat={m} seg={20} />;
     default:
       return null;
   }
@@ -345,6 +387,10 @@ export type FigureProps = {
   free?: ('armL' | 'armR' | 'legL' | 'legR' | 'head' | 'lean')[];
 };
 
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+/** How far above the middle of the face disc, as the lens sees it, the brows sit (radians). */
+const BROW_ELEVATION = 0.5;
+
 /** Props a hand can hold. */
 export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus';
 
@@ -375,6 +421,19 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
   const hr = sk.head.r;
   const H = sk.height;
   const headQ = new THREE.Quaternion(...sk.head.q);
+  // The face is a blank disc, so brows are placed where the lens sees its upper third: they keep the
+  // head's direction (a turned head turns them) but never ride up over the crown or down to where
+  // eyes would be when the head tips or the camera is high or low.
+  const camPos = useContext(CameraPos);
+  let browBase: number | undefined;
+  if (camPos) {
+    const v = new THREE.Vector3(camPos[0] - at[0], camPos[1] - at[1], camPos[2] - at[2])
+      .applyAxisAngle(Y_AXIS, -facing)
+      .sub(new THREE.Vector3(...sk.head.c))
+      .applyQuaternion(headQ.clone().invert());
+    const ev = Math.asin(THREE.MathUtils.clamp(v.y / Math.max(1e-6, v.length()), -1, 1));
+    browBase = Math.sin(THREE.MathUtils.clamp(BROW_ELEVATION + ev, 0.09, 0.87));
+  }
   const chestQ = new THREE.Quaternion(...sk.chestQ);
   const inChest = (v: V): V => add(sk.j.chest, qRot(sk.chestQ, v));
   const r = sk.limbR * line;
@@ -387,15 +446,15 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
         <Tube key={i} a={sg.a} b={sg.b} r={sg.r * line} mat={mats.paper} shadow={shadows} />
       ))}
       {/* hands */}
-      <mesh geometry={BALL} material={lk.kit.includes('glove-right') ? mats.accent : mats.paper} position={sk.j.handR} scale={r * (lk.kit.includes('glove-right') ? 2.1 : 1.55)} castShadow={shadows} />
-      <mesh geometry={BALL} material={mats.paper} position={sk.j.handL} scale={r * 1.55} castShadow={shadows} />
+      <mesh geometry={BALL} material={lk.kit.includes('glove-right') ? mats.accent : mats.paper} position={sk.j.handR} scale={r * (lk.kit.includes('glove-right') ? 2.1 : 1.55)} castShadow={shadows} receiveShadow />
+      <mesh geometry={BALL} material={mats.paper} position={sk.j.handL} scale={r * 1.55} castShadow={shadows} receiveShadow />
       {hold?.R ? <HeldProp what={hold.R} at={sk.j.handR} H={H} r={r} mats={mats} frame={frame} side={-1} yaw={holdYaw} brass={brass} /> : null}
       {hold?.L ? <HeldProp what={hold.L} at={sk.j.handL} H={H} r={r} mats={mats} frame={frame} side={1} yaw={holdYaw} brass={brass} /> : null}
 
       {/* head, brows and hair, in head space */}
       <group position={sk.head.c} quaternion={headQ}>
         <mesh geometry={HEAD} material={mats.paper} scale={[hr, hr * (lk.hair === 'flat-crown' ? 1.0 : 1.06), hr]} castShadow={shadows} receiveShadow />
-        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow} arch={lk.arch ?? (lk.brow < 0.8 ? 1 : 0.45)} split={!!lk.split} mat={mats.ink} />
+        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow} arch={lk.arch ?? 1} split={!!lk.split} mat={mats.ink} pitch={p.head?.pitch ?? 0} base={browBase} />
         {lk.kit.includes('hood') ? null : <Hair kind={lk.hair} r={hr} mats={mats} frame={frame} />}
         {lk.kit.includes('coal-cheeks') ? (
           <>
@@ -532,7 +591,15 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
         </group>
       ) : null}
 
-      {lk.kit.includes('apron') ? <mesh geometry={BOX} material={mats.cloth} position={add(sk.j.pelvis, qRot(sk.chestQ, [0, H * 0.0, H * 0.035]))} quaternion={chestQ} scale={[H * 0.17, H * 0.26, H * 0.006]} castShadow={shadows} /> : null}
+      {lk.kit.includes('apron') ? (
+        // Tied at the waist, falling to the knee and flaring a little over the thighs: a slice of a
+        // cone round the hips, not a slab.
+        <group position={add(sk.j.pelvis, qRot(sk.pelvisQ, [0, -H * 0.1, -H * 0.085]))} quaternion={new THREE.Quaternion(...sk.pelvisQ)}>
+          <mesh material={mats.apron} castShadow={shadows} receiveShadow>
+            <cylinderGeometry args={[H * 0.125, H * 0.17, H * 0.3, 10, 1, true, -0.42, 0.84]} />
+          </mesh>
+        </group>
+      ) : null}
 
       {lk.kit.includes('bow') ? (
         <group position={inChest([0, hr * 0.02, hr * 0.5])} quaternion={chestQ}>

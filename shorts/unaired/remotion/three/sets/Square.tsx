@@ -21,6 +21,13 @@ export const SQUARE = {
   onlookers: 12.5, // the families stand behind the 12s, from this z
 };
 
+/** The girls' ball is at -x (as the crowd sees it), the boys' at +x. Centre height above the square. */
+export const BALL = { x: 3.4, z: -18.9, y: 1.5 + 0.4 + 0.45, r: 0.45 };
+/** The microphone head, centre front of the stage. */
+export const MIC = { x: 0, z: -17.9, y: 1.5 + 1.52 };
+/** The rope that keeps the families back, just in front of them. */
+export const ROPE_Z = 11.9;
+
 /** The z of the front of an age's pen. */
 export const penZ = (age: number) => SQUARE.pen.first + SQUARE.ages.indexOf(age) * SQUARE.pen.d;
 /** Typical heights (cm) at each age: [min, max], girls and boys together. */
@@ -47,7 +54,9 @@ export const squareCrowd = (o: { skip?: (p: Extra) => boolean } = {}) => {
     ),
   ];
   const skip = o.skip ?? (() => false);
-  return { kids: kids.filter((p) => !skip(p)), families: families.filter((p) => !skip(p)), keepers };
+  // Ids first, so a person looks the same in every shot, whoever else is left out of it.
+  const ided = (list: Extra[]) => list.map((p, id) => ({ ...p, id }));
+  return { kids: ided(kids).filter((p) => !skip(p)), families: ided(families).filter((p) => !skip(p)), keepers: ided(keepers) };
 };
 
 // ------------------------------------------------------------------ materials
@@ -144,10 +153,13 @@ const JusticeBuilding: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ the stage and the two balls
-/** One glass ball on its stand, holding paper slips. */
+/** One glass ball on its stand, holding paper slips. The opening is at chest height, so the escort
+ *  reaches over and down into it, the way a hand goes into a jar. */
 const ReapingBall: React.FC<{ at: V3; seed: number }> = ({ at, seed }) => {
   const slips = useRef<THREE.InstancedMesh>(null);
-  const n = 90;
+  const n = 80;
+  const R = BALL.r;
+  const stand = BALL.y - SQUARE.stage.h - R;
   useLayoutEffect(() => {
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
@@ -155,32 +167,32 @@ const ReapingBall: React.FC<{ at: V3; seed: number }> = ({ at, seed }) => {
     for (let i = 0; i < n; i++) {
       // Piled in the lower half of the ball.
       const a = hash(seed, i, 1) * Math.PI * 2;
-      const r = Math.sqrt(hash(seed, i, 2)) * 0.48;
-      const y = -0.5 + Math.pow(hash(seed, i, 3), 1.6) * 0.42 + (0.48 - r) * 0.3;
+      const r = Math.sqrt(hash(seed, i, 2)) * R * 0.8;
+      const y = -R * 0.83 + Math.pow(hash(seed, i, 3), 1.6) * R * 0.7 + (R * 0.8 - r) * 0.3;
       e.set(hash(seed, i, 4) * 6, hash(seed, i, 5) * 6, hash(seed, i, 6) * 6);
       q.setFromEuler(e);
-      m.compose(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), q, new THREE.Vector3(0.09, 0.004, 0.05));
+      m.compose(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), q, new THREE.Vector3(0.08, 0.004, 0.045));
       slips.current!.setMatrixAt(i, m);
     }
     slips.current!.instanceMatrix.needsUpdate = true;
   }, [seed]);
   return (
     <group position={at}>
-      <mesh position={[0, 0.55, 0]} material={mats.post} castShadow>
-        <cylinderGeometry args={[0.06, 0.16, 1.1, 10]} />
+      <mesh position={[0, stand / 2, 0]} material={mats.post} castShadow>
+        <cylinderGeometry args={[0.05, 0.15, stand, 10]} />
       </mesh>
-      <group position={[0, 1.72, 0]}>
+      <group position={[0, stand + R, 0]}>
         <instancedMesh ref={slips} args={[undefined, undefined, n]} material={mats.slip}>
           <boxGeometry args={[1, 1, 1]} />
         </instancedMesh>
         <mesh material={mats.glass}>
-          <sphereGeometry args={[0.6, 32, 20]} />
+          <sphereGeometry args={[R, 32, 20]} />
         </mesh>
-        <mesh material={mats.rim} position={[0, 0.58, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.16, 0.025, 8, 24]} />
+        <mesh material={mats.rim} position={[0, R * 0.96, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[R * 0.3, 0.022, 8, 24]} />
         </mesh>
-        <mesh material={mats.rim} position={[0, -0.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.2, 0.035, 8, 24]} />
+        <mesh material={mats.rim} position={[0, -R, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[R * 0.36, 0.03, 8, 24]} />
         </mesh>
       </group>
     </group>
@@ -250,6 +262,15 @@ const Pens: React.FC = () => {
         }
       }
     }
+    // The families' rope, across both sides of the aisle, just in front of the onlookers.
+    const xr = SQUARE.aisle / 2 + w;
+    for (let k = 0; k < 8; k++) {
+      const xa = -xr + (2 * xr * k) / 8;
+      const xb = -xr + (2 * xr * (k + 1)) / 8;
+      run([xa, 0, ROPE_Z], [xb, 0, ROPE_Z]);
+      posts.push([xa, 0, ROPE_Z]);
+    }
+    posts.push([xr, 0, ROPE_Z]);
     const merged = mergeTubes(ropes);
     return { merged, posts };
   }, []);

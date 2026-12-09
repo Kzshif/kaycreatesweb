@@ -4,7 +4,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { BloomEffect, DepthOfFieldEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { ThreeCanvas } from '@remotion/three';
-import React, { useEffect, useLayoutEffect, useMemo } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 export type V3 = [number, number, number];
@@ -46,38 +46,51 @@ const CameraRig: React.FC<{ cam: Cam }> = ({ cam }) => {
  * The lens. Built synchronously (not with @react-three/postprocessing, whose composer appears a render
  * later than Remotion captures the frame, which left frames blank). Rendered from a priority-1
  * subscriber, which Remotion's per-frame advance() runs, so it is driven by the frame like the rest.
+ * The chain is built once per shape (with or without depth of field); focus, bokeh, bloom and
+ * vignette are set on it every frame, so a focus pull costs nothing to rebuild.
  */
 const LensPass: React.FC<{ lens: Lens; exposure: number }> = ({ lens, exposure }) => {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
-  const key = JSON.stringify(lens);
-  const composer = useMemo(() => {
+  const hasFocus = !!lens.focus;
+  const rig = useMemo(() => {
     gl.toneMapping = THREE.NoToneMapping; // the ToneMapping effect does it, once, at the end
     gl.toneMappingExposure = exposure;
     const c = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
     c.addPass(new RenderPass(scene, camera));
-    const effects = [];
-    if (lens.focus) {
-      const dof = new DepthOfFieldEffect(camera, { worldFocusRange: lens.range ?? 4, bokehScale: lens.bokeh ?? 3, resolutionScale: 0.5 });
-      dof.target = new THREE.Vector3(...lens.focus);
-      effects.push(dof);
+    let dof: DepthOfFieldEffect | null = null;
+    if (hasFocus) {
+      dof = new DepthOfFieldEffect(camera, { worldFocusRange: 4, bokehScale: 3, resolutionScale: 0.5 });
+      dof.target = new THREE.Vector3();
     }
-    effects.push(new BloomEffect({ intensity: lens.bloom ?? 0.9, luminanceThreshold: lens.bloomThreshold ?? 0.82, luminanceSmoothing: 0.12, mipmapBlur: true }));
-    effects.push(new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }));
-    effects.push(new VignetteEffect({ offset: 0.32, darkness: lens.vignette ?? 0.72 }));
-    c.addPass(new EffectPass(camera, ...effects));
+    const bloom = new BloomEffect({ intensity: 0.9, luminanceThreshold: 0.82, luminanceSmoothing: 0.12, mipmapBlur: true });
+    const vignette = new VignetteEffect({ offset: 0.32, darkness: 0.72 });
+    c.addPass(new EffectPass(camera, ...(dof ? [dof] : []), bloom, new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), vignette));
     c.setSize(size.width, size.height);
-    return c;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gl, scene, camera, size.width, size.height, key, exposure]);
-  useEffect(() => () => composer.dispose(), [composer]);
+    return { c, dof, bloom, vignette };
+  }, [gl, scene, camera, size.width, size.height, hasFocus, exposure]);
+  useEffect(() => () => rig.c.dispose(), [rig]);
+  const latest = useRef(lens);
+  latest.current = lens;
   useFrame(() => {
-    composer.render();
+    const l = latest.current;
+    if (rig.dof && l.focus) {
+      rig.dof.target!.set(...l.focus);
+      rig.dof.cocMaterial.focusRange = l.range ?? 4;
+      rig.dof.bokehScale = l.bokeh ?? 3;
+    }
+    rig.bloom.intensity = l.bloom ?? 0.9;
+    rig.bloom.luminanceMaterial.threshold = l.bloomThreshold ?? 0.82;
+    rig.vignette.darkness = l.vignette ?? 0.72;
+    rig.c.render();
   }, 1);
   return null;
 };
+
+/** Where the lens is this frame, for anything drawn relative to it: brows sit where it sees a forehead. */
+export const CameraPos = React.createContext<V3 | null>(null);
 
 export const Stage: React.FC<{
   width: number;
@@ -103,7 +116,7 @@ export const Stage: React.FC<{
     <color attach="background" args={[background]} />
     {fog ? <fogExp2 attach="fog" args={[fog.color, fog.density]} /> : null}
     <CameraRig cam={cam} />
-    {children}
+    <CameraPos.Provider value={cam.pos}>{children}</CameraPos.Provider>
     {lens ? <LensPass lens={lens} exposure={exposure} /> : null}
   </ThreeCanvas>
 );

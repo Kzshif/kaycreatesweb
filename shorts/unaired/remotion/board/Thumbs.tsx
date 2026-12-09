@@ -1,8 +1,13 @@
-// The cover for File 001, "The Count": the brass pump key on its cord in Margit's hand, rendered from
-// the goodbye-room scene itself with a macro lens. One object, the district's yellow the only colour.
+// Every file's cover, each rendered from that Short's own 3D scene under the shared template.
+//   001 "The Count": the brass pump key on its cord in Margit's hand, from the goodbye room with a macro
+//   lens. One object, the district's yellow the only colour.
+//   003 "The Empty Year": Ilse's left hand on the lectern in the snow, the violet cord at her wrist.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import type { Cam, V3 } from '../three/Stage';
+import type { Shot } from '../files/types';
+import { F003 } from '../files/f003';
+import { TourScene, WRIST } from '../scenes/TourScene';
 import { Goodbye } from './Goodbye';
 import { Finish } from '../kit/finish';
 import { ThumbText, type ThumbLayout, type ThumbSpec } from '../kit/Thumb';
@@ -30,3 +35,29 @@ export const Thumb001: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout,
     <ThumbText {...T001} layout={layout} />
   </AbsoluteFill>
 );
+
+export const T003: ThumbSpec = { game: 17, file: 'FRAGMENT', words: 'Except the 17th', stamp: 'ERASED', district: '8' };
+
+// From the cord shot's own side (her left, above the lectern's edge), a little closer. Tall: the wrist
+// sits high in the frame, above the scrim the words stand on. Wide: the wrist on the left third.
+const EYE003: V3 = [WRIST[0] + 0.42, WRIST[1] + 0.3, WRIST[2] + 0.46];
+const CAMS003: Record<ThumbLayout, Cam> = {
+  tall: { pos: EYE003, look: [WRIST[0], WRIST[1] - 0.065, WRIST[2]], fov: 24 },
+  wide: { pos: EYE003, look: [WRIST[0] + 0.089, WRIST[1] - 0.01, WRIST[2] - 0.081], fov: 22 },
+};
+
+export const Thumb003: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout, cam }) => {
+  const shot: Shot = { id: 'cover', scene: 'tour', what: 'The cover.', camera: 'Macro on the wrist.', cam: { from: cam ?? CAMS003[layout] }, set: { view: 'cord' } };
+  const [w, h] = layout === 'tall' ? [1080, 1920] : [1280, 720];
+  return (
+    <AbsoluteFill>
+      <Finish grain={0.06} vignette={0.62} contrast={1.18}>
+        <TourScene ctx={{ sc: F003, shot, t: 0, dur: 1, lines: [], index: 0, frame: 40 }} width={w} height={h} />
+      </Finish>
+      <ThumbText {...T003} layout={layout} />
+    </AbsoluteFill>
+  );
+};
+
+/** Every file's cover, by file number: the covers stage renders each at 1080x1920 and 1280x720. */
+export const COVERS: Record<string, React.FC<{ layout: ThumbLayout; cam?: Cam }>> = { '001': Thumb001, '003': Thumb003 };

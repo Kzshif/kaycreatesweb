@@ -1,0 +1,22 @@
+// Every 3D scene a script can name, by its key. Flat scenes (card, end, record...) are drawn by the
+// compositor instead.
+import type React from 'react';
+import type { ShotCtx } from './acting';
+import { ArchiveScene } from './ArchiveScene';
+import { GoodbyeScene } from './GoodbyeScene';
+import { PlatformScene } from './PlatformScene';
+import { PrairieScene } from './PrairieScene';
+import { SquareScene } from './SquareScene';
+import { TourScene } from './TourScene';
+import type { PlatedScene } from './plated';
+
+export type SceneProps = { ctx: ShotCtx; width: number; height: number };
+
+export const SCENES: Record<PlatedScene, React.FC<SceneProps>> = {
+  square: SquareScene,
+  goodbye: GoodbyeScene,
+  platform: PlatformScene,
+  archive: ArchiveScene,
+  prairie: PrairieScene,
+  tour: TourScene,
+};

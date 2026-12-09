@@ -17,6 +17,8 @@ export type RoomSpec = {
   wall?: string;
   panel?: string;
   floor?: string;
+  /** 0 = shut, 1 = swung right open into the room. */
+  doorOpen?: number;
 };
 
 const box = (key: string, pos: [number, number, number], size: [number, number, number], mat: THREE.Material, cast = true) => (
@@ -62,6 +64,7 @@ export const GoodbyeRoom: React.FC<RoomSpec & { outside?: React.ReactNode }> = (
   wall = '#4A4846',
   panel = '#2A2624',
   floor = '#3A322B',
+  doorOpen = 0,
   outside,
 }) => {
   const mats = useMemo(
@@ -99,7 +102,23 @@ export const GoodbyeRoom: React.FC<RoomSpec & { outside?: React.ReactNode }> = (
   parts.push(box('ll', [-w / 2 - t / 2, h / 2, (bz + dz0) / 2], [t, h, dz0 - bz], mats.wall));
   parts.push(box('lr', [-w / 2 - t / 2, h / 2, (dz1 + d / 2) / 2], [t, h, d / 2 - dz1], mats.wall));
   parts.push(box('lt', [-w / 2 - t / 2, (dh + h) / 2, door.z], [t, h - dh, door.w], mats.wall));
-  parts.push(box('door', [-w / 2 - t * 0.2, dh / 2, door.z], [0.06, dh, door.w], mats.panel));
+  // The door hangs on its back edge and swings into the room.
+  parts.push(
+    <group key="door" position={[-w / 2 - t * 0.2, 0, dz0]} rotation={[0, doorOpen * 1.5, 0]}>
+      {box('leaf', [0, dh / 2, door.w / 2], [0.06, dh, door.w], mats.panel)}
+      {box('knob', [0.06, 1.0, door.w - 0.12], [0.05, 0.05, 0.05], mats.trim, false)}
+    </group>,
+  );
+  if (doorOpen > 0) {
+    // The corridor beyond: plain walls, a runner of light along the floor from a lamp out of sight.
+    const cx = -w / 2 - t - 1.2;
+    parts.push(box('cfloor', [cx, -0.03, door.z], [2.4, 0.05, 3.2], mats.trim, false));
+    parts.push(box('cback', [cx - 1.2, h / 2, door.z], [0.1, h, 3.2], mats.wall));
+    parts.push(box('cside1', [cx, h / 2, door.z - 1.6], [2.4, h, 0.1], mats.wall));
+    parts.push(box('cside2', [cx, h / 2, door.z + 1.6], [2.4, h, 0.1], mats.wall));
+    parts.push(box('cceil', [cx, h, door.z], [2.4, 0.1, 3.2], mats.wall, false));
+    parts.push(<pointLight key="clamp" position={[cx + 0.2, 2.6, door.z + 0.9]} intensity={5 * doorOpen} distance={7} decay={2} color="#E6C98F" />);
+  }
   parts.push(box('rw', [w / 2 + t / 2, h / 2, 0], [t, h, d], mats.wall));
   // A solid sub-floor under the planks: without it the sky shows through the gaps between them.
   parts.push(box('sub', [0, -0.03, 0], [w, 0.05, d], mats.trim, false));

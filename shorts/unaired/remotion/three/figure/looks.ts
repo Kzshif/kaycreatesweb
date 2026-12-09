@@ -19,6 +19,10 @@ export type Hair =
   | 'bowl'
   | 'pigtails'
   | 'curls'
+  | 'tucked' // Ilse: a long straight lock tucked behind the right ear
+  | 'straw' // Emmer: a wild, straw-like tuft sticking up
+  | 'crop' // Aemilia: a tight flat crop
+  | 'bald-ring' // Aurelian: a bald crown, a thin line of silver at the back
   | 'none';
 
 export type Kit =
@@ -44,7 +48,10 @@ export type Kit =
   | 'hood' // the Archivist's hood, always up
   | 'cord-left' // the Archivist's braided cord at the left wrist
   | 'satchel' // the Archivist's satchel of reel cans, right hip
-  | 'pig-ties'; // Nim: ties on her pigtails
+  | 'pig-ties' // Nim: ties on her pigtails
+  | 'collar-high' // Aemilia: a high, stiff collar
+  | 'scarf-long' // Aurelian: a long dark scarf wound high
+  | 'shears'; // Aurelian: silver shears on a chain
 
 export type Look = {
   id: string;
@@ -200,12 +207,58 @@ export const BOOK: Record<string, Look> = {
     arch: 3,
     breath: 13,
   }),
+  'ilse-sett': fromSheet('ilse-sett', {
+    // Very still, hands clasped, head slightly down. The split in the LEFT brow; her mother's violet
+    // cord at the left wrist (the scene sets its knots).
+    build: { shoulder: 0.093, limb: 0.0102 },
+    hair: 'tucked',
+    kit: ['cord-left'],
+    posture: { ...HANDS_CLASPED, lean: 0.02, head: { pitch: 0.16 } },
+    brow: 1.0,
+    arch: 0.35,
+    split: true,
+    breath: 10,
+  }),
+  'emmer-hask': fromSheet('emmer-hask', {
+    // Relaxed, big hands hanging easy. Strong from the threshing floor.
+    build: { shoulder: 0.112, hip: 0.056, limb: 0.0118 },
+    hair: 'straw',
+    hairTone: 'paper',
+    kit: [],
+    posture: { lean: 0.03, head: { pitch: 0.06 }, armL: { out: 0.08, bend: 0.25 }, armR: { out: 0.08, bend: 0.25 } },
+    brow: 1.35,
+    arch: 0.45,
+    breath: 12,
+  }),
+  'aemilia-quoin': fromSheet('aemilia-quoin', {
+    // Parade rest: hands clasped behind her back. A high collar. Level, composed brows.
+    build: { shoulder: 0.1, limb: 0.0104 },
+    hair: 'crop',
+    hairTone: 'dark',
+    kit: ['collar-high'],
+    posture: { lean: -0.03, head: { pitch: -0.02 }, armL: { fwd: -0.38, out: 0.12, bend: 1.15, twist: -1.3 }, armR: { fwd: -0.38, out: 0.12, bend: 1.15, twist: -1.3 } },
+    brow: 1.05,
+    arch: 0.3,
+    breath: 10,
+  }),
+  'aurelian-vosk': fromSheet('aurelian-vosk', {
+    // A slight forward lean, fingertips steepled. Bald, a line of silver at the back; a long dark
+    // scarf wound high; silver shears on a chain.
+    build: { shoulder: 0.1, limb: 0.0102 },
+    hair: 'bald-ring',
+    hairTone: 'ash',
+    kit: ['scarf-long', 'shears'],
+    posture: { lean: 0.08, head: { pitch: 0.04 }, armL: { fwd: 0.72, out: 0.06, bend: 1.85, twist: 1.25 }, armR: { fwd: 0.72, out: 0.06, bend: 1.85, twist: 1.25 } },
+    brow: 0.6,
+    arch: 0.2,
+    breath: 11,
+  }),
   // Nim at eight (TY23): 0.62 on the cast scale, half Tally's height, a child's head.
   'nim-brenn@8': {
     id: 'nim-brenn',
     name: 'Nim Brenn',
     district: '5',
-    heightCm: Math.round(0.62 * 170),
+    heightCm: 127, // eight years old
     build: { shoulder: 0.1, limb: 0.0125, head: 0.092 },
     hair: 'pigtails',
     kit: ['pig-ties'],
@@ -236,7 +289,7 @@ export const BOOK: Record<string, Look> = {
     build: { shoulder: 0.098, limb: 0.0102 },
     hair: 'none',
     kit: ['coat', 'hood', 'cord-left', 'satchel'],
-    coat: { tone: '#3B3B41', to: 0.93 },
+    coat: { tone: '#4C4C53', to: 0.93 }, // ash grey: darker than the paper figures, lighter than the night
     posture: { head: { pitch: 0.08 }, armL: { fwd: 0.12, out: 0.06, bend: 0.35 }, armR: { out: 0.08, bend: 0.2 } },
     brow: 1.0,
     split: true,

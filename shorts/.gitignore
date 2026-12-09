@@ -36,3 +36,6 @@ unaired/bible/secrets.md
 unaired/output/
 # Voice recipes that would give the mystery away (same reason as secrets.md)
 unaired/voices/private.json
+
+# Unaired Games sound library: rebuilt from code by unaired/tools/sound.py
+unaired/sound/*.wav

@@ -1,0 +1,181 @@
+#!/usr/bin/env node
+// The 3D plates of a Short: every 3D shot rendered at plate size on every second frame and cached
+// per shot. A shot is drawn again only when something it depends on changes: its script entry, the
+// timing of its lines, where it falls in the Short, the plate size or the 3D code. An interrupted run
+// picks up at the first missing frame.
+//
+//   node unaired/tools/plates.mjs 001                  every 3D shot of #001
+//   node unaired/tools/plates.mjs 001 s03 s04          only these shots
+//   node unaired/tools/plates.mjs 001 --scale 0.6667   plates at two thirds of 1080x1920
+//
+// Output: output/NNN/plates/<shot>/<frame>.jpg (even frames only) and a key.txt per shot.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { renderFrames, selectComposition } from '@remotion/renderer';
+import { build } from 'esbuild';
+import { common } from '../../pipeline/lib/render.mjs';
+import { OUT, UNAIRED, closeBrowser, cores, getBrowser, getBundle } from './render.mjs';
+import { loadScripts, loadTs } from './script.mjs';
+
+const SRC = path.join(UNAIRED, 'remotion');
+
+/** The default plate scale: two thirds of full size, so the 1.5x enlargement stays sharp enough for the line work. */
+export const PLATE_SCALE = 2 / 3;
+
+const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
+
+/**
+ * A hash of every source file a scene's plates are drawn from: the scene's own imports (followed by
+ * esbuild, packages excepted), the frame locator and the Plates component. Adding a set for another
+ * scene leaves it unchanged.
+ */
+const sceneHashes = new Map();
+async function sceneHash(scene) {
+  if (sceneHashes.has(scene)) return sceneHashes.get(scene);
+  const { PLATED } = await loadTs(path.join(SRC, 'scenes/plated.ts'));
+  const r = await build({
+    entryPoints: [path.join(SRC, 'scenes', `${PLATED[scene]}.tsx`), path.join(SRC, 'short/locate.ts')],
+    absWorkingDir: SRC,
+    bundle: true,
+    write: false,
+    metafile: true,
+    packages: 'external',
+    format: 'esm',
+    outdir: path.join(os.tmpdir(), 'ug-deps'),
+    logLevel: 'error',
+    loader: { '.woff2': 'empty', '.woff': 'empty' },
+  });
+  // The figure book is hashed by the looks a file actually draws (see lookHash), not as a file, so a
+  // new character for another file never invalidates these plates.
+  const files = [...new Set([...Object.keys(r.metafile.inputs), 'short/Plates.tsx'])].filter((f) => f !== 'three/figure/looks.ts').sort();
+  const h = crypto.createHash('sha1');
+  for (const f of files) h.update(`${f}\n`).update(fs.readFileSync(path.resolve(SRC, f)));
+  const src = fs.readFileSync(path.join(SRC, 'scenes', `${PLATED[scene]}.tsx`), 'utf8');
+  const out = { hash: h.digest('hex'), files: files.length, src };
+  sceneHashes.set(scene, out);
+  return out;
+}
+
+/**
+ * The resolved looks (height, build, hair, kit, posture...) of every figure-book entry a text names in
+ * quotes, hashed. Fed the scene's source and the shot's script entry, it covers every figure a plate
+ * can draw, since look() refuses any name the book lacks.
+ */
+let book = null;
+async function lookHash(text) {
+  book ??= await loadTs(path.join(SRC, 'three/figure/looks.ts'));
+  const known = Object.keys(book.BOOK).filter((k) => text.includes(`'${k}'`) || text.includes(`"${k}"`)).sort();
+  return { hash: sha1(JSON.stringify(known.map((k) => [k, book.look(k)]))), known };
+}
+
+export const plateSize = (scale = PLATE_SCALE) => [Math.round((1080 * scale) / 2) * 2, Math.round((1920 * scale) / 2) * 2];
+
+export const platesDir = (file) => path.join(OUT, file, 'plates');
+
+/**
+ * Every 3D shot of a timeline, with the frames a plate exists for: the even ones, or for a frozen shot
+ * (set.freeze, a held frame of the feed) its first frame only. Pass the script to see freezes.
+ */
+export async function platedShots(tl, sc = null) {
+  const { PLATED } = await loadTs(path.join(SRC, 'scenes/plated.ts'));
+  return tl.shots
+    .filter((s) => s.scene in PLATED)
+    .map((s) => ({ ...s, plateFrames: sc?.shots[s.index]?.set?.freeze ? [s.from] : Array.from({ length: s.frames / 2 }, (_, i) => s.from + 2 * i) }));
+}
+
+/** Render whatever plates are missing or stale. Returns { rendered, cached, seconds }. */
+export async function plates(sc, tl, { scale = PLATE_SCALE, only = null, concurrency = cores(), log = console.log } = {}) {
+  const size = plateSize(scale);
+  // Only what a scene reads: descriptions, captions and sound cues never change a plate.
+  const meta = { file: sc.file, district: sc.district, cast: sc.cast, continuity: sc.continuity, shots: sc.shots.map((s) => s.id) };
+  const jobs = [];
+  for (const ts of await platedShots(tl, sc)) {
+    if (only && !only.includes(ts.id)) continue;
+    const t0 = ts.from / tl.fps;
+    const lines = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: +(l.start - t0).toFixed(4), end: +(l.end - t0).toFixed(4) }));
+    const { scene, cam, lens, act, set } = sc.shots[ts.index];
+    const code = await sceneHash(scene);
+    const looks = (await lookHash(code.src + JSON.stringify({ cast: sc.cast, set, act }))).hash;
+    const key = sha1(JSON.stringify({ code: code.hash, looks, size, meta, shot: { scene, cam, lens, act, set }, index: ts.index, from: ts.from, frames: ts.frames, lines }));
+    const dir = path.join(platesDir(sc.file), ts.id);
+    const keyFile = path.join(dir, 'key.txt');
+    if (!fs.existsSync(keyFile) || fs.readFileSync(keyFile, 'utf8') !== key) {
+      fs.rmSync(dir, { recursive: true, force: true });
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(keyFile, key);
+    }
+    const missing = ts.plateFrames.filter((f) => !fs.existsSync(path.join(dir, `${f}.jpg`)));
+    jobs.push({ id: ts.id, dir, missing, total: ts.plateFrames.length });
+  }
+  // Shots that no longer exist leave their folders behind: remove them.
+  const keep = new Set((await platedShots(tl)).map((s) => s.id));
+  if (fs.existsSync(platesDir(sc.file)) && !only)
+    for (const d of fs.readdirSync(platesDir(sc.file))) if (!keep.has(d)) fs.rmSync(path.join(platesDir(sc.file), d), { recursive: true, force: true });
+
+  const frames = jobs.flatMap((j) => j.missing).sort((a, b) => a - b);
+  const cached = jobs.reduce((n, j) => n + j.total - j.missing.length, 0);
+  for (const j of jobs) log(`  ${j.id.padEnd(4)} ${j.missing.length ? `${j.missing.length} of ${j.total} to render` : `${j.total} cached`}`);
+  if (!frames.length) return { rendered: 0, cached, seconds: 0 };
+
+  const owner = new Map();
+  for (const j of jobs) for (const f of j.missing) owner.set(f, j);
+  const serveUrl = await getBundle({ log });
+  const puppeteerInstance = await getBrowser();
+  const inputProps = { file: sc.file, timeline: tl, size };
+  const composition = await selectComposition({ serveUrl, id: 'Plates', inputProps, puppeteerInstance, ...common() });
+  const t0 = Date.now();
+  let done = 0;
+  await renderFrames({
+    composition,
+    serveUrl,
+    inputProps,
+    frames,
+    outputDir: null,
+    imageFormat: 'jpeg',
+    jpegQuality: 93,
+    concurrency,
+    puppeteerInstance,
+    timeoutInMilliseconds: 300000,
+    onStart: () => log(`  rendering ${frames.length} plates at ${size[0]}x${size[1]}, ${concurrency} at a time`),
+    onFrameUpdate: () => {
+      done++;
+      if (done % 20 === 0 || done === frames.length) {
+        const s = (Date.now() - t0) / 1000;
+        log(`  ${done}/${frames.length} plates, ${(s / done).toFixed(2)}s each, ${Math.round(((frames.length - done) * s) / done)}s left`);
+      }
+    },
+    onFrameBuffer: (buf, frame) => {
+      const j = owner.get(frame);
+      if (!j) return;
+      const tmp = path.join(j.dir, `${frame}.part`);
+      fs.writeFileSync(tmp, buf);
+      fs.renameSync(tmp, path.join(j.dir, `${frame}.jpg`));
+    },
+    onBrowserLog: (l) => {
+      if (l.type === 'error' && !/SwiftShader|deprecated|PCFSoftShadowMap/.test(l.text)) log(`  browser error: ${l.text.slice(0, 200)}`);
+    },
+    ...common(),
+  });
+  return { rendered: frames.length, cached, seconds: (Date.now() - t0) / 1000 };
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const file = args.shift();
+  const si = args.indexOf('--scale');
+  const scale = si >= 0 ? Number(args.splice(si, 2)[1]) : PLATE_SCALE;
+  const ci = args.indexOf('--concurrency');
+  const concurrency = ci >= 0 ? Number(args.splice(ci, 2)[1]) : cores();
+  const sc = (await loadScripts())[file];
+  if (!sc) throw new Error(`no script for #${file}`);
+  const tl = JSON.parse(fs.readFileSync(path.join(OUT, file, 'timeline.json'), 'utf8'));
+  const r = await plates(sc, tl, { scale, only: args.length ? args : null, concurrency });
+  console.log(`#${file} plates: ${r.rendered} rendered${r.rendered ? ` in ${r.seconds.toFixed(0)}s` : ''}, ${r.cached} cached`);
+  await closeBrowser();
+  process.exit(0);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

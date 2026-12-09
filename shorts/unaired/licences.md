@@ -57,7 +57,46 @@ stick figures, sets, skies, fog and effects are original, built in `remotion/`.
 | React Three Fiber (`@react-three/fiber`) | 9.8.2 | MIT | |
 | postprocessing (depth of field, bloom, tone mapping) | 6.39.6 | Zlib | |
 
-## Still to come
+## Sound
 
-- **Sound effects, drones, the cannon and the archive motif:** synthesised in code in Phase 3, as
-  original work, and listed here file by file when they exist.
+Every sound is original: synthesised in code from seeded noise and oscillators by
+[tools/sound.py](tools/sound.py), with no samples, loops or recordings from anywhere else. The same
+seed always makes the same sound, so any file can be rebuilt with
+`.venv/bin/python unaired/tools/sound.py`. The `.wav` files are build output and are not stored in
+git.
+
+| Sound | What it is |
+|---|---|
+| `typewriter` | A record typed: key strikes on a low thunk. |
+| `burn` | A redaction bar burning away: hiss and embers. |
+| `stamp` | A rubber stamp on card on a wooden desk. |
+| `motif` | The archive motif: four notes (D F E A) on a worn bell, with tape wow. |
+| `motif-low` | The motif's first two notes, an octave down. |
+| `hum` | A woman humming one low note. |
+| `rustle` | Paper slips stirred in a glass ball. |
+| `pa-hum` | Loudspeakers switched on: mains hum and hiss. |
+| `swell` | A low swell under everything. |
+| `chime` | A small brass note. |
+| `steam` | A train letting off steam. |
+| `whistle` | A train whistle a long way off. |
+| `static` | The tape tearing: hiss, crackle, a sweep. |
+| `cannon` | The cannon: a deep boom and its echo. The channel's signature. |
+| `step-stone` | A footstep on stone. |
+| `step-gravel` | A footstep on gravel. |
+| `knock` | Two knocks on a wall. |
+| `applause` | An audience in a hall, applauding. |
+| `amb-square` | Ambience: wind, the turbines' hum, a held-down crowd. Loops. |
+| `amb-room` | Ambience: a closed room, a crowd outside. Loops. |
+| `amb-platform` | Ambience: a train idling at a platform. Loops. |
+| `amb-archive` | Ambience: the archive's hum. Loops. |
+| `amb-prairie` | Ambience: wind through tall grass. Loops. |
+| `amb-tour` | Ambience: a winter square, cold wind, a crowd held quiet. Loops. |
+| `amb-hall` | Ambience: a large hall, an audience settling. Loops. |
+| `amb-capitol` | Ambience: a sealed glass room high over a city. Loops. |
+
+- **The drone bed** under each file is synthesised at mix time by [tools/mix.py](tools/mix.py) (held
+  chords from `sound.drone`, turning when the story turns). Also original, also no samples.
+- **The archive motif** (`motif`, `motif-low`) and **the cannon** are the channel's signatures. Both
+  are original compositions made here; neither quotes or imitates the films' music or sound design.
+- **The mix:** voices, ambience, drone and effects summed and measured to -14 LUFS integrated with a
+  true peak at or under -1 dBTP (ffmpeg `ebur128`), by tools/mix.py.

@@ -1,5 +1,6 @@
 // Bundling and rendering for The Unaired Games. Its own bundle, separate from the finance channel's,
 // so three.js never enters that one and a change here never re-bundles it.
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,8 +18,17 @@ export const OUT = path.join(UNAIRED, 'output');
 const SRC = path.join(UNAIRED, 'remotion');
 const BUNDLE_DIR = path.join(CACHE, 'unaired-bundle');
 const HASH_FILE = path.join(CACHE, 'unaired-bundle.hash');
-// The bundle reads these besides its own source.
-const EXTRA = [path.join(UNAIRED, 'bible', 'characters', 'cast.json'), path.join(ROOT, 'package-lock.json')];
+// The bundle reads these besides its own source (grain.py makes the grain tiles in its public folder).
+const EXTRA = [path.join(UNAIRED, 'bible', 'characters', 'cast.json'), path.join(ROOT, 'package-lock.json'), path.join(UNAIRED, 'tools', 'grain.py')];
+const PUBLIC_DIR = path.join(CACHE, 'unaired-public');
+
+/** The film-grain tiles the Finish layer lays over every frame. True if any had to be made. */
+export function ensureGrain() {
+  const dir = path.join(PUBLIC_DIR, 'grain');
+  const missing = [0, 1, 2, 3, 4, 5].some((i) => !fs.existsSync(path.join(dir, `g${i}.png`)));
+  if (missing) execFileSync(path.join(ROOT, '.venv/bin/python'), [path.join(UNAIRED, 'tools', 'grain.py'), dir], { stdio: 'inherit' });
+  return missing;
+}
 
 function sourceHash() {
   const h = crypto.createHash('sha1');
@@ -39,14 +49,14 @@ let bundled = null;
 export async function getBundle({ log = () => {} } = {}) {
   if (bundled) return bundled;
   const hash = sourceHash();
-  const fresh = fs.existsSync(HASH_FILE) && fs.readFileSync(HASH_FILE, 'utf8') === hash && fs.existsSync(path.join(BUNDLE_DIR, 'index.html'));
+  // The public folder is copied into the bundle, so the grain must be there before it is made.
+  const madeGrain = ensureGrain();
+  const fresh = !madeGrain && fs.existsSync(HASH_FILE) && fs.readFileSync(HASH_FILE, 'utf8') === hash && fs.existsSync(path.join(BUNDLE_DIR, 'index.html')) && fs.existsSync(path.join(BUNDLE_DIR, 'public', 'grain', 'g0.png'));
   if (!fresh) {
     log('bundling');
     fs.rmSync(BUNDLE_DIR, { recursive: true, force: true });
     fs.mkdirSync(CACHE, { recursive: true });
-    const publicDir = path.join(CACHE, 'unaired-public');
-    fs.mkdirSync(publicDir, { recursive: true });
-    await bundle({ entryPoint: path.join(SRC, 'index.ts'), outDir: BUNDLE_DIR, publicDir, enableCaching: true });
+    await bundle({ entryPoint: path.join(SRC, 'index.ts'), outDir: BUNDLE_DIR, publicDir: PUBLIC_DIR, enableCaching: true });
     fs.writeFileSync(HASH_FILE, hash);
   }
   bundled = BUNDLE_DIR;
@@ -56,7 +66,7 @@ export async function getBundle({ log = () => {} } = {}) {
 export const cores = () => Math.max(1, Math.min(os.cpus().length, 8));
 
 let browser = null;
-const getBrowser = async () => {
+export const getBrowser = async () => {
   if (!browser) browser = await openBrowser('chrome', { browserExecutable: common().browserExecutable, chromiumOptions: common().chromiumOptions, logLevel: 'error' });
   return browser;
 };

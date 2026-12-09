@@ -2,7 +2,7 @@
 // scanlines and, when the footage is "damaged", the broadcast glitch. Every effect is seeded by the
 // frame number, so a frame renders the same in every worker.
 import React, { useId } from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { hash } from './noise';
 
 /** How damaged the footage is at frame f: bursts at the given frames, each decaying over `len` frames. */
@@ -45,19 +45,25 @@ const GlitchFilter: React.FC<{ id: string; amount: number; f: number }> = ({ id,
   );
 };
 
-/** Film grain: a fresh noise field every frame, laid on in overlay. */
+/** The grain tiles (unaired/tools/grain.py, in the bundle's public folder): the same grain the SVG
+ * turbulence filter drew, made once. Six tiles, each larger than the frame. */
+const TILE = { w: 1400, h: 2240, n: 6 };
+
+/**
+ * Film grain, laid on in overlay: a different tile at a different offset every frame, so it never
+ * repeats. (It was an SVG feTurbulence filter recomputed for every frame: half the frame's time.)
+ */
 export const Grain: React.FC<{ amount?: number }> = ({ amount = 0.09 }) => {
   const f = useCurrentFrame();
-  const id = useId().replace(/:/g, '');
+  const { width, height } = useVideoConfig();
+  const k = Math.min(TILE.n - 1, Math.floor(hash(f, 41) * TILE.n));
+  // A frame bigger than a tile (never, at 1080x1920 or 1280x720) would scale it up to cover.
+  const s = Math.max(1, width / TILE.w, height / TILE.h);
+  const dx = Math.floor(hash(f, 43) * (TILE.w * s - width));
+  const dy = Math.floor(hash(f, 47) * (TILE.h * s - height));
   return (
-    <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'overlay', opacity: amount * 6 }}>
-      <svg width="100%" height="100%" aria-hidden>
-        <filter id={`grain${id}`} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={f % 9973} stitchTiles="stitch" />
-          <feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  1.2 0 0 0 -0.35" />
-        </filter>
-        <rect width="100%" height="100%" filter={`url(#grain${id})`} />
-      </svg>
+    <AbsoluteFill style={{ pointerEvents: 'none', mixBlendMode: 'overlay', opacity: amount * 6, overflow: 'hidden' }}>
+      <Img src={staticFile(`grain/g${k}.png`)} style={{ position: 'absolute', left: -dx, top: -dy, width: TILE.w * s, height: TILE.h * s, maxWidth: 'none' }} />
     </AbsoluteFill>
   );
 };
