@@ -68,7 +68,7 @@ const Strand: React.FC<{ pts: V[]; r: number; mat: Mat; seg?: number; shadow?: b
   );
 };
 
-type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat };
+type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat };
 
 const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
   useMemo(() => {
@@ -82,7 +82,9 @@ const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
     const dark = new THREE.MeshStandardMaterial({ color: '#2A2A2F', roughness: 0.7 });
     const wool = new THREE.MeshStandardMaterial({ color: '#77777C', roughness: 1, flatShading: true });
     const metal = new THREE.MeshStandardMaterial({ color: '#8C8C92', roughness: 0.4, metalness: 0.7 });
-    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal };
+    // Worn cloth in the district colour, faded most of the way to grey.
+    const scarf = new THREE.MeshStandardMaterial({ color: mix('#6B6A66', accentHex, 0.38), roughness: 0.95, side: THREE.DoubleSide });
+    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal, scarf };
   }, [lk, glow, accentHex]);
 
 // ------------------------------------------------------------------ the face: brows only
@@ -93,26 +95,28 @@ const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; sp
   };
   const out: React.ReactNode[] = [];
   for (const s of [1, -1] as const) {
-    const lift = (b.lift ?? 0) * 0.13;
+    // Brows sit high and run nearly straight: with no eyes under them, a curved stroke low on the
+    // face reads as a closed eye. They taper from a heavy inner end to a fine outer end.
+    const lift = (b.lift ?? 0) * 0.14;
     const fur = b.furrow ?? 0;
-    const y0 = 0.4 + lift + (b.asym ?? 0) * 0.11 * s;
-    const xi = s * (0.13 - fur * 0.04);
-    const xo = s * 0.62;
-    const yi = y0 + (b.inner ?? 0) * 0.17 - fur * 0.06;
-    const yo = y0 + (b.outer ?? 0) * 0.14;
-    const xm = (xi + xo) / 2;
-    const ym = (yi + yo) / 2 + arch * 0.07;
-    const w = 0.062 * weight * r;
+    const y0 = 0.46 + lift + (b.asym ?? 0) * 0.11 * s;
+    const xi = s * (0.15 - fur * 0.05);
+    const xo = s * 0.6;
+    const yi = y0 + (b.inner ?? 0) * 0.2 - fur * 0.07;
+    const yo = y0 + (b.outer ?? 0) * 0.17;
+    const xm = xi + (xo - xi) * 0.45;
+    const ym = yi + (yo - yi) * 0.45 + arch * 0.035;
+    const w = 0.07 * weight * r;
     const pi = on(xi, yi);
     const pm = on(xm, ym);
     const po = on(xo, yo);
     if (split && s === 1) {
       // The split in the left brow: a clean gap a little outside its middle. Never mirrored.
-      const g1 = on(xm + 0.02, ym - 0.004);
-      const g2 = on(xm + 0.11, (ym + yo) / 2 + 0.005);
-      out.push(<Tube key="l1" a={pi} b={pm} r={w} mat={mat} shadow={false} />, <Tube key="l2" a={pm} b={g1} r={w} mat={mat} shadow={false} />, <Tube key="l3" a={g2} b={po} r={w} mat={mat} shadow={false} />);
+      const g1 = on(xm + 0.03, ym + (yo - ym) * 0.1);
+      const g2 = on(xm + 0.12, ym + (yo - ym) * 0.4);
+      out.push(<Tube key="l1" a={pi} b={pm} r={w} mat={mat} shadow={false} />, <Tube key="l2" a={pm} b={g1} r={w * 0.86} mat={mat} shadow={false} />, <Tube key="l3" a={g2} b={po} r={w * 0.7} mat={mat} shadow={false} />);
     } else {
-      out.push(<Tube key={`b${s}a`} a={pi} b={pm} r={w} mat={mat} shadow={false} />, <Tube key={`b${s}b`} a={pm} b={po} r={w} mat={mat} shadow={false} />);
+      out.push(<Tube key={`b${s}a`} a={pi} b={pm} r={w} mat={mat} shadow={false} />, <Tube key={`b${s}b`} a={pm} b={po} r={w * 0.7} mat={mat} shadow={false} />);
     }
   }
   return <>{out}</>;
@@ -124,7 +128,8 @@ const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number 
   const m = mats.hair;
   switch (kind) {
     case 'fringe-flick': // short straight fringe ending in one flick to the right (the figure's right is -X)
-      return <Strand pts={[s([0.66, 0.6, 0.42]), s([0.32, 0.72, 0.62]), s([-0.04, 0.72, 0.7]), s([-0.42, 0.66, 0.62]), s([-0.7, 0.56, 0.42], 1.06), s([-0.92, 0.82, 0.3], 1.22)]} r={r * 0.085} mat={m} />;
+      // Set high on the forehead so a clear band of brow-free skin separates it from the brows.
+      return <Strand pts={[s([0.64, 0.7, 0.32]), s([0.32, 0.82, 0.5]), s([-0.04, 0.83, 0.56]), s([-0.42, 0.77, 0.5]), s([-0.7, 0.64, 0.34], 1.06), s([-0.92, 0.88, 0.24], 1.22)]} r={r * 0.075} mat={m} />;
     case 'flat-crown': // shaved: a flat, slightly squared crown
       return (
         <mesh position={[0, r * 0.86, -r * 0.05]} material={mats.dark} castShadow>
@@ -206,6 +211,54 @@ const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number 
   }
 };
 
+// ------------------------------------------------------------------ props in hand
+/** The brass pump key: a bow (ring), a shank and a bit. Glints in the district colour. */
+const KeyMesh: React.FC<{ s: number; mat: Mat }> = ({ s, mat }) => (
+  <group>
+    <mesh material={mat} position={[0, s * 0.3, 0]}>
+      <torusGeometry args={[s * 0.16, s * 0.05, 8, 18]} />
+    </mesh>
+    <mesh geometry={BOX} material={mat} position={[0, -s * 0.12, 0]} scale={[s * 0.07, s * 0.7, s * 0.06]} />
+    <mesh geometry={BOX} material={mat} position={[s * 0.09, -s * 0.38, 0]} scale={[s * 0.16, s * 0.07, s * 0.06]} />
+    <mesh geometry={BOX} material={mat} position={[s * 0.07, -s * 0.26, 0]} scale={[s * 0.11, s * 0.05, s * 0.06]} />
+  </group>
+);
+
+const HeldProp: React.FC<{ what: Held; at: V; H: number; r: number; mats: Mats; frame: number; side: 1 | -1; yaw?: number }> = ({ what, at, H, r, mats, frame, side, yaw }) => {
+  const swing = Math.sin(frame / 30 * 2 * Math.PI * 0.7) * 0.06;
+  switch (what) {
+    case 'key': {
+      // Hanging from the fingers on its cord, swinging a little.
+      const drop = H * 0.075;
+      const end: V = [at[0] + Math.sin(swing) * drop, at[1] - Math.cos(swing) * drop, at[2]];
+      return (
+        <>
+          <Tube a={at} b={end} r={r * 0.18} mat={mats.dark} ends={false} shadow={false} />
+          <group position={[end[0], end[1] - H * 0.026, end[2]]} rotation={[0, yaw ?? 0.6 * side, swing]}>
+            <KeyMesh s={H * 0.046} mat={mats.glint} />
+          </group>
+        </>
+      );
+    }
+    case 'slip': // a folded paper slip
+      return (
+        <mesh geometry={BOX} material={mats.paper} position={[at[0], at[1] + H * 0.006, at[2] + H * 0.006]} rotation={[0.3, 0.4 * side, 0.2]} scale={[H * 0.03, H * 0.002, H * 0.02]} />
+      );
+    case 'card': // a speech card, held up to read
+      return (
+        <mesh geometry={BOX} material={mats.paper} position={[at[0], at[1] + H * 0.03, at[2] + H * 0.01]} rotation={[-0.5, 0, 0]} scale={[H * 0.075, H * 0.05, H * 0.002]} />
+      );
+    case 'thread': // a short length of thread, knotted, hanging from the fingers
+      return (
+        <Strand pts={[at, [at[0] + H * 0.006, at[1] - H * 0.03, at[2] + H * 0.004], [at[0] - H * 0.004, at[1] - H * 0.06, at[2]]]} r={r * 0.14} mat={mats.accent} seg={10} shadow={false} />
+      );
+    case 'stylus':
+      return <Tube a={at} b={[at[0] + H * 0.01 * side, at[1] + H * 0.05, at[2] + H * 0.02]} r={r * 0.25} mat={mats.metal} shadow={false} />;
+    default:
+      return null;
+  }
+};
+
 // ------------------------------------------------------------------ the figure
 export type FigureProps = {
   /** Figure-book key, e.g. 'tally-brenn' or 'nim-brenn@8'. */
@@ -221,13 +274,26 @@ export type FigureProps = {
   breath?: number;
   /** For the Archivist: the cord's colour (district key) and number of knots, per sighting. */
   cord?: { district: string; knots: number };
-  /** Hide parts (e.g. legs out of frame) to save draw calls. */
   shadows?: boolean;
+  /** Kit left off for this shot (Tally before she takes the key). */
+  without?: string[];
+  /** Something in a hand for this shot. */
+  hold?: { R?: Held; L?: Held };
+  /** Turn of a held key around its cord, in the figure's frame (to show its face to the camera). */
+  holdYaw?: number;
+  /** Line weight of the body tubes (1 = as built). Close-ups draw thinner, as a 2D animator would. */
+  line?: number;
+  /** Parts of the resting posture to drop, so the pose sets them outright (Margit unfolds an arm). */
+  free?: ('armL' | 'armR' | 'legL' | 'legR' | 'head' | 'lean')[];
 };
 
-export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0, pose, glow = 0.14, breath = 1, cord, shadows = true }) => {
+/** Props a hand can hold. */
+export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus';
+
+export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0, pose, glow = 0.14, breath = 1, cord, shadows = true, without, hold, holdYaw, free, line = 1 }) => {
   const frame = useCurrentFrame();
-  const lk = getLook(who);
+  const base = getLook(who);
+  const lk = without?.length ? { ...base, kit: base.kit.filter((k) => !without.includes(k)) } : base;
   const accentHex = who === 'archivist' && cord ? districtHex(cord.district) : lk.district === 'Capitol' ? C.parchment : districtHex(lk.district);
   const mats = useMats(lk, glow, accentHex);
   const seed = hash(lk.heightCm, lk.id.length, lk.id.charCodeAt(0));
@@ -244,7 +310,8 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
     sway,
     head: { pitch: drift * 0.012, yaw: Math.sin(2 * Math.PI * t / 7.3 + seed) * 0.015 },
   };
-  const p = layer(lk.posture, life, pose);
+  const rest = free?.length ? Object.fromEntries(Object.entries(lk.posture).filter(([k]) => !free.includes(k as never))) : lk.posture;
+  const p = layer(rest as Pose, life, pose);
   const sk = useMemo(() => solve({ height: lk.heightCm / 100, ...lk.build }, p), [JSON.stringify(p), lk]);
 
   const hr = sk.head.r;
@@ -252,18 +319,20 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
   const headQ = new THREE.Quaternion(...sk.head.q);
   const chestQ = new THREE.Quaternion(...sk.chestQ);
   const inChest = (v: V): V => add(sk.j.chest, qRot(sk.chestQ, v));
-  const r = sk.limbR;
+  const r = sk.limbR * line;
   const isLimb = (part: string) => part.startsWith('arm') || part.startsWith('leg');
   const coat = lk.kit.includes('coat');
 
   return (
     <group position={at} rotation={[0, facing, 0]}>
       {sk.segments.map((sg, i) => (
-        <Tube key={i} a={sg.a} b={sg.b} r={sg.r} mat={mats.paper} shadow={shadows} />
+        <Tube key={i} a={sg.a} b={sg.b} r={sg.r * line} mat={mats.paper} shadow={shadows} />
       ))}
       {/* hands */}
       <mesh geometry={BALL} material={lk.kit.includes('glove-right') ? mats.accent : mats.paper} position={sk.j.handR} scale={r * (lk.kit.includes('glove-right') ? 2.1 : 1.55)} castShadow={shadows} />
       <mesh geometry={BALL} material={mats.paper} position={sk.j.handL} scale={r * 1.55} castShadow={shadows} />
+      {hold?.R ? <HeldProp what={hold.R} at={sk.j.handR} H={H} r={r} mats={mats} frame={frame} side={-1} yaw={holdYaw} /> : null}
+      {hold?.L ? <HeldProp what={hold.L} at={sk.j.handL} H={H} r={r} mats={mats} frame={frame} side={1} yaw={holdYaw} /> : null}
 
       {/* head, brows and hair, in head space */}
       <group position={sk.head.c} quaternion={headQ}>
@@ -288,10 +357,16 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
           </mesh>
         ) : null}
         {lk.kit.includes('headscarf') ? (
-          <mesh position={[0, hr * 0.05, -hr * 0.06]} rotation={[-0.42, 0, 0]} castShadow={shadows}>
-            <sphereGeometry args={[hr * 1.12, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
-            <meshStandardMaterial color={mix('#6B6A66', accentHex, 0.42)} roughness={0.95} />
-          </mesh>
+          // Over the crown and down the back of the head, tied at the nape: the brow and face stay open,
+          // so it never reads as a helmet. Two short tails hang from the knot.
+          <>
+            <mesh material={mats.scarf} position={[0, hr * 0.02, -hr * 0.04]} rotation={[-0.9, 0, 0]} castShadow={shadows}>
+              <sphereGeometry args={[hr * 1.1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+            </mesh>
+            <mesh geometry={BALL} material={mats.scarf} position={[0, -hr * 0.5, -hr * 0.92]} scale={[hr * 0.2, hr * 0.16, hr * 0.16]} castShadow={shadows} />
+            <Strand pts={[[hr * 0.05, -hr * 0.56, -hr * 0.96], [hr * 0.14, -hr * 0.86, -hr * 1.0], [hr * 0.2, -hr * 1.14, -hr * 0.93]]} r={hr * 0.065} mat={mats.scarf} seg={8} shadow={shadows} />
+            <Strand pts={[[-hr * 0.05, -hr * 0.56, -hr * 0.96], [-hr * 0.1, -hr * 0.9, -hr * 1.02], [-hr * 0.12, -hr * 1.24, -hr * 0.95]]} r={hr * 0.065} mat={mats.scarf} seg={8} shadow={shadows} />
+          </>
         ) : null}
       </group>
 

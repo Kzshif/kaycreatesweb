@@ -33,6 +33,8 @@ export const districtHex = (d: string | number): string => {
   return c.hex;
 };
 export const districtName = (d: string | number): string => colours[String(d)].name;
+/** A district's trade, as the records give it: 'power', 'textiles'... */
+export const districtTrade = (d: string | number): string => colours[String(d)].trade.split(',')[0].trim();
 
 /** Type roles. Every face is OFL-1.1 from @fontsource. Nothing resembles the films' title lettering. */
 export const TYPE = {

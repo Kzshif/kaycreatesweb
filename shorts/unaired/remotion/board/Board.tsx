@@ -7,11 +7,19 @@ import { TestLineup } from './TestLineup';
 import { Debug } from './Debug';
 import { Arena } from './Arena';
 import { QuarryDebug } from './QuarryDebug';
+import { CardStill } from './Card';
+import { Goodbye } from './Goodbye';
+import { CaptionStill } from './CaptionStill';
+import { SquareStill } from './Square';
+import { Night } from './Night';
 
-export type BoardProps = { still: string };
+import type { Cam, V3 } from '../three/Stage';
 
-export const Board: React.FC<BoardProps> = ({ still }) => (
+/** `cam`, `at` and `facing` override a still's camera and hero mark, for framing tests. */
+export type BoardProps = { still: string; cam?: Cam; at?: V3; facing?: number };
+
+export const Board: React.FC<BoardProps> = ({ still, cam, at, facing }) => (
   <AbsoluteFill style={{ background: C.black }}>
-    <Type>{still === 'test' ? <TestLineup /> : still === 'debug' ? <Debug lens={false} /> : still === 'debug-lens' ? <Debug lens /> : still === 'arena' ? <Arena /> : still === 'qtop' ? <QuarryDebug view="top" /> : still === 'qside' ? <QuarryDebug view="side" /> : null}</Type>
+    <Type>{still === 'test' ? <TestLineup /> : still === 'debug' ? <Debug lens={false} /> : still === 'debug-lens' ? <Debug lens /> : still === 'card' ? <CardStill /> : still === 'goodbye' ? <Goodbye cam={cam} /> : still === 'caption' ? <CaptionStill cam={cam} /> : still === 'square' ? <SquareStill cam={cam} /> : still === 'night' ? <Night cam={cam} at={at} facing={facing} /> : still === 'arena' ? <Arena cam={cam} at={at} facing={facing} /> : still === 'qtop' ? <QuarryDebug view="top" /> : still === 'qside' ? <QuarryDebug view="side" /> : null}</Type>
   </AbsoluteFill>
 );

@@ -4,16 +4,18 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { hew } from '../fx';
-import { hash, stream } from '../../kit/noise';
+import { rippleNormals } from '../env';
+import { inRRect, mountains, terrain } from '../terrain';
+import { fbm, hash, stream } from '../../kit/noise';
 
 /** Size of the bowl, metres. The terraces are numbered from the rim. */
 export const STAIR = {
-  halfX: 46, // rim half-width (x)
-  halfZ: 38, // rim half-depth (z)
-  step: 4.6, // terrace height
-  ledge: 3.0, // terrace depth
+  halfX: 62, // rim half-width (x)
+  halfZ: 52, // rim half-depth (z)
+  step: 3.8, // terrace height: benches lower than they are deep, so the stair reads from the rim
+  ledge: 4.4, // terrace depth
   terraces: 10,
-  margin: 70, // ground beyond the rim
+  margin: 80, // ground beyond the rim
 };
 /** Height of the top of terrace n (1..10). T1 is the rim ledge at y = 0. */
 export const terraceY = (n: number) => -(n - 1) * STAIR.step;
@@ -38,25 +40,79 @@ const rrect = (hx: number, hz: number, r: number, seg = 3) => {
   s.closePath();
   return s;
 };
-const rpath = (hx: number, hz: number, r: number, seg = 3) => {
-  const sh = rrect(hx, hz, r, seg);
-  return new THREE.Path(sh.getPoints());
+/** Points round a rounded rectangle, with the straight runs cut every `step` metres so hewing can facet them. */
+const ring = (hx: number, hz: number, r: number, seg: number, step: number): THREE.Vector2[] => {
+  const corners = rrect(hx, hz, r, seg).getPoints();
+  if (!(step > 0)) return corners;
+  const out: THREE.Vector2[] = [];
+  for (let i = 0; i < corners.length; i++) {
+    const a = corners[i];
+    const b = corners[(i + 1) % corners.length];
+    out.push(a);
+    const n = Math.floor(a.distanceTo(b) / step);
+    for (let k = 1; k < n; k++) out.push(a.clone().lerp(b, k / n));
+  }
+  return out;
+};
+
+const LEDGE = new THREE.Color('#8E8D8A'); // dusty granite on the flat
+const WALL = new THREE.Color('#5F6065'); // the cut faces
+/**
+ * Paints each facet: ledges pale with dust, walls darker with vertical water stains and grime that
+ * thickens toward the foot of each step; `wet` (0..1) darkens terraces the water left most recently.
+ */
+const paint = (g: THREE.BufferGeometry, top: number, seed: number, wet: number) => {
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  const col = new Float32Array(p.count * 3);
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const out = new THREE.Color();
+  for (let i = 0; i + 2 < p.count; i += 3) {
+    a.fromBufferAttribute(p, i);
+    b.fromBufferAttribute(p, i + 1);
+    c.fromBufferAttribute(p, i + 2);
+    n.subVectors(c, b).cross(a.clone().sub(b)).normalize();
+    const cx = (a.x + b.x + c.x) / 3;
+    const cy = (a.y + b.y + c.y) / 3;
+    const cz = (a.z + b.z + c.z) / 3;
+    let v: number;
+    if (Math.abs(n.y) > 0.55) {
+      out.copy(LEDGE);
+      v = 0.86 + fbm(cx * 0.21, cz * 0.21, seed + 3, 2) * 0.28;
+    } else {
+      out.copy(WALL);
+      const streak = fbm((cx + cz) * 0.55, 0.5, seed + 11, 2);
+      const down = Math.min(1, Math.max(0, (top - cy) / STAIR.step));
+      v = (0.78 + streak * 0.42) * (1 - 0.22 * down);
+    }
+    v *= 1 - 0.32 * wet;
+    out.multiplyScalar(v);
+    for (let k = 0; k < 3; k++) {
+      col[(i + k) * 3] = out.r;
+      col[(i + k) * 3 + 1] = out.g;
+      col[(i + k) * 3 + 2] = out.b;
+    }
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
 };
 
 /** One slab of the stair: ground out to the margin, with a hole the size of the terrace below. */
-const slab = (n: number, seed: number) => {
+const slab = (n: number, seed: number, wet: number) => {
   const hx = STAIR.halfX + STAIR.margin;
   const hz = STAIR.halfZ + STAIR.margin;
   const outer = rrect(hx, hz, 10, 2);
   const i = inset(n);
   const hx0 = STAIR.halfX - i;
   const hz0 = STAIR.halfZ - i;
-  const hole = rpath(hx0, hz0, Math.min(16 - n * 0.8, Math.min(hx0, hz0) * 0.7), 3);
-  outer.holes.push(hole);
-  const g = new THREE.ExtrudeGeometry(outer, { depth: STAIR.step, bevelEnabled: false, curveSegments: 3 });
+  outer.holes.push(new THREE.Path(ring(hx0, hz0, Math.min(16 - n * 0.8, Math.min(hx0, hz0) * 0.7), 4, 2.4)));
+  const g = new THREE.ExtrudeGeometry(outer, { depth: STAIR.step, steps: 2, bevelEnabled: false, curveSegments: 3 });
   g.rotateX(Math.PI / 2); // extrude downward from y = 0
   g.translate(0, terraceY(n), 0);
-  return hew(g, 0.55, seed + n, false);
+  hew(g, 0.62, seed + n, false);
+  return paint(g, terraceY(n), seed + n, wet);
 };
 
 const floor = (seed: number) => {
@@ -64,7 +120,108 @@ const floor = (seed: number) => {
   const g = new THREE.ExtrudeGeometry(rrect(STAIR.halfX - i + 1, STAIR.halfZ - i + 1, 5, 3), { depth: 2, bevelEnabled: false, curveSegments: 3 });
   g.rotateX(Math.PI / 2);
   g.translate(0, terraceY(STAIR.terraces) - STAIR.step, 0);
-  return hew(g, 0.4, seed);
+  hew(g, 0.4, seed);
+  return paint(g, terraceY(STAIR.terraces) - STAIR.step, seed, 1);
+};
+
+/** A point on the perimeter of a rounded rectangle, by arc fraction t in [0, 1). */
+const onRing = (pts: THREE.Vector2[], t: number) => {
+  const segs = pts.map((p, i) => p.distanceTo(pts[(i + 1) % pts.length]));
+  const total = segs.reduce((a, b) => a + b, 0);
+  let d = (((t % 1) + 1) % 1) * total;
+  for (let i = 0; i < pts.length; i++) {
+    if (d <= segs[i]) return pts[i].clone().lerp(pts[(i + 1) % pts.length], d / Math.max(segs[i], 1e-6));
+    d -= segs[i];
+  }
+  return pts[0].clone();
+};
+
+/**
+ * The open ground round the rim: thin soil over granite, rising gently away from the edge toward the
+ * mountainside, in metre-scale facets. Lies a hair above the T1 slab, whose top it hides.
+ */
+const rimGround = (seed: number) => {
+  const r1 = Math.min(16 - 0.8, Math.min(STAIR.halfX - STAIR.ledge, STAIR.halfZ - STAIR.ledge) * 0.7);
+  const hole = (x: number, z: number, grow = 0) => inRRect(x, z, STAIR.halfX - STAIR.ledge + grow, STAIR.halfZ - STAIR.ledge + grow, r1 + grow);
+  const W = (STAIR.halfX + 60) * 2;
+  const D = (STAIR.halfZ + 60) * 2;
+  const soil = new THREE.Color('#7A7975');
+  const scrub = new THREE.Color('#4D4F4B');
+  return terrain({
+    size: [W, D],
+    cell: 1.6,
+    seed: seed + 31,
+    keep: (x, z) => !hole(x, z),
+    height: (x, z) => {
+      if (hole(x, z, 2.5)) return 0.03; // keep the lip flat
+      const away = Math.max(0, Math.hypot(Math.max(0, Math.abs(x) - STAIR.halfX), Math.max(0, Math.abs(z) - STAIR.halfZ)));
+      return 0.03 + fbm(x * 0.06, z * 0.06, seed + 2, 3) * 0.5 + Math.pow(away / 40, 1.6) * 6;
+    },
+    colour: (x, _y, z, n, out) => {
+      const patch = fbm(x * 0.045 + 3, z * 0.045, seed + 8, 3);
+      const grain = 0.88 + fbm(x * 0.4, z * 0.4, seed + 5, 2) * 0.24;
+      out.copy(soil).lerp(scrub, Math.max(0, Math.min(1, (patch - 0.5) * 2.4)));
+      out.multiplyScalar(grain * (0.8 + 0.2 * n.y));
+    },
+  });
+};
+
+const STONE = (() => {
+  const g = new THREE.IcosahedronGeometry(1, 0);
+  return hew(g, 0.22, 5, false);
+})();
+
+/**
+ * Fallen stone: heaped at the foot of each wall and scattered toward the ledge's lip, plus a thin
+ * scatter on the ground round the rim. One instanced mesh for the whole quarry.
+ */
+const Rubble: React.FC<{ above: number; seed: number; mat: THREE.Material }> = ({ above, seed, mat }) => {
+  const mesh = useMemo(() => {
+    const r = stream(seed + 404);
+    const items: { p: THREE.Vector3; s: THREE.Vector3; q: THREE.Quaternion; c: number }[] = [];
+    const add = (x: number, y: number, z: number, size: number) => {
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 3, r() * 6.3, r() * 3));
+      items.push({ p: new THREE.Vector3(x, y + size * 0.35, z), s: new THREE.Vector3(size, size * (0.5 + r() * 0.3), size * (0.8 + r() * 0.4)), q, c: 0.92 + r() * 0.35 });
+    };
+    for (let n = 1; n <= STAIR.terraces; n++) {
+      const y = terraceY(n);
+      if (y < above) break;
+      const k = n * STAIR.ledge;
+      const per = 2 * (STAIR.halfX + STAIR.halfZ - 2 * k) * 2;
+      const count = Math.round(per * 0.55);
+      for (let i = 0; i < count; i++) {
+        // Distance out from the lip toward the wall foot; most stone lies near the foot.
+        const d = STAIR.ledge * (0.35 + 0.6 * Math.sqrt(r())) - 0.2;
+        const hx = STAIR.halfX - k + d;
+        const hz = STAIR.halfZ - k + d;
+        const pts = ring(hx, hz, Math.min(16 - n * 0.8, Math.min(hx, hz) * 0.7) + d * 0.5, 4, 0);
+        const p = onRing(pts, r());
+        const big = r() < 0.08;
+        add(p.x, y, p.y, big ? 0.6 + r() * 0.5 : 0.12 + r() * 0.3);
+      }
+    }
+    // Round the rim, on the open ground.
+    for (let i = 0; i < 520; i++) {
+      const d = 0.5 + Math.pow(r(), 1.6) * 16;
+      const hx = STAIR.halfX + d;
+      const hz = STAIR.halfZ + d;
+      const p = onRing(ring(hx, hz, 16 + d, 4, 0), r());
+      add(p.x, 0.03, p.y, r() < 0.03 ? 0.4 + r() * 0.4 : 0.08 + r() * 0.22);
+    }
+    const im = new THREE.InstancedMesh(STONE, mat, items.length);
+    const m = new THREE.Matrix4();
+    const col = new THREE.Color();
+    items.forEach((it, i) => {
+      m.compose(it.p, it.q, it.s);
+      im.setMatrixAt(i, m);
+      im.setColorAt(i, col.copy(LEDGE).multiplyScalar(it.c));
+    });
+    im.castShadow = true;
+    im.receiveShadow = true;
+    im.instanceMatrix.needsUpdate = true;
+    return im;
+  }, [above, seed, mat]);
+  return <primitive object={mesh} />;
 };
 
 /** The gantry crane: a lattice tower on the far wall and an arm reaching out over the water. */
@@ -108,9 +265,9 @@ const Crane: React.FC<{ at: [number, number, number]; mat: THREE.Material }> = (
   }
   for (let z = 1; z < arm; z += 2.6) beam(new THREE.Vector3(-0.6, H, z), new THREE.Vector3(0.6, H + 1.4 - (z / arm) * 1.2, z + 1.3), 0.1);
   // The cable and hook hanging from the end of the arm.
-  beam(new THREE.Vector3(0, H, arm - 1), new THREE.Vector3(0, H - 14, arm - 1), 0.05);
+  beam(new THREE.Vector3(0, H, arm - 1), new THREE.Vector3(0, H - 6, arm - 1), 0.05);
   parts.push(
-    <mesh key={k++} position={[0, H - 14.4, arm - 1]} material={mat} castShadow>
+    <mesh key={k++} position={[0, H - 6.4, arm - 1]} material={mat} castShadow>
       <torusGeometry args={[0.5, 0.12, 6, 12, Math.PI * 1.3]} />
     </mesh>,
   );
@@ -136,12 +293,24 @@ export type QuarryProps = {
 };
 
 export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, crates = [] }) => {
-  const rock = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5E5F64', roughness: 0.96, flatShading: true }), []);
-  const wet = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2B2D31', roughness: 0.55, metalness: 0.05, flatShading: true }), []);
+  const rock = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.95, flatShading: true }), []);
+  const wetRock = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.6, metalness: 0.05, flatShading: true }), []);
   const iron = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2E2E33', roughness: 0.7, metalness: 0.4 }), []);
+  const stoneMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.95, flatShading: true }), []);
   const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4A4540', roughness: 0.9, flatShading: true }), []);
-  const slabs = useMemo(() => Array.from({ length: STAIR.terraces }, (_, i) => slab(i + 1, seed)), [seed]);
+  // Terraces the water left today are still dark with it; those it left yesterday have begun to dry.
+  const wetness = (n: number) => (waterBelow <= 0 ? 1 : Math.max(0, Math.min(1, (n - (waterBelow - 2)) / 2)));
+  const slabs = useMemo(() => Array.from({ length: STAIR.terraces }, (_, i) => slab(i + 1, seed, wetness(i + 1))), [seed, waterBelow]);
+  const water = useMemo(() => {
+    // Dielectric, so Fresnel does the work: near water looks down into black, far water mirrors the sky.
+    const m = new THREE.MeshStandardMaterial({ color: '#070A0B', roughness: 0.07, metalness: 0, envMapIntensity: 1.4, normalMap: rippleNormals(), normalScale: new THREE.Vector2(0.3, 0.3) });
+    m.normalMap!.repeat.set(10, 8);
+    return m;
+  }, []);
+  water.normalMap!.offset.set(frame * 0.0004, frame * 0.0002);
   const bed = useMemo(() => floor(seed), [seed]);
+  const ground = useMemo(() => rimGround(seed), [seed]);
+  const range = useMemo(() => mountains({ inner: 230, outer: 590, peak: 62, seed: seed + 3, cell: 20 }), [seed]);
 
   const waterY = waterBelow <= 0 ? 0.3 : terraceY(waterBelow) - 0.6;
   // The water's open area: the hole of the slab it stands in.
@@ -196,16 +365,18 @@ export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, cr
   return (
     <group>
       {slabs.map((g, i) => (
-        <mesh key={i} geometry={g} material={i + 1 >= waterBelow && waterBelow > 0 ? wet : rock} receiveShadow castShadow />
+        <mesh key={i} geometry={g} material={i + 1 >= waterBelow - 1 && waterBelow > 0 ? wetRock : rock} receiveShadow castShadow />
       ))}
-      <mesh geometry={bed} material={wet} receiveShadow />
+      <mesh geometry={bed} material={wetRock} receiveShadow />
+      <mesh geometry={ground} material={rock} receiveShadow />
+      <mesh geometry={range} material={rock} />
       {tunnels}
       {crateMeshes}
+      <Rubble above={waterY} seed={seed} mat={stoneMat} />
       <Crane at={[-6, terraceY(4), -(STAIR.halfZ - inset(3) - STAIR.ledge * 0.55)]} mat={iron} />
       {/* The water: black-green, still, with the light lying on it. */}
-      <mesh position={[0, waterY, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[0, waterY, 0]} rotation={[-Math.PI / 2, 0, 0]} material={water} receiveShadow>
         <planeGeometry args={[wx * 2, wz * 2]} />
-        <meshStandardMaterial color="#0B1112" roughness={0.16} metalness={0.55} />
       </mesh>
       {/* Rope ladders were how they came in: one still hangs from the rim on the near side. */}
       <group position={[STAIR.halfX * 0.3, terraceY(1), STAIR.halfZ - 0.4]}>
