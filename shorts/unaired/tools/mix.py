@@ -18,7 +18,8 @@ level is measured and reported:
   effects  the script's cues. Every library sound is levelled first, so a cue's gain is against the
            dialogue: 0 dB is as loud as the loudest words. A soft tick of tape damage at every
            glitch the picture has.
-  master   one fixed gain to -14 LUFS, then a look-ahead limiter for a true peak at or below -1.5 dB.
+  master   one fixed gain to -14 LUFS, then a look-ahead limiter for a true peak at or below -2 dB, so the
+           AAC encode (which adds up to ~0.7 dB of inter-sample overshoot) still lands under -1 dBTP.
 """
 import importlib.util
 import json
@@ -44,7 +45,7 @@ duck_curve, fit, loudness, voice_activity = _shared.duck_curve, _shared.fit, _sh
 
 SR = 48000
 TARGET_LUFS = -14.0
-TRUE_PEAK = -1.5
+TRUE_PEAK = -2.0
 DIALOGUE_LUFS = -16.0
 LIB = UNAIRED / "sound"
 
@@ -52,13 +53,14 @@ LIB = UNAIRED / "sound"
 AMB = {"square": "amb-square", "goodbye": "amb-room", "platform": "amb-platform", "card": "amb-archive", "end": "amb-archive",
        "index": "amb-archive", "record": "amb-archive", "static": None, "prairie": "amb-prairie", "hall": "amb-hall", "capitol": "amb-capitol",
        "archive": "amb-archive", "tour": "amb-tour", "yard": "amb-yard", "corridor": "amb-capitol", "glassroom": "amb-capitol",
-       "interview": "amb-hall", "torroom": "amb-quarters"}
+       "interview": "amb-hall", "torroom": "amb-quarters", "quarry": "amb-quarry"}
 # How far each bed sits under the dialogue in the gaps, and under speech (dB).
 AMB_GAPS, AMB_UNDER = -10.0, -20.0
 DRONE_GAPS, DRONE_UNDER = -10.0, -20.0
 # The voice in its place: (reverb seconds, wet mix). The narrator is close and dry, in the archive.
 ROOM = {"square": (0.9, 0.09), "goodbye": (0.45, 0.12), "platform": (0.7, 0.1), "card": (0.25, 0.04), "end": (0.25, 0.04),
-        "yard": (1.6, 0.16), "corridor": (0.9, 0.1), "glassroom": (0.6, 0.08), "interview": (1.2, 0.1), "torroom": (0.4, 0.06)}
+        "yard": (1.6, 0.16), "corridor": (0.9, 0.1), "glassroom": (0.6, 0.08), "interview": (1.2, 0.1), "torroom": (0.4, 0.06),
+        "quarry": (1.8, 0.13)}
 # The drone's chords (Hz). Before the turn: an open fifth with a ninth worrying at it. After: the
 # sixth chord, warmer and sadder. The end card: D minor, under the archive's D-F-E-A.
 CHORDS = {"before": [73.42, 110.0, 164.81], "after": [58.27, 87.31, 146.83], "end": [73.42, 110.0, 174.61]}

@@ -10,8 +10,10 @@ import type { Cam, V3 } from '../three/Stage';
 import type { Shot } from '../files/types';
 import { F002 } from '../files/f002';
 import { F003 } from '../files/f003';
+import { F004 } from '../files/f004';
 import { TourScene, WRIST } from '../scenes/TourScene';
 import { YardScene } from '../scenes/YardScene';
+import { QuarryScene } from '../scenes/QuarryScene';
 import { Goodbye } from './Goodbye';
 import { Finish } from '../kit/finish';
 import { ThumbText, type ThumbLayout, type ThumbSpec } from '../kit/Thumb';
@@ -84,5 +86,31 @@ export const Thumb003: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout,
   );
 };
 
+export const T004: ThumbSpec = { game: 23, file: 3, words: 'Why save her?', stamp: 'UNAIRED', district: '5' };
+
+// The turn's own moment (the 'grab' view, just after his hand closes): from out over the water, close on
+// his hand round her wrist at the lip, his red chalk at the cuff, the knot below it, the wall black behind.
+// Tall: the clasp high on the right, her arm falling clear of the words. Wide: the clasp on the left third.
+const CLASP: V3 = [22.59, -3.68, 42.92];
+const EYE004: V3 = [22.88, -3.74, 42.05];
+const CAMS004: Record<ThumbLayout, Cam> = {
+  tall: { pos: EYE004, look: [CLASP[0] + 0.08, CLASP[1] - 0.11, CLASP[2]], fov: 36 },
+  wide: { pos: EYE004, look: [CLASP[0] - 0.14, CLASP[1] - 0.03, CLASP[2]], fov: 30 },
+};
+
+export const Thumb004: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout, cam }) => {
+  const shot: Shot = { id: 'cover', scene: 'quarry', what: 'The cover.', camera: 'Close on the clasp.', cam: { from: cam ?? CAMS004[layout] }, set: { view: 'grab' } };
+  const [w, h] = layout === 'tall' ? [1080, 1920] : [1280, 720];
+  const index = F004.shots.findIndex((x) => x.id === 's11');
+  return (
+    <AbsoluteFill>
+      <Finish grain={0.06} vignette={0.62} contrast={1.18}>
+        <QuarryScene ctx={{ sc: F004, shot, t: 1.05, dur: 3.4, lines: [], index, frame: 1076 }} width={w} height={h} />
+      </Finish>
+      <ThumbText {...T004} layout={layout} />
+    </AbsoluteFill>
+  );
+};
+
 /** Every file's cover, by file number: the covers stage renders each at 1080x1920 and 1280x720. */
-export const COVERS: Record<string, React.FC<{ layout: ThumbLayout; cam?: Cam }>> = { '001': Thumb001, '002': Thumb002, '003': Thumb003 };
+export const COVERS: Record<string, React.FC<{ layout: ThumbLayout; cam?: Cam }>> = { '001': Thumb001, '002': Thumb002, '003': Thumb003, '004': Thumb004 };

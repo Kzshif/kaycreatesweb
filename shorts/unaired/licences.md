@@ -93,6 +93,26 @@ git.
 | `amb-tour` | Ambience: a winter square, cold wind, a crowd held quiet. Loops. |
 | `amb-hall` | Ambience: a large hall, an audience settling. Loops. |
 | `amb-capitol` | Ambience: a sealed glass room high over a city. Loops. |
+| `knock1` | One knuckle on a cut block of stone. |
+| `whet` | A whetstone drawn once down a blade. |
+| `click` | A soft click of the tongue. |
+| `whistle2` | Two soft whistled notes, falling, and their echo. |
+| `stylus` | A silver stylus clicked once. |
+| `thread` | A thread drawn through fingers, pulled tight. |
+| `hum-m` | A young man humming low over his work. |
+| `amb-yard` | Ambience: a stone pit by day, air through a grating, water dripping. Loops. |
+| `amb-yard-night` | Ambience: the stone pit at night, a drip, traffic far above. Loops. |
+| `amb-quarters` | Ambience: a sealed room at night, the city far below. Loops. |
+| `drain` | A sluice gate clanks open and the drain roars, then eases as the water falls. |
+| `splash` | A body into deep water: the slap, the plunge's bubbles, drops falling back. |
+| `cough` | A girl coughing up water: three wet coughs and a ragged breath. |
+| `crate` | A wooden supply crate set down hard on wet stone. |
+| `creak` | A rope ladder taking weight. |
+| `grab` | A wet hand closing round a wrist. |
+| `crack` | Wet stone giving way at a ledge's lip: a crack, the break, chips falling into water. |
+| `tap` | Two fingers tapping a thigh through wet cloth. |
+| `amb-quarry` | Ambience: a flooded stone quarry at morning, wind, water lapping, a machine hum. Loops. |
+| `amb-under` | Ambience: under the water, a low rumble, bubbles, a heartbeat. Loops. |
 
 - **The drone bed** under each file is synthesised at mix time by [tools/mix.py](tools/mix.py) (held
   chords from `sound.drone`, turning when the story turns). Also original, also no samples.

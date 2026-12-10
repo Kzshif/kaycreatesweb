@@ -217,6 +217,66 @@
       "seconds": 20.0,
       "loop": true,
       "what": "Ambience: a sealed room at night, the city far below. Loops."
+    },
+    "drain": {
+      "file": "drain.wav",
+      "seconds": 9.6,
+      "loop": false,
+      "what": "A sluice gate clanks open and the drain roars, then eases as the water falls."
+    },
+    "splash": {
+      "file": "splash.wav",
+      "seconds": 4.0,
+      "loop": false,
+      "what": "A body into deep water: the slap, the plunge's bubbles, drops falling back."
+    },
+    "cough": {
+      "file": "cough.wav",
+      "seconds": 3.7,
+      "loop": false,
+      "what": "A girl coughing up water: three wet coughs and a ragged breath."
+    },
+    "crate": {
+      "file": "crate.wav",
+      "seconds": 2.5,
+      "loop": false,
+      "what": "A wooden supply crate set down hard on wet stone."
+    },
+    "creak": {
+      "file": "creak.wav",
+      "seconds": 2.9,
+      "loop": false,
+      "what": "A rope ladder taking weight."
+    },
+    "grab": {
+      "file": "grab.wav",
+      "seconds": 1.8,
+      "loop": false,
+      "what": "A wet hand closing round a wrist."
+    },
+    "crack": {
+      "file": "crack.wav",
+      "seconds": 3.1,
+      "loop": false,
+      "what": "Wet stone giving way at a ledge's lip: a crack, the break, chips falling into water."
+    },
+    "tap": {
+      "file": "tap.wav",
+      "seconds": 0.8,
+      "loop": false,
+      "what": "Two fingers tapping a thigh through wet cloth."
+    },
+    "amb-quarry": {
+      "file": "amb-quarry.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: a flooded stone quarry at morning, wind, water lapping, a machine hum. Loops."
+    },
+    "amb-under": {
+      "file": "amb-under.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: under the water, a low rumble, bubbles, a heartbeat. Loops."
     }
   }
 }

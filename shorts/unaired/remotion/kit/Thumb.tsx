@@ -6,7 +6,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { C, SAFE, TYPE, districtHex, rgba } from './tokens';
 import { StampMark, type Stamp } from './FileCard';
-import { fitSize } from './measure';
+import { fitSize, textWidth } from './measure';
 
 export type ThumbSpec = {
   game: number;
@@ -26,6 +26,34 @@ const small = (w: string) => w.length <= 2;
 /** The size at which the longest big word fills `width` exactly, measured with the real face. */
 const bigSize = (words: string[], width: number, max: number) =>
   fitSize(words.filter((w) => !small(w)).map((w) => w.toUpperCase()), { family: TYPE.title, weight: 900 }, width, max, 0.01);
+
+/** How tall each line of the Title stands (the little words overlap their neighbours a touch). */
+const lineHeight = (w: string, big: number) => (small(w) ? big * (0.5 * 0.95 - 0.06 - 0.02) : big * 0.9);
+/** How wide each line of the Title is set, measured with the real faces. */
+const lineWidth = (w: string, big: number) =>
+  small(w) ? textWidth(w, { family: TYPE.title, weight: 500, style: 'italic' }, big * 0.5) + big * 0.06 : textWidth(w.toUpperCase(), { family: TYPE.title, weight: 900 }, big, big * 0.01);
+
+/**
+ * Where the stamp goes on a tall cover, clear of every word: beside the line above the last when that
+ * line leaves room (as on the first covers), else beside the nearest line from the bottom that does,
+ * else above the words, level with the rule. Returns its bottom edge, in px above the words' baseline box.
+ */
+const stampSlot = (words: string[], big: number, room: number, stamp: Stamp): { bottom: number; above: boolean } => {
+  const fs = stamp.length > 8 ? 44 * 0.72 : 44;
+  const w = textWidth(stamp, { family: TYPE.record, weight: 700 }, fs, fs * 0.12) + 2 * fs * (0.34 + 0.075 + 0.09);
+  const h = fs + 2 * fs * (0.16 + 0.075 + 0.09);
+  const tilt = (8 * Math.PI) / 180;
+  const boxW = w * Math.cos(tilt) + h * Math.sin(tilt);
+  const n = words.length;
+  const order = [n - 2, n - 1, ...Array.from({ length: Math.max(0, n - 2) }, (_, k) => n - 3 - k)].filter((i) => i >= 0 && i < n);
+  for (const i of order) {
+    if (room - lineWidth(words[i], big) < boxW + 28) continue;
+    const below = words.slice(i + 1).reduce((sum, x) => sum + lineHeight(x, big), 0);
+    return { bottom: below + 6, above: false };
+  }
+  const all = words.reduce((sum, x) => sum + lineHeight(x, big), 0);
+  return { bottom: all + 34 + 3.5 + 22 - h / 2, above: true };
+};
 
 /** The words, one per line: big engraved capitals, the little words in italic between them. */
 const Title: React.FC<{ words: string[]; big: number; align: 'left' | 'right' }> = ({ words, big, align }) => (
@@ -66,6 +94,7 @@ export const ThumbText: React.FC<ThumbSpec & { layout: ThumbLayout }> = (t) => {
   if (t.layout === 'tall') {
     // Big words sized so the longest fills the safe width, measured, with 12 px to spare.
     const big = bigSize(words, SAFE.right - SAFE.left - 12, 230);
+    const slot = stampSlot(words, big, SAFE.right - SAFE.left, t.stamp);
     return (
       <AbsoluteFill>
         {/* A scrim under the words: the hero above stays untouched, the words get full contrast. */}
@@ -77,7 +106,7 @@ export const ThumbText: React.FC<ThumbSpec & { layout: ThumbLayout }> = (t) => {
           <div style={{ width: 132, height: 7, background: hex, marginBottom: 34, boxShadow: `0 0 18px ${rgba(hex, 0.5)}` }} />
           <Title words={words} big={big} align="left" />
         </div>
-        <div style={{ position: 'absolute', right: 1080 - SAFE.right + 6, bottom: 1920 - SAFE.bottom + 44 + big * 0.9 + 6, transform: 'rotate(-8deg)' }}>
+        <div style={{ position: 'absolute', right: 1080 - SAFE.right + 6, bottom: 1920 - SAFE.bottom + 44 + slot.bottom, transform: 'rotate(-8deg)' }}>
           <StampMark text={t.stamp} size={44} seed={31} ink={rgba(C.parchment, 0.92)} />
         </div>
       </AbsoluteFill>

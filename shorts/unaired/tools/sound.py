@@ -481,6 +481,226 @@ def amb_quarters():
     return norm(loopable(x), 0.45)
 
 
+def bubble(f0, dur, rise=0.4, tau=0.035):
+    """One bubble breaking free: a damped sine whose pitch climbs as it shrinks (Minnaert resonance)."""
+    t = t_(dur)
+    f = f0 * (1 + rise * t / max(dur, 1e-6))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / tau)
+
+
+def bubbles(dur, seed, rate=18.0, lo=280, hi=1300):
+    """A stream of bubbles: Poisson-timed, each its own size."""
+    r = rng(seed)
+    n = int(dur * SR)
+    x = np.zeros(n)
+    t = r.exponential(1 / rate)
+    while t < dur - 0.08:
+        f0 = np.exp(r.uniform(np.log(lo), np.log(hi)))
+        b = bubble(f0, 0.08, r.uniform(0.2, 0.9), r.uniform(0.012, 0.04)) * r.uniform(0.25, 1.0)
+        place(x, b, t)
+        t += r.exponential(1 / rate)
+    return x
+
+
+def drain():
+    """The arena's drain opened under the water: a sluice gate clanks, then a roar builds and holds,
+    deep enough to feel, with the water gulping at the throat; it eases off as the level drops."""
+    r = rng(311)
+    dur = 7.0
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    # The gate: a heavy steel clank and its ring off the stone.
+    k = t_(1.6)
+    clank = np.sin(2 * np.pi * 70 * k) * np.exp(-k / 0.18) * 0.8
+    clank += filt(r.standard_normal(len(k)), "band", [180, 1200], 2) * np.exp(-k / 0.03) * 0.9
+    clank += sum(np.sin(2 * np.pi * f * k) * np.exp(-k / d) * a for f, d, a in ((233, 0.5, 0.12), (377, 0.35, 0.08), (611, 0.25, 0.05)))
+    # The roar: rises over a second and a half, holds, eases over the last two.
+    shape = np.clip(t / 1.5, 0, 1) ** 1.6 * np.clip((dur - t) / 2.2, 0, 1) ** 0.8
+    stir = 0.75 + 0.25 * filt(r.standard_normal(n), "low", 0.8, 1) / 0.02
+    stir = np.clip(stir, 0.4, 1.2)
+    low = filt(np.cumsum(r.standard_normal(n)), "band", [28, 160], 2)
+    low /= np.max(np.abs(low)) + 1e-9
+    rush = filt(r.standard_normal(n), "band", [250, 1600], 2)
+    rush /= np.max(np.abs(rush)) + 1e-9
+    throat = filt(r.standard_normal(n), "band", [95, 125], 4)
+    throat /= np.max(np.abs(throat)) + 1e-9
+    gulps = filt(bubbles(dur, 312, rate=9, lo=90, hi=320), "low", 900, 2)
+    gulps /= np.max(np.abs(gulps)) + 1e-9
+    roar = (low * 1.0 + rush * 0.45 + throat * 0.5) * stir + gulps * 0.35 * (0.3 + shape)
+    x = roar * shape
+    place(x, clank * 1.4, 0.0)
+    return norm(reverb(x, 2.6, 0.3, 313, 1800))
+
+
+def splash():
+    """A body going into deep water off a ledge: the slap, the plunge's bubbles, water falling back."""
+    r = rng(321)
+    dur = 2.4
+    n = int(dur * SR)
+    x = np.zeros(n)
+    k = t_(0.3)
+    slap = filt(r.standard_normal(len(k)), "high", 700, 2) * np.exp(-k / 0.012) * 1.2
+    slap += filt(r.standard_normal(len(k)), "band", [120, 600], 2) * np.exp(-k / 0.05) * 0.9
+    place(x, slap, 0.0)
+    plunge = filt(r.standard_normal(int(0.9 * SR)), "band", [200, 2500], 2) * env_exp(int(0.9 * SR), 0.22) * 0.5
+    place(x, plunge, 0.01)
+    place(x, bubbles(1.4, 322, rate=55, lo=220, hi=1500) * np.exp(-t_(1.4) / 0.45) * 0.8, 0.03)
+    # Drops falling back onto the surface: small bright chirps, thinning out.
+    t = 0.25
+    while t < 1.9:
+        place(x, bubble(np.exp(r.uniform(np.log(900), np.log(2600))), 0.05, 0.6, 0.01) * r.uniform(0.15, 0.45), t)
+        t += r.exponential(0.05 + (t - 0.25) * 0.08)
+    return norm(reverb(x, 1.6, 0.22, 323, 4000))
+
+
+def amb_under():
+    """Under the water: pressure in the ears, the world gone to a low rumble, bubbles leaving, and a
+    heartbeat that is suddenly the loudest thing there is."""
+    n = int(21.5 * SR)
+    t = np.arange(n) / SR
+    rumble = filt(brown(n, 331), "low", 220, 2)
+    rumble /= np.max(np.abs(rumble)) + 1e-9
+    swell = 0.7 + 0.3 * np.sin(2 * np.pi * 0.21 * t) * np.sin(2 * np.pi * 0.047 * t + 1)
+    up = filt(bubbles(21.5, 332, rate=6, lo=180, hi=700), "low", 1400, 2)
+    up /= np.max(np.abs(up)) + 1e-9
+    beat = np.zeros(n)
+    k = t_(0.25)
+    thud = np.sin(2 * np.pi * 52 * k) * np.exp(-k / 0.05) + 0.5 * np.sin(2 * np.pi * 38 * k) * np.exp(-k / 0.08)
+    p = 0.0
+    while p < 21.3:
+        place(beat, thud, p)
+        place(beat, thud * 0.6, p + 0.26)
+        p += 0.78
+    x = rumble * swell * 0.6 + up * 0.35 + beat * 0.55
+    return norm(loopable(x), 0.6)
+
+
+def cough():
+    """A girl coughing up water on stone: three hard coughs, wet, then a ragged pull of air."""
+    r = rng(341)
+    dur = 2.3
+    x = np.zeros(int(dur * SR))
+    for at, force in ((0.0, 1.0), (0.38, 0.85), (0.7, 0.6)):
+        m = int(0.32 * SR)
+        k = np.arange(m) / SR
+        env = np.clip(k / 0.006, 0, 1) * np.exp(-k / 0.085)
+        noise = r.standard_normal(m)
+        # Turbulence through an open throat, shaped by the vowel of a cough ("uh"): three formants.
+        voc = sum(filt(noise, "band", [f * 0.85, f * 1.15], 2) * a for f, a in ((650, 1.0), (1150, 0.6), (2700, 0.25)))
+        # A little voice in it: the glottis buzzing at a girl's pitch, falling.
+        f0 = 260 * (1 - 0.25 * k / k[-1])
+        buzz = filt(np.sign(np.sin(2 * np.pi * np.cumsum(f0) / SR)), "low", 1600, 2) * 0.22
+        c = (voc + buzz) * env * force
+        place(x, c, at)
+        # Water in it: a few low wet pops.
+        for _ in range(4):
+            place(x, bubble(r.uniform(140, 320), 0.06, 0.5, 0.015) * 0.25 * force, at + r.uniform(0.02, 0.16))
+    m = int(0.75 * SR)
+    k = np.arange(m) / SR
+    gasp = filt(r.standard_normal(m), "band", [900, 4200], 2) * np.sin(np.pi * np.clip(k / 0.7, 0, 1)) ** 1.5
+    gasp *= 1 + 0.6 * np.sin(2 * np.pi * 23 * k)  # the catch in it
+    place(x, gasp * 0.45, 1.3)
+    return norm(reverb(x, 1.4, 0.18, 342, 5000))
+
+
+def crate():
+    """A supply crate set down hard on wet stone: a hollow wooden thump, the lid rattling once."""
+    r = rng(351)
+    k = t_(1.0)
+    box = sum(np.sin(2 * np.pi * f * k) * np.exp(-k / d) * a for f, d, a in ((92, 0.11, 1.0), (176, 0.07, 0.6), (311, 0.05, 0.35), (523, 0.03, 0.2)))
+    knock = filt(r.standard_normal(len(k)), "band", [400, 3200], 2) * np.exp(-k / 0.008) * 0.9
+    x = box + knock
+    rattle = filt(r.standard_normal(len(k)), "band", [900, 3500], 2) * np.exp(-((k - 0.11) / 0.012) ** 2) * 0.35
+    rattle += filt(r.standard_normal(len(k)), "band", [900, 3500], 2) * np.exp(-((k - 0.17) / 0.008) ** 2) * 0.2
+    return norm(reverb(x + rattle, 1.5, 0.25, 352, 3000))
+
+
+def creak():
+    """A rope ladder taking weight: hemp and wood rubbing, a slow squeal of fibres."""
+    r = rng(361)
+    dur = 1.1
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    env = np.sin(np.pi * np.clip(t / 0.95, 0, 1)) ** 1.2
+    f = 520 + 160 * np.sin(2 * np.pi * 0.9 * t) + 60 * filt(r.standard_normal(n), "low", 6, 1) / 0.05
+    # Stick-slip friction: a pulse train at the rubbing rate, through the rope's resonance.
+    rate = 38 + 14 * np.sin(2 * np.pi * 1.3 * t)
+    stick = (np.sin(2 * np.pi * np.cumsum(rate) / SR) > 0.97).astype(float)
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.25
+    grain = filt(stick + r.standard_normal(n) * 0.05, "band", [350, 1400], 2)
+    x = (grain / (np.max(np.abs(grain)) + 1e-9) + tone) * env
+    return norm(reverb(x, 1.8, 0.3, 362, 3000))
+
+
+def grab():
+    """A wet hand closing round a wrist: a slap, water squeezed out, drops falling."""
+    r = rng(371)
+    x = np.zeros(int(0.8 * SR))
+    k = t_(0.2)
+    slap = filt(r.standard_normal(len(k)), "high", 900, 2) * np.exp(-k / 0.006)
+    slap += filt(r.standard_normal(len(k)), "band", [200, 900], 2) * np.exp(-k / 0.02) * 0.6
+    place(x, slap, 0.0)
+    place(x, filt(r.standard_normal(int(0.25 * SR)), "band", [1500, 5000], 2) * env_exp(int(0.25 * SR), 0.06) * 0.25, 0.03)
+    for at in (0.18, 0.31, 0.47, 0.6):
+        place(x, bubble(r.uniform(1100, 2400), 0.04, 0.6, 0.008) * r.uniform(0.15, 0.3), at)
+    return norm(reverb(x, 1.0, 0.15, 372, 5000))
+
+
+def crack():
+    """Wet stone giving way at a ledge's lip: a sharp crack, the dull break of the slab, then chips
+    skittering down the face and plinking into the water below."""
+    r = rng(381)
+    x = np.zeros(int(1.6 * SR))
+    k = t_(0.4)
+    snap = filt(r.standard_normal(len(k)), "high", 1200, 2) * np.exp(-k / 0.004) * 1.3
+    snap += np.sin(2 * np.pi * 72 * k) * np.exp(-k / 0.045) * 0.9
+    place(x, snap, 0.0)
+    brk = filt(r.standard_normal(len(k)), "band", [180, 1400], 2) * np.exp(-k / 0.09) * 0.8
+    place(x, brk, 0.025)
+    # Chips skittering down the wall: short dry clicks, closer together, then thinning out.
+    t, a = 0.06, 0.55
+    while t < 0.62:
+        c = t_(0.03)
+        place(x, filt(r.standard_normal(len(c)), "band", [1400, 5200], 2) * np.exp(-c / 0.003) * a * r.uniform(0.5, 1), t)
+        t += r.exponential(0.035 + t * 0.06)
+        a *= 0.93
+    # And into the water: small bright plinks.
+    for at in r.uniform(0.38, 1.0, 7):
+        place(x, bubble(r.uniform(900, 2200), 0.05, 0.6, 0.01) * r.uniform(0.12, 0.3), float(at))
+    return norm(reverb(x, 1.5, 0.24, 382, 3600))
+
+
+def tap():
+    """Two fingers tapping a thigh through wet cloth: one soft, dull pat."""
+    r = rng(391)
+    k = t_(0.3)
+    x = filt(r.standard_normal(len(k)), "band", [140, 900], 2) * np.exp(-k / 0.009)
+    x += np.sin(2 * np.pi * 135 * k) * np.exp(-k / 0.014) * 0.35
+    return norm(reverb(x, 0.5, 0.12, 392, 2500))
+
+
+def amb_quarry():
+    """The flooded quarry at nine in the morning: cold air sliding over a stone bowl, black water
+    slapping at the cut walls far below, drips echoing, and under it the faint hum of a machine that
+    is the whole arena."""
+    n = int(21.5 * SR)
+    t = np.arange(n) / SR
+    r = rng(381)
+    air = wind(21.5, 382, 140, 700, gust=0.09)
+    lap = np.zeros(n)
+    p = 0.3
+    while p < 21.2:
+        m = int(0.5 * SR)
+        k = np.arange(m) / SR
+        lap_one = filt(r.standard_normal(m), "band", [180, 900], 2) * np.sin(np.pi * np.clip(k / 0.45, 0, 1)) ** 2
+        place(lap, lap_one * r.uniform(0.25, 0.6), p)
+        p += r.uniform(0.9, 2.1)
+    lap = reverb(lap, 2.4, 0.45, 383, 1500)[:n]
+    hum = (np.sin(2 * np.pi * 55 * t) + 0.35 * np.sin(2 * np.pi * 110 * t)) * (0.85 + 0.15 * np.sin(2 * np.pi * 0.13 * t)) * 0.035
+    x = air * 0.6 + lap * 0.55 + drips(n, 384, 0.35, 3.2)[:n] * 0.45 + hum
+    return norm(loopable(x), 0.62)
+
+
 # Ambiences: 20 s, loopable.
 
 def amb_square():
@@ -582,6 +802,16 @@ LIBRARY = {
     "amb-yard": (amb_yard, "Ambience: a stone pit by day, air through a grating, water dripping. Loops."),
     "amb-yard-night": (amb_yard_night, "Ambience: the stone pit at night, a drip, traffic far above. Loops."),
     "amb-quarters": (amb_quarters, "Ambience: a sealed room at night, the city far below. Loops."),
+    "drain": (drain, "A sluice gate clanks open and the drain roars, then eases as the water falls."),
+    "splash": (splash, "A body into deep water: the slap, the plunge's bubbles, drops falling back."),
+    "cough": (cough, "A girl coughing up water: three wet coughs and a ragged breath."),
+    "crate": (crate, "A wooden supply crate set down hard on wet stone."),
+    "creak": (creak, "A rope ladder taking weight."),
+    "grab": (grab, "A wet hand closing round a wrist."),
+    "crack": (crack, "Wet stone giving way at a ledge's lip: a crack, the break, chips falling into water."),
+    "tap": (tap, "Two fingers tapping a thigh through wet cloth."),
+    "amb-quarry": (amb_quarry, "Ambience: a flooded stone quarry at morning, wind, water lapping, a machine hum. Loops."),
+    "amb-under": (amb_under, "Ambience: under the water, a low rumble, bubbles, a heartbeat. Loops."),
 }
 
 

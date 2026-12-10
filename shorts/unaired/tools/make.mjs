@@ -168,11 +168,20 @@ export const stages = {
     py([path.join(SHORTS, 'pipeline/transcribe.py'), out(sc.file, 'voice-dry.wav'), out(sc.file, 'script-words.json'), out(sc.file, 'words.json'), '--prompt', names(sc)]);
     const heard = readJson(out(sc.file, 'words.json'));
     const tl = readJson(tlPath);
-    // Each word belongs to the line whose span holds it, and is kept inside that span: we placed every
-    // line ourselves, so its start and end are exact even where Whisper's word edges smear.
-    const words = heard.words.map((w) => {
+    // Each word belongs to its line and is kept inside that line's span: we placed every line ourselves,
+    // so its start and end are exact even where Whisper's word edges smear. Whisper hands back one word
+    // per script word (script-words.json is every line's text split on spaces, in timeline order), so a
+    // word's line is known from its place. Guessing it from the time fails on a word Whisper starts early,
+    // inside the pause before its line: it would land on the line before.
+    const textOf = Object.fromEntries(sc.shots.flatMap((s) => s.lines ?? []).map((l) => [l.id, l.text]));
+    const owners = tl.lines.flatMap((l) => (textOf[l.id] ?? '').split(/\s+/).filter(Boolean).map(() => l));
+    const byPlace = owners.length === heard.words.length;
+    if (!byPlace) console.log(`  warn  ${heard.words.length} words heard for ${owners.length} in the script: lines guessed from timing`);
+    const words = heard.words.map((w, k) => {
       const mid = (w.start + w.end) / 2;
-      const ln = tl.lines.find((l) => mid >= l.start - 0.05 && mid <= l.end + 0.05) ?? tl.lines.reduce((a, b) => (Math.abs((a.start + a.end) / 2 - mid) < Math.abs((b.start + b.end) / 2 - mid) ? a : b));
+      const ln = byPlace
+        ? owners[k]
+        : tl.lines.find((l) => mid >= l.start - 0.05 && mid <= l.end + 0.05) ?? tl.lines.reduce((a, b) => (Math.abs((a.start + a.end) / 2 - mid) < Math.abs((b.start + b.end) / 2 - mid) ? a : b));
       const start = Math.min(Math.max(w.start, ln.start), ln.end - 0.06);
       const end = Math.max(Math.min(w.end, ln.end), start + 0.06);
       return { text: w.w, start: +start.toFixed(3), end: +end.toFixed(3), who: ln.who, line: ln.id, matched: w.matched };
@@ -219,6 +228,11 @@ export const stages = {
     if (r.rendered) console.log(`  ${r.rendered} plates were missing or out of date: rendered them`);
     await picture(sc, tl);
     await closeBrowser();
+    return stages.mux(sc);
+  },
+
+  /** The picture as rendered, with the mix as it is now: after a re-mix, no new render is needed. */
+  async mux(sc) {
     const final = out(sc.file, finalName(sc));
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', out(sc.file, 'picture.mp4'), '-i', out(sc.file, 'mix.wav'), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', final]);
     console.log(`  ${path.relative(SHORTS, final)}`);
@@ -445,7 +459,7 @@ async function main() {
   if (!sc) throw new Error(`no script for #${file}`);
   const todo = only.length ? only : STAGES;
   for (const name of todo) {
-    if (!stages[name]) throw new Error(`no stage "${name}" (stages: ${STAGES.join(', ')})`);
+    if (!stages[name]) throw new Error(`no stage "${name}" (stages: ${STAGES.join(', ')}, mux)`);
     const t0 = Date.now();
     console.log(`#${file} ${name}`);
     try {

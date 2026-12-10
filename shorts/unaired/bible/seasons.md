@@ -183,12 +183,14 @@ that no two files in a row move the same way.
 - 09:00. Rope ladders out of the fog. Twenty-four tributes on the rim ledge. No Cornucopia: only
   black water, and somewhere under it, crates.
 - The drain opens with a roar. The water falls a terrace. Crates break the surface. Everyone moves.
-- Cannons. We stay on Tally, not on what causes them. At the edge of frame Ansel goes straight for
-  the crane's ladder and climbs, alone.
+  At the edge of frame Ansel goes straight for the crane's ladder and climbs, alone.
 - The wet stone gives under Tally and she goes into the water. She cannot swim. The drain pulls.
+  This is the moment the broadcast cut away (the file card: `FEED · CUT AT 10:06`).
 - Tor, a crate under one arm, sees her. He drops the crate and grabs her wrist. **(The turn.)**
   Cameo picks up his crate and walks away with it.
-- On the ledge Tally coughs and starts to count. TOR: "Count later. Climb."
+- On the ledge Tally coughs. Then the cannons, now the scramble is over: as in the books, the opening
+  fight's cannons fire once the fighting stops. We stay on Tally, not on what causes them. She counts
+  them. TOR: "Count later. Climb."
 - Up on T1, Tally watches him go, knocking on the stone as he walks. A violet scarf comes toward her
   through the fog: Ivo, out of breath. IVO: "District 5? You're soaked. Come on."
 - **End card.** "Why did the Capitol's favourite save her?" · "Game 23, File 3 continues in File 4."

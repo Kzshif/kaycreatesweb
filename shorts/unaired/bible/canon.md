@@ -118,7 +118,7 @@ them a Game, never draw them, and never let our timeline leave them with no room
 ### In the arena
 
 - From the 25th, tributes rise on metal plates in a circle around the Cornucopia. Stepping off before the 60-second countdown ends sets off mines [B]. The opening melee at the Cornucopia is the bloodbath [B]. The wiki puts the start at 9:00 on 11 July [W].
-- A cannon fires for each death [B]. A hovercraft collects the body [B].
+- A cannon fires for each death [B]. A hovercraft collects the body [B]. The bloodbath's cannons are held until the fighting is over and then fire one after another, so tributes count them to learn how many died [B].
 - Each night the anthem plays and portraits of that day's dead appear in the sky, in district order. Inside the arena tributes see only the portraits; audiences at home also see footage of each death [B, W].
 - Sponsor gifts arrive by silver parachute in later eras, by crude drones in the 10th [B].
 - Mutts (engineered creatures) from the 10th onward [B]. Feasts lure tributes together [B]. Gamemakers steer the Games with fire, floods, weather and mutts [B]. Force fields bound built arenas [B]. Tributes carry tracker implants by the 74th [B].

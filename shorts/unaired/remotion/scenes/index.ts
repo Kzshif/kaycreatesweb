@@ -13,6 +13,7 @@ import { CorridorScene } from './CorridorScene';
 import { GlassScene } from './GlassScene';
 import { InterviewScene } from './InterviewScene';
 import { TorRoomScene } from './TorRoomScene';
+import { QuarryScene } from './QuarryScene';
 import type { PlatedScene } from './plated';
 
 export type SceneProps = { ctx: ShotCtx; width: number; height: number };
@@ -29,4 +30,5 @@ export const SCENES: Record<PlatedScene, React.FC<SceneProps>> = {
   glassroom: GlassScene,
   interview: InterviewScene,
   torroom: TorRoomScene,
+  quarry: QuarryScene,
 };

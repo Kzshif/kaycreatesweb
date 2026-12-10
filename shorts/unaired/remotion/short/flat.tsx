@@ -202,34 +202,55 @@ export const RecordShot: React.FC<{ sc: Script; shot: Shot; tl: Timeline; from: 
  * The feed breaking up: grey tape noise with tearing bands. Its brightness stays level from frame to
  * frame (no flashing), so it is safe for viewers sensitive to flicker.
  */
+/** Snow resolution: one grain is 3 px on the 1080x1920 frame, about the grain of an old tube. */
+const SNOW_W = 360;
+const SNOW_H = 640;
+
+/**
+ * The feed lost: television snow. Grains smear sideways the way a tube draws its lines, a bright band
+ * rolls down where the vertical hold has slipped, and now and then a whole line flicks. Drawn into a
+ * small canvas from a per-frame seed, so every render of a frame is the same frame.
+ */
 export const StaticShot: React.FC<{ bare?: boolean }> = ({ bare }) => {
   const f = useCurrentFrame();
+  const ref = React.useRef<HTMLCanvasElement>(null);
+  React.useLayoutEffect(() => {
+    const g = ref.current?.getContext('2d');
+    if (!g) return;
+    const img = g.createImageData(SNOW_W, SNOW_H);
+    let s = (Math.imul(f + 1, 2654435761) ^ 0x9e3779b9) >>> 0;
+    const rnd = () => {
+      s ^= s << 13;
+      s >>>= 0;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      s >>>= 0;
+      return s / 4294967296;
+    };
+    const roll = ((f * 31) % (SNOW_H + 200)) - 100;
+    for (let y = 0; y < SNOW_H; y++) {
+      const band = Math.exp(-(((y - roll) / 34) ** 2)) * 0.3;
+      const flick = rnd() < 0.035 ? (rnd() - 0.5) * 0.7 : 0;
+      let prev = rnd();
+      for (let x = 0; x < SNOW_W; x++) {
+        const v = prev * 0.45 + rnd() * 0.55;
+        prev = v;
+        const l = Math.max(0, Math.min(1, (v - 0.5) * 2.6 + 0.5 + band + flick));
+        const n = Math.round(24 + l * 206);
+        const k = (y * SNOW_W + x) * 4;
+        img.data[k] = n;
+        img.data[k + 1] = n;
+        img.data[k + 2] = Math.min(255, n + 5);
+        img.data[k + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }, [f]);
   if (bare) return null;
-  const id = `snow${f}`;
-  const bands = [0, 1, 2].map((k) => {
-    const y = (Math.sin(f * 1.7 + k * 2.1) * 0.5 + 0.5) * 1920;
-    const h = 30 + ((f * 37 + k * 53) % 90);
-    return { y, h, dx: ((f * 29 + k * 71) % 60) - 30 };
-  });
   return (
-    <AbsoluteFill style={{ background: '#3C3C40' }}>
-      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }} aria-hidden>
-        <defs>
-          <filter id={id} x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9 0.45" numOctaves={1} seed={(f * 7919) % 997} stitchTiles="stitch" />
-            <feColorMatrix type="saturate" values="0" />
-            <feComponentTransfer>
-              <feFuncR type="linear" slope={1.5} intercept={-0.2} />
-              <feFuncG type="linear" slope={1.5} intercept={-0.2} />
-              <feFuncB type="linear" slope={1.5} intercept={-0.2} />
-            </feComponentTransfer>
-          </filter>
-        </defs>
-        <rect width={1080} height={1920} filter={`url(#${id})`} />
-        {bands.map((b, i) => (
-          <rect key={i} x={b.dx} y={b.y} width={1080} height={b.h} fill="#8A8A90" opacity={0.22} />
-        ))}
-      </svg>
+    <AbsoluteFill style={{ background: '#141416' }}>
+      <canvas ref={ref} width={SNOW_W} height={SNOW_H} style={{ width: 1080, height: 1920 }} />
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 75% 60% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%)' }} />
     </AbsoluteFill>
   );
 };

@@ -140,9 +140,17 @@ const onRing = (pts: THREE.Vector2[], t: number) => {
  * The open ground round the rim: thin soil over granite, rising gently away from the edge toward the
  * mountainside, in metre-scale facets. Lies a hair above the T1 slab, whose top it hides.
  */
+const RIM_R1 = Math.min(16 - 0.8, Math.min(STAIR.halfX - STAIR.ledge, STAIR.halfZ - STAIR.ledge) * 0.7);
+/** Inside the bowl's opening at the rim, grown outward by `grow` metres. */
+const inBowl = (x: number, z: number, grow = 0) => inRRect(x, z, STAIR.halfX - STAIR.ledge + grow, STAIR.halfZ - STAIR.ledge + grow, RIM_R1 + grow);
+/** The rim ground's height: flat for 2.5 m back from the lip, then rising gently toward the mountainside. */
+const rimHeight = (x: number, z: number, seed: number) => {
+  if (inBowl(x, z, 2.5)) return 0.03; // keep the lip flat
+  const away = Math.max(0, Math.hypot(Math.max(0, Math.abs(x) - STAIR.halfX), Math.max(0, Math.abs(z) - STAIR.halfZ)));
+  return 0.03 + fbm(x * 0.06, z * 0.06, seed + 2, 3) * 0.5 + Math.pow(away / 40, 1.6) * 6;
+};
+
 const rimGround = (seed: number, margin = 60) => {
-  const r1 = Math.min(16 - 0.8, Math.min(STAIR.halfX - STAIR.ledge, STAIR.halfZ - STAIR.ledge) * 0.7);
-  const hole = (x: number, z: number, grow = 0) => inRRect(x, z, STAIR.halfX - STAIR.ledge + grow, STAIR.halfZ - STAIR.ledge + grow, r1 + grow);
   const W = (STAIR.halfX + margin) * 2;
   const D = (STAIR.halfZ + margin) * 2;
   const soil = new THREE.Color('#7A7975');
@@ -151,12 +159,8 @@ const rimGround = (seed: number, margin = 60) => {
     size: [W, D],
     cell: 1.6,
     seed: seed + 31,
-    keep: (x, z) => !hole(x, z),
-    height: (x, z) => {
-      if (hole(x, z, 2.5)) return 0.03; // keep the lip flat
-      const away = Math.max(0, Math.hypot(Math.max(0, Math.abs(x) - STAIR.halfX), Math.max(0, Math.abs(z) - STAIR.halfZ)));
-      return 0.03 + fbm(x * 0.06, z * 0.06, seed + 2, 3) * 0.5 + Math.pow(away / 40, 1.6) * 6;
-    },
+    keep: (x, z) => !inBowl(x, z),
+    height: (x, z) => rimHeight(x, z, seed),
     colour: (x, _y, z, n, out) => {
       const patch = fbm(x * 0.045 + 3, z * 0.045, seed + 8, 3);
       const grain = 0.88 + fbm(x * 0.4, z * 0.4, seed + 5, 2) * 0.24;
@@ -164,6 +168,62 @@ const rimGround = (seed: number, margin = 60) => {
       out.multiplyScalar(grain * (0.8 + 0.2 * n.y));
     },
   });
+};
+
+const solidCache = new Map<number, THREE.Mesh[]>();
+/** The hewn stone of every terrace and the floor, as meshes to cast rays at (built once per seed). */
+const solidOf = (seed: number) => {
+  let solid = solidCache.get(seed);
+  if (!solid) {
+    const both = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    solid = [...Array.from({ length: STAIR.terraces }, (_, i) => slab(i + 1, seed, 0)), floor(seed)].map((g) => new THREE.Mesh(g, both));
+    for (const m of solid) m.updateMatrixWorld();
+    solidCache.set(seed, solid);
+  }
+  return solid;
+};
+const DOWN = new THREE.Vector3(0, -1, 0);
+const OUT = new THREE.Vector3(0, 0, 1);
+/**
+ * The height of the stone underfoot at (x, z): the hewn top of whichever terrace is there, found with a
+ * ray straight down, or the rim ground beyond the lip. Hewing raises or sinks each terrace by up to
+ * 0.3 m and moves its lip by up to 0.6 m, so feet are put on the rock with this, not on terraceY.
+ */
+export const groundAt = (x: number, z: number, seed = 23): number => {
+  const hit = new THREE.Raycaster(new THREE.Vector3(x, 12, z), DOWN, 0, 80).intersectObjects(solidOf(seed), false)[0];
+  const stone = hit ? hit.point.y : terraceY(STAIR.terraces) - STAIR.step;
+  return inBowl(x, z) ? stone : Math.max(stone, rimHeight(x, z, seed));
+};
+
+/**
+ * Where the near wall's face is at height y: the z at which a level ray from the middle of the bowl,
+ * heading for the near rim (+z), first meets stone. Hewing pushes a face in or out by up to 0.6 m
+ * between its corners, so a body climbing out of the water is kept clear of the rock with this.
+ */
+export const faceZ = (x: number, y: number, seed = 23): number => {
+  const hit = new THREE.Raycaster(new THREE.Vector3(x, y, 0), OUT, 0, 80).intersectObjects(solidOf(seed), false)[0];
+  return hit ? hit.point.z : STAIR.halfZ;
+};
+
+const lipCache = new Map<string, number>();
+/**
+ * Where terrace n's lip is, as a distance along the bowl's near side (+z) at x: the z at which the
+ * stone drops away to the terrace below. Searched against the hewn rock, so it is exact to a few mm.
+ */
+export const lipZ = (n: number, x: number, seed = 23): number => {
+  const key = `${n}:${x.toFixed(3)}:${seed}`;
+  const known = lipCache.get(key);
+  if (known !== undefined) return known;
+  const top = terraceY(n);
+  let a = STAIR.halfZ - inset(n) - 1.6; // below the lip: the terrace under it
+  let b = STAIR.halfZ - inset(n) + 1.6; // on the terrace
+  for (let i = 0; i < 18; i++) {
+    const m = (a + b) / 2;
+    if (groundAt(x, m, seed) > top - STAIR.step / 2) b = m;
+    else a = m;
+  }
+  lipCache.set(key, b);
+  return b;
 };
 
 const STONE = (() => {
@@ -292,11 +352,13 @@ export type QuarryProps = {
   crates?: number[];
   /** The Gamemakers' table model: no mountain range, no ladder, and the ground cut off at MODEL_MARGIN. */
   model?: boolean;
+  /** The water's height, for the drop as it happens; waterBelow still sets what is wet and what is shown. */
+  waterAt?: number;
 };
 /** How much ground the table model keeps beyond the rim, metres (at full scale). */
 export const MODEL_MARGIN = 16;
 
-export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, crates = [], model = false }) => {
+export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, crates = [], model = false, waterAt }) => {
   const rock = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.95, flatShading: true }), []);
   const wetRock = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.6, metalness: 0.05, flatShading: true }), []);
   const iron = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2E2E33', roughness: 0.7, metalness: 0.4 }), []);
@@ -317,7 +379,8 @@ export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, cr
   const ground = useMemo(() => rimGround(seed, margin), [seed, margin]);
   const range = useMemo(() => (model ? null : mountains({ inner: 230, outer: 590, peak: 62, seed: seed + 3, cell: 20 })), [seed, model]);
 
-  const waterY = waterBelow <= 0 ? 0.3 : terraceY(waterBelow) - 0.6;
+  const restY = waterBelow <= 0 ? 0.3 : terraceY(waterBelow) - 0.6;
+  const waterY = waterAt ?? restY;
   // The water's open area: the hole of the slab it stands in.
   const wn = Math.max(1, waterBelow);
   const wx = STAIR.halfX - inset(wn - 1) + 1;
@@ -377,7 +440,7 @@ export const Quarry: React.FC<QuarryProps> = ({ waterBelow, frame, seed = 23, cr
       {range ? <mesh geometry={range} material={rock} /> : null}
       {tunnels}
       {crateMeshes}
-      <Rubble above={waterY} seed={seed} mat={stoneMat} />
+      <Rubble above={restY} seed={seed} mat={stoneMat} />
       <Crane at={[-6, terraceY(4), -(STAIR.halfZ - inset(3) - STAIR.ledge * 0.55)]} mat={iron} />
       {/* The water: black-green, still, with the light lying on it. */}
       <mesh position={[0, waterY, 0]} rotation={[-Math.PI / 2, 0, 0]} material={water} receiveShadow>
