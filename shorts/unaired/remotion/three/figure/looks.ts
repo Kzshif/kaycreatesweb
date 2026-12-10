@@ -51,7 +51,8 @@ export type Kit =
   | 'pig-ties' // Nim: ties on her pigtails
   | 'collar-high' // Aemilia: a high, stiff collar
   | 'scarf-long' // Aurelian: a long dark scarf wound high
-  | 'shears'; // Aurelian: silver shears on a chain
+  | 'shears' // Aurelian: silver shears on a chain
+  | 'knot-left'; // Tally, from File 2: one violet thread from Ivo's hank, knotted round her left wrist
 
 export type Look = {
   id: string;

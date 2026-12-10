@@ -203,6 +203,8 @@ export const stages = {
   },
 
   async mix(sc) {
+    // mix.py reads the shots from script.json: write it fresh so a shot added since the voice stage counts.
+    writeJson(out(sc.file, 'script.json'), sc);
     py([path.join(UNAIRED, 'tools/mix.py'), out(sc.file)]);
     return (readJson(out(sc.file, 'mix-report.json')).problems ?? []).join('; ');
   },

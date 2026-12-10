@@ -138,7 +138,7 @@ that no two files in a row move the same way.
   gets one beat and a name card: Cameo straightens her collar in a polished pillar; Ansel hums over
   his whetstone; Merle clicks her tongue to calm thirteen-year-old Davin; Wynn crouches in a corner
   and whistles two notes; Ivo ties and unties a knot without looking.
-- HOLLIS, to Tally: "Find the one who knows what you don't." Tally looks at Tor.
+- HOLLIS, to Tally: "Who here knows what you don't?" Tally looks at Tor.
 - A corridor. Aemilia Quoin bends to Tor's ear. We do not hear it. His brows drop and stay down.
   Behind them a figure in an ash coat walks past beside Aurelian Vosk, a bald Capitol man with silver
   shears on a chain. A violet glint at the figure's wrist, for a frame.

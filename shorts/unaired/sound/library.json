@@ -157,6 +157,66 @@
       "seconds": 20.0,
       "loop": true,
       "what": "Ambience: a sealed glass room high over a city. Loops."
+    },
+    "knock1": {
+      "file": "knock1.wav",
+      "seconds": 1.8,
+      "loop": false,
+      "what": "One knuckle on a cut block of stone."
+    },
+    "whet": {
+      "file": "whet.wav",
+      "seconds": 2.0,
+      "loop": false,
+      "what": "A whetstone drawn once down a blade."
+    },
+    "click": {
+      "file": "click.wav",
+      "seconds": 0.85,
+      "loop": false,
+      "what": "A soft click of the tongue."
+    },
+    "whistle2": {
+      "file": "whistle2.wav",
+      "seconds": 6.0,
+      "loop": false,
+      "what": "Two soft whistled notes, falling, and their echo."
+    },
+    "stylus": {
+      "file": "stylus.wav",
+      "seconds": 0.12,
+      "loop": false,
+      "what": "A silver stylus clicked once."
+    },
+    "thread": {
+      "file": "thread.wav",
+      "seconds": 1.3,
+      "loop": false,
+      "what": "A thread drawn through fingers, pulled tight."
+    },
+    "hum-m": {
+      "file": "hum-m.wav",
+      "seconds": 2.4,
+      "loop": false,
+      "what": "A young man humming low over his work."
+    },
+    "amb-yard": {
+      "file": "amb-yard.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: a stone pit by day, air through a grating, water dripping. Loops."
+    },
+    "amb-yard-night": {
+      "file": "amb-yard-night.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: the stone pit at night, a drip, traffic far above. Loops."
+    },
+    "amb-quarters": {
+      "file": "amb-quarters.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: a sealed room at night, the city far below. Loops."
     }
   }
 }

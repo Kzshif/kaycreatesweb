@@ -6,4 +6,9 @@ export const SLOTS: Record<string, string[]> = {
   archive: [],
   prairie: ['ilse', 'emmer'],
   tour: ['ilse'],
+  yard: ['tally', 'tor', 'ivo', 'cameo', 'ansel', 'merle', 'davin', 'wynn', 'hollis'],
+  corridor: ['tor', 'aemilia', 'aurelian', 'archivist'],
+  glassroom: ['severa'],
+  interview: ['tor', 'aemilia'],
+  torroom: ['tor'],
 };

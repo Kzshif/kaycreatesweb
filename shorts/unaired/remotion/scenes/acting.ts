@@ -139,9 +139,19 @@ export function lensAt(move: LensMove | undefined, u: number, fallback: Lens): L
   };
 }
 
-/** Kit a cast member has not got yet at this shot (from the script's continuity list). */
+/** Where a continuity entry's kit comes on: its shot's place in the file ('never': not in this file). */
+const onFrom = (sc: Script, from: string) => (from === 'never' ? Infinity : sc.shots.findIndex((s) => s.id === from));
+
+/** Kit the file takes off a figure for this shot: worn only from its continuity shot on. */
 export const kitOff = (sc: Script, who: string, index: number): string[] =>
-  (sc.continuity ?? []).filter((c) => c.who === who && index < sc.shots.findIndex((s) => s.id === c.from)).map((c) => c.kit);
+  (sc.continuity ?? []).filter((c) => c.who === who && index < onFrom(sc, c.from)).map((c) => c.kit);
+
+/** Kit the file puts on a figure for this shot (from its continuity shot on), the book's or not. */
+export const kitOn = (sc: Script, who: string, index: number): string[] =>
+  (sc.continuity ?? []).filter((c) => c.who === who && index >= onFrom(sc, c.from)).map((c) => c.kit);
+
+/** Both, as Figure props. */
+export const kitFor = (ctx: Pick<ShotCtx, 'sc' | 'index'>, who: string) => ({ without: kitOff(ctx.sc, who, ctx.index), plus: kitOn(ctx.sc, who, ctx.index) });
 
 /** A scene setting from the shot's `set`, with a default. */
 export const setting = <T>(shot: Shot, key: string, dflt: T): T => (shot.set && key in shot.set ? (shot.set[key] as T) : dflt);

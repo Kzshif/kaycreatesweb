@@ -132,7 +132,10 @@ export type Script = {
   card: FileField[];
   /** Everyone drawn, by figure-book key ('nim-brenn@8'). */
   cast: string[];
-  /** Kit that comes or goes during the file: worn from shot `from` (inclusive), off before it. */
+  /**
+   * Kit that comes or goes during the file: worn from shot `from` (inclusive), off before it. Kit the
+   * figure book does not give them is put on from that shot; `from: 'never'` keeps a kit off all file.
+   */
   continuity?: { who: string; kit: string; from: string; note: string }[];
   shots: Shot[];
   publish?: Publish;

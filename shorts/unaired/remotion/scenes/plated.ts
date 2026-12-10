@@ -8,6 +8,11 @@ export const PLATED = {
   archive: 'ArchiveScene',
   prairie: 'PrairieScene',
   tour: 'TourScene',
+  yard: 'YardScene',
+  corridor: 'CorridorScene',
+  glassroom: 'GlassScene',
+  interview: 'InterviewScene',
+  torroom: 'TorRoomScene',
 } as const;
 export type PlatedScene = keyof typeof PLATED;
 export const isPlated = (scene: string): scene is PlatedScene => scene in PLATED;

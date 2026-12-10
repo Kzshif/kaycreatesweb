@@ -1,0 +1,531 @@
+// The training yard, TY23. By day, light falls through the grating in bars and the tributes keep to
+// themselves: each to a wall, a corner, a block. By night, moonlight through the same slats, and two
+// of them on the long block in the middle.
+//
+// Slots: tally, tor, ivo, cameo, ansel, merle, davin, wynn, hollis. Views (shot.set.view): 'block',
+// 'high', 'pillar', 'bench', 'merle', 'corner', 'steps', 'hollis' (day); 'night', 'knot', 'night2'
+// (night). shot.set.time: 'day' (default) or 'night'.
+import React from 'react';
+import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
+import { Sky } from '../three/env';
+import { Motes } from '../three/fx';
+import { Figure, type FigureProps } from '../three/figure/Figure';
+import { Crowd, type Extra } from '../three/figure/Crowd';
+import { ARMS_FOLDED } from '../three/figure/looks';
+import type { Pose } from '../three/figure/rig';
+import { BENCH, BLOCKS, PILLAR, mirrorX, stepAt, Yard, YARD } from '../three/sets/Yard';
+import { actAs, camAt, kitFor, lensAt, pulses, setting, type Actor, type ShotCtx } from './acting';
+
+const b1 = BLOCKS.b1.at;
+const b2 = BLOCKS.b2.at;
+
+// Where everyone is by day. Tor kneels at his block; Tally crouches across it from him.
+const TOR: V3 = [b1[0] - 0.12, 0, b1[2] - 0.78];
+const TALLY_BLOCK: V3 = [b1[0] + 0.28, 0, b1[2] + 0.74];
+const CAMEO: V3 = [mirrorX - 0.36, 0, PILLAR.z + 0.04];
+const ANSEL: V3 = [BENCH.x + 0.1, 0, BENCH.z + 0.36];
+const DAVIN: V3 = [1.0, 0, -4.18];
+const MERLE: V3 = [1.56, 0, -3.92];
+const WYNN: V3 = [6.3, 0, -4.32];
+const IVO_STEPS: V3 = (() => {
+  const s = stepAt(2);
+  return [s[0] + 0.1, 0.3, s[2]];
+})();
+const HOLLIS: V3 = [-4.75, 0, 2.05];
+const TALLY_EDGE: V3 = [-4.22, 0, 1.52];
+// By night, on the long block: Tally at its left end, Ivo a little apart from her.
+const SEAT_T: V3 = [b2[0] - 0.42, 0, b2[2] + 0.46];
+const SEAT_I: V3 = [b2[0] + 0.36, 0, b2[2] + 0.48];
+
+const yawTo = (from: V3, to: V3) => Math.atan2(to[0] - from[0], to[2] - from[2]);
+
+/** Light down through the slats: steep, a little from the front and the right. */
+const SUN: V3 = [0.3, 1, 0.42];
+const MOON: V3 = [-0.36, 1, -0.3];
+
+type View = { cam: Cam; to?: Cam; lens: Lens; who: string[]; extras?: boolean };
+
+const VIEWS: Record<string, View> = {
+  // Low along the top of Tor's block, over Tally's shoulder, creeping toward his hand.
+  block: {
+    cam: { pos: [b1[0] + 0.5, 0.86, b1[2] + 1.42], look: [TOR[0] + 0.05, 0.74, TOR[2] + 0.2], fov: 38 },
+    to: { pos: [b1[0] + 0.38, 0.82, b1[2] + 1.12], look: [TOR[0] + 0.05, 0.74, TOR[2] + 0.22], fov: 34 },
+    lens: { focus: [TOR[0] + 0.02, 0.8, TOR[2] + 0.35], range: 0.7, bokeh: 4, bloom: 0.7, vignette: 0.7 },
+    who: ['tor', 'tally', 'cameo', 'ansel'],
+    extras: true,
+  },
+  // High on the wall in the front corner, tracking slowly along it: the whole pit.
+  high: {
+    cam: { pos: [6.2, 5.35, 4.45], look: [-0.9, 0.2, -1.0], fov: 60 },
+    to: { pos: [4.0, 5.35, 4.6], look: [-1.6, 0.2, -1.0], fov: 60 },
+    lens: { bloom: 0.6, vignette: 0.75 },
+    who: ['tor', 'tally', 'cameo', 'ansel', 'merle', 'davin', 'wynn', 'ivo'],
+    extras: true,
+  },
+  // Locked off on the pillar: Cameo soft at the edge of the frame, her reflection sharp in the stone.
+  pillar: {
+    cam: { pos: [CAMEO[0] - 0.8, 1.6, CAMEO[2] + 1.02], look: [mirrorX + 0.12, 1.5, PILLAR.z - 0.12], fov: 30 },
+    lens: { focus: [2 * mirrorX - CAMEO[0], 1.55, CAMEO[2]], range: 0.3, bokeh: 6, bloom: 0.6, vignette: 0.7 },
+    who: ['cameo'],
+  },
+  // Side on to the bench, a slow push along the blade.
+  bench: {
+    cam: { pos: [ANSEL[0] + 1.55, 0.98, ANSEL[2] + 0.55], look: [ANSEL[0] + 0.05, 0.66, ANSEL[2] + 0.1], fov: 32 },
+    to: { pos: [ANSEL[0] + 1.18, 0.92, ANSEL[2] + 0.42], look: [ANSEL[0] + 0.05, 0.64, ANSEL[2] + 0.12], fov: 30 },
+    lens: { focus: [ANSEL[0] + 0.1, 0.62, ANSEL[2] + 0.2], range: 0.5, bokeh: 4, bloom: 0.6, vignette: 0.72 },
+    who: ['ansel'],
+  },
+  // At their height, still.
+  merle: {
+    cam: { pos: [DAVIN[0] + 0.18, 0.7, DAVIN[2] + 1.85], look: [DAVIN[0] + 0.28, 0.48, DAVIN[2] + 0.05], fov: 36 },
+    lens: { focus: [DAVIN[0] + 0.25, 0.55, DAVIN[2] + 0.1], range: 0.7, bokeh: 3, bloom: 0.6, vignette: 0.72 },
+    who: ['merle', 'davin'],
+  },
+  // Low, from across the corner: she is small in it, the two walls rising over her.
+  corner: {
+    cam: { pos: [WYNN[0] - 2.25, 0.5, WYNN[2] + 2.05], look: [WYNN[0] + 0.12, 1.15, WYNN[2] - 0.12], fov: 44 },
+    lens: { focus: [WYNN[0], 0.6, WYNN[2]], range: 1.2, bokeh: 2.5, bloom: 0.6, vignette: 0.75 },
+    who: ['wynn'],
+  },
+  // Close on his hands, then a rack up to his face.
+  steps: {
+    cam: { pos: [IVO_STEPS[0] + 0.95, 0.98, IVO_STEPS[2] + 0.5], look: [IVO_STEPS[0] + 0.34, 0.86, IVO_STEPS[2] + 0.04], fov: 32 },
+    to: { pos: [IVO_STEPS[0] + 0.95, 1.05, IVO_STEPS[2] + 0.5], look: [IVO_STEPS[0] + 0.12, 1.22, IVO_STEPS[2]], fov: 32 },
+    lens: { focus: [IVO_STEPS[0] + 0.32, 0.86, IVO_STEPS[2] + 0.02], range: 0.22, bokeh: 6, bloom: 0.7, vignette: 0.72 },
+    who: ['ivo'],
+  },
+  // Over Hollis's shoulder onto Tally; Tor soft at his block beyond her.
+  hollis: {
+    cam: { pos: [HOLLIS[0] - 0.62, 1.66, HOLLIS[2] + 0.38], look: [TALLY_EDGE[0] + 0.45, 1.3, TALLY_EDGE[2] - 0.32], fov: 34 },
+    lens: { focus: [TALLY_EDGE[0], 1.4, TALLY_EDGE[2]], range: 0.6, bokeh: 5, bloom: 0.6, vignette: 0.72 },
+    who: ['hollis', 'tally', 'tor'],
+    extras: true,
+  },
+  // Night: the two of them on the long block, from the side, the bars of moonlight across them.
+  night: {
+    cam: { pos: [b2[0] + 1.75, 1.08, b2[2] + 2.25], look: [b2[0] - 0.02, 0.74, b2[2] + 0.42], fov: 36 },
+    lens: { focus: [b2[0], 0.85, b2[2] + 0.45], range: 1.0, bokeh: 3, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
+    who: ['tally', 'ivo'],
+  },
+  // Close on the hands: the knot pulled tight in the middle of the frame.
+  knot: {
+    cam: { pos: [b2[0] + 0.12, 1.0, b2[2] + 1.32], look: [b2[0] - 0.03, 0.58, b2[2] + 0.66], fov: 24 },
+    lens: { focus: [b2[0] - 0.03, 0.6, b2[2] + 0.66], range: 0.2, bokeh: 6, bloom: 1.0, bloomThreshold: 0.7, vignette: 0.8 },
+    who: ['tally', 'ivo'],
+  },
+  night2: {
+    cam: { pos: [b2[0] + 1.25, 1.06, b2[2] + 1.75], look: [b2[0] - 0.05, 0.8, b2[2] + 0.45], fov: 32 },
+    lens: { focus: [b2[0], 0.9, b2[2] + 0.46], range: 0.8, bokeh: 3.5, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
+    who: ['tally', 'ivo'],
+  },
+};
+
+// Sitting on a seat about knee height: thighs forward, shins down.
+const SIT: Pose = { legL: { fwd: 1.42, out: 0.08, bend: 1.45 }, legR: { fwd: 1.42, out: 0.08, bend: 1.45 } };
+
+/** The other sixteen tributes, keeping to the walls. Seeded, so they stand in the same place in every shot. */
+const EXTRAS: Extra[] = (() => {
+  const spots: [number, number, number, boolean][] = [
+    // x, z, facing, sitting against the wall
+    [-5.7, -1.1, Math.PI / 2, false],
+    [-6.0, -0.4, Math.PI / 2 + 0.4, false],
+    [-2.5, -4.25, 0, true],
+    [-1.7, -4.3, 0.2, false],
+    [2.9, -4.25, -0.3, false],
+    [3.5, -4.3, 0.1, true],
+    [6.2, 0.6, -Math.PI / 2, false],
+    [6.3, 1.5, -Math.PI / 2 - 0.3, false],
+    [6.15, 3.5, -Math.PI / 2 + 0.5, true],
+    [4.7, 4.25, Math.PI, false],
+    [-3.1, 4.3, Math.PI + 0.2, false],
+    [-2.3, 4.35, Math.PI - 0.3, true],
+    [2.9, 0.3, -Math.PI / 2 + 0.2, false],
+    [-0.4, -1.3, 0.8, false],
+    [-6.2, 4.5, Math.PI * 0.75, true],
+    [0.6, 4.3, Math.PI, false],
+  ];
+  return spots.map(([x, z, facing, sits], i) => ({
+    at: [x, 0, z] as V3,
+    facing,
+    heightCm: 150 + Math.round(((i * 37) % 41) + ((i * 13) % 7)),
+    shade: 0.3 + ((i * 7) % 5) * 0.06,
+    pose: sits
+      ? { lean: -0.12, legL: { fwd: 1.45, out: 0.15, bend: 1.35 }, legR: { fwd: 1.45, out: 0.12, bend: 1.3 }, armL: { fwd: 0.9, bend: 0.9 }, armR: { fwd: 0.9, bend: 0.9 } }
+      : i % 3 === 0
+        ? ARMS_FOLDED
+        : { side: ((i % 4) - 1.5) * 0.03, head: { pitch: 0.12 } },
+    id: 300 + i,
+  }));
+})();
+
+export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }> = ({ ctx, width, height }) => {
+  const { shot, t, dur, frame: f } = ctx;
+  const viewKey = setting<string>(shot, 'view', 'high');
+  const view = VIEWS[viewKey] ?? VIEWS.high;
+  const night = setting<string>(shot, 'time', 'day') === 'night';
+  const cam = camAt(shot.cam ?? (view.to ? { from: view.cam, to: view.to } : undefined), t / dur, view.cam);
+  const lens = lensAt(shot.lens, t / dur, view.lens);
+  const keys = shot.act ?? {};
+  const cues = (shot.cues ?? []).map((c) => (typeof c.at === 'number' ? c.at : 0));
+
+  // ---------------------------------------------------------------- the cast, by day and by night
+  const actors: Record<string, { who: string; a: Actor; extra?: Partial<FigureProps> }> = {};
+  if (!night) {
+    // Tor kneels, his ear tipped to the stone. One knuckle knocks, then he listens.
+    const knock = pulses(t, cues.length ? [cues[0] + 0.02] : [0.15], 0.06);
+    actors.tor = {
+      who: 'tor-ashlar',
+      a: actAs(
+        'tor-ashlar',
+        {
+          mark: TOR,
+          facing: 0,
+          breath: 0.6,
+          free: ['armR', 'legL', 'legR', 'head', 'lean'],
+          pose: {
+            lean: 0.3,
+            head: { pitch: 0.42, roll: 0.3, yaw: 0.1 },
+            legL: { fwd: 1.5, out: 0.1, bend: 1.55 },
+            legR: { fwd: -0.05, out: 0.06, bend: 1.62 },
+            armR: { fwd: 0.95 + knock * 0.12, out: 0.1, bend: 0.55 - knock * 0.25 },
+            armL: { fwd: 0.35, out: 0.12, bend: 0.9 },
+            brows: { lift: -0.35, furrow: 0.45 },
+          },
+          hold: {},
+        },
+        keys.tor,
+        ctx,
+      ),
+    };
+    actors.tally =
+      viewKey === 'hollis'
+        ? {
+            who: 'tally-brenn',
+            a: actAs(
+              'tally-brenn',
+              {
+                mark: TALLY_EDGE,
+                facing: Math.PI / 2 + 0.25,
+                breath: 1.1,
+                free: ['armR'],
+                pose: {
+                  head: { pitch: 0.05, yaw: -0.15 },
+                  // Two fingers tapping her thigh: counting.
+                  armR: { fwd: 0.05, out: 0.12, bend: 0.3 + 0.18 * pulses(t, [0.4, 0.8, 1.2, 1.6, 2.0, 2.4, 2.8], 0.07) },
+                  brows: { inner: 0.25, lift: 0.1 },
+                },
+                hold: {},
+              },
+              keys.tally,
+              ctx,
+            ),
+          }
+        : {
+            who: 'tally-brenn',
+            a: actAs(
+              'tally-brenn',
+              {
+                mark: TALLY_BLOCK,
+                facing: yawTo(TALLY_BLOCK, TOR),
+                breath: 1.0,
+                free: ['armL', 'armR'],
+                pose: {
+                  crouch: 0.62,
+                  lean: 0.12,
+                  head: { pitch: -0.05 },
+                  armL: { fwd: 0.75, out: 0.15, bend: 1.0 },
+                  armR: { fwd: 0.7, out: 0.12, bend: 1.05 },
+                  brows: { lift: 0.25, inner: 0.15 },
+                },
+                hold: {},
+              },
+              keys.tally,
+              ctx,
+            ),
+          };
+    actors.cameo = {
+      who: 'cameo-vane',
+      a: actAs(
+        'cameo-vane',
+        {
+          mark: CAMEO,
+          facing: Math.PI / 2,
+          breath: 0.8,
+          free: ['armL', 'armR'],
+          pose: {
+            // Both hands at her collar, setting it straight; chin up to the stone.
+            head: { pitch: -0.12, yaw: 0.05 + 0.06 * Math.sin(t * 1.4) },
+            armL: { fwd: 1.05, out: 0.35, bend: 2.35, twist: 0.5 },
+            armR: { fwd: 1.0, out: 0.32, bend: 2.3 + 0.08 * Math.sin(t * 3), twist: 0.5 },
+            brows: { lift: 0.2, outer: 0.1 },
+          },
+          hold: {},
+        },
+        keys.cameo,
+        ctx,
+      ),
+    };
+    // Ansel on the bench, the blade across his knees, the whetstone drawn down it.
+    const stroke = (() => {
+      const s = cues.filter((_, i) => (shot.cues ?? [])[i]?.sound === 'whet');
+      const at = s.length ? s : [0.2, 1.25];
+      let u = 0;
+      for (const a of at) if (t >= a && t < a + 0.75) u = (t - a) / 0.75;
+      return Math.sin(Math.PI * u);
+    })();
+    actors.ansel = {
+      who: 'ansel-kerf',
+      a: actAs(
+        'ansel-kerf',
+        {
+          mark: ANSEL,
+          facing: 0,
+          breath: 0.7,
+          free: ['armL', 'armR', 'legL', 'legR', 'lean', 'head'],
+          pose: {
+            ...SIT,
+            lean: 0.38,
+            head: { pitch: 0.55, roll: -0.05 },
+            armL: { fwd: 0.55, out: 0.25, bend: 1.15, twist: 0.5 },
+            armR: { fwd: 0.6 + stroke * 0.35, out: -0.05 - stroke * 0.25, bend: 1.4 - stroke * 0.5, twist: 0.5 },
+            brows: { lift: -0.1, inner: 0.05 },
+          },
+          hold: { L: 'blade', R: 'whet' },
+        },
+        keys.ansel,
+        ctx,
+      ),
+    };
+    // Davin against the back wall, shaking until Merle's two clicks; then still.
+    const clickTimes = cues.filter((_, i) => (shot.cues ?? [])[i]?.sound === 'click');
+    const settle = clickTimes.length ? Math.min(1, Math.max(0, (t - clickTimes[clickTimes.length - 1]) / 0.8)) : 0;
+    const shake = (1 - settle) * (viewKey === 'merle' ? 1 : 0.4);
+    const tremor = Math.sin(f * 2.7) * 0.5 + Math.sin(f * 4.3 + 1) * 0.5;
+    actors.davin = {
+      who: 'davin-strake',
+      a: actAs(
+        'davin-strake',
+        {
+          mark: DAVIN,
+          facing: 0.15,
+          breath: 1.6 - settle * 0.8,
+          free: ['armL', 'armR', 'legL', 'legR', 'lean', 'head'],
+          pose: {
+            lean: -0.05,
+            head: { pitch: 0.35 - settle * 0.15, roll: tremor * 0.03 * shake, yaw: -0.25 * settle },
+            shoulders: { raise: 0.012 * (1 - settle) + tremor * 0.002 * shake, fwd: 0.012 },
+            legL: { fwd: 1.6, out: 0.12, bend: 1.9 },
+            legR: { fwd: 1.6, out: 0.1, bend: 1.95 },
+            armL: { fwd: 1.05, out: 0.1, bend: 1.35, twist: 0.7 },
+            armR: { fwd: 1.05, out: 0.1, bend: 1.35, twist: 0.7 },
+            brows: { inner: 0.6 - settle * 0.3, lift: 0.15 },
+          },
+          hold: {},
+        },
+        keys.davin,
+        ctx,
+      ),
+    };
+    const nod = pulses(t, clickTimes.length ? clickTimes : [], 0.1);
+    actors.merle = {
+      who: 'merle-fold',
+      a: actAs(
+        'merle-fold',
+        {
+          mark: MERLE,
+          facing: yawTo(MERLE, DAVIN) + 0.2,
+          breath: 0.8,
+          free: ['armL', 'armR', 'legL', 'legR', 'lean'],
+          pose: {
+            lean: 0.18,
+            head: { pitch: 0.12 + nod * 0.08, roll: 0.1 },
+            legL: { fwd: 1.45, out: 0.12, bend: 1.55 },
+            legR: { fwd: -0.08, out: 0.08, bend: 1.62 },
+            armL: { fwd: 0.95, out: 0.05, bend: 0.5 },
+            armR: { fwd: 0.4, out: 0.15, bend: 0.8 },
+            brows: { inner: 0.1, lift: 0.1 },
+          },
+          hold: {},
+        },
+        keys.merle,
+        ctx,
+      ),
+    };
+    // Wynn crouched in the corner, her chin up to the grating: two notes, then listening.
+    const whistleAt = cues.find((_, i) => (shot.cues ?? [])[i]?.sound === 'whistle2') ?? 0.4;
+    const listening = Math.min(1, Math.max(0, (t - whistleAt - 0.7) / 0.6));
+    actors.wynn = {
+      who: 'wynn-davey',
+      a: actAs(
+        'wynn-davey',
+        {
+          mark: WYNN,
+          facing: -Math.PI / 4 + 0.15,
+          breath: 1.1,
+          free: ['head'],
+          pose: {
+            crouch: 0.35,
+            head: { pitch: -0.5 + listening * 0.2, yaw: listening * 0.35, roll: listening * 0.28 },
+            brows: { lift: 0.3 + listening * 0.2, inner: 0.2 },
+          },
+          hold: {},
+        },
+        keys.wynn,
+        ctx,
+      ),
+    };
+    // Ivo on the steps: his hands tie and loose a knot without his looking; he watches Tally.
+    const tie = Math.sin(t * 2 * Math.PI * 0.9);
+    actors.ivo = {
+      who: 'ivo-sett',
+      a: actAs(
+        'ivo-sett',
+        {
+          mark: IVO_STEPS,
+          facing: Math.PI / 2,
+          breath: 1.0,
+          free: ['armL', 'armR', 'legL', 'legR', 'head'],
+          pose: {
+            ...SIT,
+            lean: 0.1,
+            head: { pitch: -0.02, yaw: 0.42, roll: -0.06 },
+            armL: { fwd: 0.85, out: 0.1 + tie * 0.04, bend: 1.55, twist: 0.9 },
+            armR: { fwd: 0.85, out: 0.1 - tie * 0.04, bend: 1.6 + tie * 0.12, twist: 0.95 },
+            brows: { lift: 0.1, asym: 0.2 },
+          },
+          hold: { R: 'thread' },
+        },
+        keys.ivo,
+        ctx,
+      ),
+    };
+    actors.hollis = {
+      who: 'hollis-vale',
+      a: actAs(
+        'hollis-vale',
+        {
+          mark: HOLLIS,
+          facing: Math.PI / 2 - 0.1,
+          breath: 0.7,
+          free: ['armR'],
+          pose: {
+            head: { pitch: 0.06, yaw: 0.08 },
+            // His thumb across his fingertips, feeling for current.
+            armR: { fwd: 0.25, out: 0.18, bend: 0.75 + 0.05 * Math.sin(t * 5) },
+            brows: { lift: -0.05 },
+          },
+          hold: {},
+        },
+        keys.hollis,
+        ctx,
+      ),
+    };
+  } else {
+    // Night. Tally alone on the long block, forearms on her knees; Ivo sits down beside her.
+    actors.tally = {
+      who: 'tally-brenn',
+      a: actAs(
+        'tally-brenn',
+        {
+          mark: SEAT_T,
+          facing: 0.05,
+          breath: 0.9,
+          free: ['armL', 'armR', 'legL', 'legR', 'lean'],
+          pose: {
+            ...SIT,
+            lean: 0.3,
+            head: { pitch: 0.3 },
+            armL: { fwd: 0.9, out: 0.08, bend: 1.0, twist: 0.6 },
+            armR: { fwd: 0.9, out: 0.08, bend: 1.05, twist: 0.6 },
+            brows: { inner: 0.2 },
+          },
+          hold: {},
+        },
+        keys.tally,
+        ctx,
+      ),
+    };
+    actors.ivo = {
+      who: 'ivo-sett',
+      a: actAs(
+        'ivo-sett',
+        {
+          mark: SEAT_I,
+          facing: -0.12,
+          breath: 1.0,
+          free: ['armL', 'armR', 'legL', 'legR', 'lean'],
+          pose: {
+            ...SIT,
+            lean: 0.18,
+            head: { pitch: 0.12, yaw: 0.35 },
+            armL: { fwd: 0.8, out: 0.1, bend: 1.3, twist: 0.8 },
+            armR: { fwd: 0.8, out: 0.1, bend: 1.35, twist: 0.8 },
+            brows: { lift: 0.15 },
+          },
+          hold: {},
+        },
+        keys.ivo,
+        ctx,
+      ),
+    };
+  }
+
+  const kit = (who: string) => {
+    const k = kitFor(ctx, who);
+    // The knot is tied during the close-up: it is on her wrist from the moment he pulls it tight.
+    const tiedAt = setting<number | null>(shot, 'tiedAt', null);
+    if (who === 'tally-brenn' && tiedAt !== null && t < tiedAt) return { without: [...k.without, 'knot-left'], plus: k.plus.filter((x) => x !== 'knot-left') };
+    return k;
+  };
+  const fig = (slot: string, extra: Partial<FigureProps> = {}) => {
+    const c = actors[slot];
+    if (!c) return null;
+    const { a } = c;
+    return <Figure key={slot} who={c.who} at={a.mark} facing={a.facing} pose={a.pose} breath={a.breath} hold={a.hold} free={a.free} {...kit(c.who)} glow={night ? 0.2 : 0.16} {...c.extra} {...extra} />;
+  };
+
+  const L = night ? MOON : SUN;
+  const lp = Math.hypot(...L);
+  const lightPos: V3 = [(L[0] / lp) * 22, (L[1] / lp) * 22, (L[2] / lp) * 22];
+  const shown = (setting<string[] | null>(shot, 'who', null) ?? view.who).filter((s) => actors[s]);
+
+  return (
+    <Stage
+      width={width}
+      height={height}
+      background={night ? '#07080B' : '#3A3936'}
+      fog={night ? { color: '#0E1116', density: 0.05 } : { color: '#5C5A55', density: 0.035 }}
+      exposure={night ? 1.25 : 1.05}
+      cam={cam}
+      lens={lens}
+    >
+      {night ? (
+        <Sky horizon="#141A24" zenith="#05060A" ground="#07080A" glow="#5D6E8A" glowDir={[MOON[0] / lp, MOON[1] / lp, MOON[2] / lp]} glowSize={0.25} env={0.35} />
+      ) : (
+        <Sky horizon="#8A867C" zenith="#C8C3B6" ground="#26241F" glow="#E8E1CF" glowDir={[SUN[0] / lp, SUN[1] / lp, SUN[2] / lp]} glowSize={0.4} env={0.55} />
+      )}
+      <hemisphereLight args={night ? ['#26303F', '#060608', 0.22] : ['#9A968B', '#26231F', 0.55]} />
+      <directionalLight
+        position={lightPos}
+        intensity={night ? 1.25 : 2.7}
+        color={night ? '#A9BBD6' : '#E8E1D0'}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
+        shadow-camera-near={2}
+        shadow-camera-far={50}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+      />
+      {/* A lamp over the door at the top of the steps: the only other light in the pit. */}
+      <pointLight position={[-YARD.halfX + 0.7, 3.95, 3.2]} intensity={night ? 1.6 : 0.8} distance={7} decay={2} color="#D9C7A4" />
+      <Yard mirror={shown.includes('cameo') && viewKey === 'pillar' ? fig('cameo') : null} />
+      {shown.map((s) => fig(s))}
+      {view.extras && !night ? <Crowd people={EXTRAS} glow={0.1} seed={23} /> : null}
+      <Motes box={[-6, 0.3, -4.5, 6, 5.5, 4.5]} count={night ? 90 : 220} frame={f} seed={night ? 52 : 51} size={0.012} opacity={night ? 0.35 : 0.5} fall={0.0003} color={night ? '#B9C6DA' : '#EAE3D2'} />
+    </Stage>
+  );
+};

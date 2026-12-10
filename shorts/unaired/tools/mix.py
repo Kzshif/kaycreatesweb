@@ -51,12 +51,14 @@ LIB = UNAIRED / "sound"
 # Each place's bed, by scene key. A shot can name another with set.amb.
 AMB = {"square": "amb-square", "goodbye": "amb-room", "platform": "amb-platform", "card": "amb-archive", "end": "amb-archive",
        "index": "amb-archive", "record": "amb-archive", "static": None, "prairie": "amb-prairie", "hall": "amb-hall", "capitol": "amb-capitol",
-       "archive": "amb-archive", "tour": "amb-tour"}
+       "archive": "amb-archive", "tour": "amb-tour", "yard": "amb-yard", "corridor": "amb-capitol", "glassroom": "amb-capitol",
+       "interview": "amb-hall", "torroom": "amb-quarters"}
 # How far each bed sits under the dialogue in the gaps, and under speech (dB).
 AMB_GAPS, AMB_UNDER = -10.0, -20.0
 DRONE_GAPS, DRONE_UNDER = -10.0, -20.0
 # The voice in its place: (reverb seconds, wet mix). The narrator is close and dry, in the archive.
-ROOM = {"square": (0.9, 0.09), "goodbye": (0.45, 0.12), "platform": (0.7, 0.1), "card": (0.25, 0.04), "end": (0.25, 0.04)}
+ROOM = {"square": (0.9, 0.09), "goodbye": (0.45, 0.12), "platform": (0.7, 0.1), "card": (0.25, 0.04), "end": (0.25, 0.04),
+        "yard": (1.6, 0.16), "corridor": (0.9, 0.1), "glassroom": (0.6, 0.08), "interview": (1.2, 0.1), "torroom": (0.4, 0.06)}
 # The drone's chords (Hz). Before the turn: an open fifth with a ninth worrying at it. After: the
 # sixth chord, warmer and sadder. The end card: D minor, under the archive's D-F-E-A.
 CHORDS = {"before": [73.42, 110.0, 164.81], "after": [58.27, 87.31, 146.83], "end": [73.42, 110.0, 174.61]}
@@ -226,7 +228,9 @@ def main(outdir):
     for ln in tl["lines"]:
         x, sr = sf.read(str(outdir / "voice" / f"{ln['id']}.wav"), dtype="float32")
         assert sr == SR, f"{ln['id']}: {sr} Hz"
-        scene = scene_at(ln["start"])["scene"]
+        ts = scene_at(ln["start"])
+        # A shot can hear its lines in another room (a voice from the yard over the file card).
+        scene = (script["shots"][ts["index"]].get("set") or {}).get("room", ts["scene"])
         if ln.get("fx") == "pa":
             x = fx_pa(x)
         elif ln.get("fx") == "radio":

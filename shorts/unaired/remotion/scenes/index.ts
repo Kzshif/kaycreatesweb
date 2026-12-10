@@ -8,6 +8,11 @@ import { PlatformScene } from './PlatformScene';
 import { PrairieScene } from './PrairieScene';
 import { SquareScene } from './SquareScene';
 import { TourScene } from './TourScene';
+import { YardScene } from './YardScene';
+import { CorridorScene } from './CorridorScene';
+import { GlassScene } from './GlassScene';
+import { InterviewScene } from './InterviewScene';
+import { TorRoomScene } from './TorRoomScene';
 import type { PlatedScene } from './plated';
 
 export type SceneProps = { ctx: ShotCtx; width: number; height: number };
@@ -19,4 +24,9 @@ export const SCENES: Record<PlatedScene, React.FC<SceneProps>> = {
   archive: ArchiveScene,
   prairie: PrairieScene,
   tour: TourScene,
+  yard: YardScene,
+  corridor: CorridorScene,
+  glassroom: GlassScene,
+  interview: InterviewScene,
+  torroom: TorRoomScene,
 };

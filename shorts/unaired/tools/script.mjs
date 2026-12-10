@@ -154,7 +154,7 @@ export async function lint(sc, ctx) {
   }
 
   // Continuity: kit that comes and goes names real shots.
-  for (const c of sc.continuity ?? []) if (!shotIds.has(c.from)) E.push(where(`continuity for ${c.who} names shot ${c.from}, which does not exist`));
+  for (const c of sc.continuity ?? []) if (c.from !== 'never' && !shotIds.has(c.from)) E.push(where(`continuity for ${c.who} names shot ${c.from}, which does not exist`));
   return { errors: E, warnings: W };
 }
 

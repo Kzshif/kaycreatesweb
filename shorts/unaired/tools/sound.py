@@ -349,6 +349,138 @@ def applause():
     return norm(reverb(x * adsr(n, 0.25, 0.4, 0.8, 1.2), 1.8, 0.35, 142, 4500))
 
 
+def knock1():
+    """One knuckle on a cut block of stone: dense and short, a little ring in the stone."""
+    k = t_(0.5)
+    x = np.sin(2 * np.pi * 150 * k) * np.exp(-k / 0.02) * 0.9
+    x += filt(rng(132).standard_normal(len(k)), "band", [350, 1800], 2) * np.exp(-k / 0.006) * 0.7
+    x += np.sin(2 * np.pi * 820 * k) * np.exp(-k / 0.035) * 0.12
+    return norm(reverb(x, 1.3, 0.22, 133, 2600))
+
+
+def whet():
+    """A whetstone drawn once down a blade: a rasp that rises and falls, the steel ringing after."""
+    r = rng(151)
+    n = int(1.1 * SR)
+    k = np.arange(n) / SR
+    stroke = np.clip(k / 0.62, 0, 1)
+    env = np.sin(np.pi * stroke) ** 0.8 * (k < 0.62)
+    centre = 2600 + 1800 * stroke  # the stone moves toward the tip
+    rasp = np.zeros(n)
+    noise = r.standard_normal(n)
+    for a, b in ((0, n // 3), (n // 3, 2 * n // 3), (2 * n // 3, n)):
+        f = float(np.mean(centre[a:b]))
+        rasp[a:b] = filt(noise, "band", [f * 0.6, min(f * 1.7, 20000)], 2)[a:b]
+    grit = (r.random(n) < 0.02) * r.standard_normal(n) * 0.6
+    ring = sum(np.sin(2 * np.pi * f * k) * np.exp(-np.maximum(0, k - 0.6) / d) * (k > 0.6) for f, d in ((2310, 0.25), (3720, 0.16), (5130, 0.1))) * 0.05
+    return norm(reverb((rasp + grit) * env + ring, 0.9, 0.18, 152, 6000))
+
+
+def click():
+    """A soft click of the tongue, the way you settle a calf."""
+    k = t_(0.25)
+    x = np.sin(2 * np.pi * 1150 * k) * np.exp(-k / 0.007) + 0.5 * np.sin(2 * np.pi * 2350 * k) * np.exp(-k / 0.004)
+    x += filt(rng(161).standard_normal(len(k)), "band", [600, 4000], 2) * np.exp(-k / 0.002) * 0.4
+    return norm(reverb(x, 0.6, 0.12, 162, 5000))
+
+
+def whistle2():
+    """Two soft whistled notes, falling, the way miners find each other in the dark; the stone sends
+    them back late."""
+    r = rng(171)
+    out = np.zeros(int(3.6 * SR))
+    for at, f, d in ((0.0, 1175.0, 0.34), (0.42, 880.0, 0.5)):
+        k = t_(d)
+        vib = 1 + 0.006 * np.sin(2 * np.pi * 5.2 * k)
+        ph = 2 * np.pi * np.cumsum(f * vib) / SR
+        e = adsr(len(k), 0.04, 0.05, 0.85, 0.12)
+        tone = np.sin(ph) * e + filt(r.standard_normal(len(k)), "band", [f * 0.8, f * 1.3], 2) * e * 0.08
+        place(out, tone, at)
+    echo = np.zeros_like(out)
+    place(echo, filt(out, "low", 2400)[: len(out) - int(0.62 * SR)] * 0.28, 0.62)
+    return norm(reverb(out + echo, 2.4, 0.42, 172, 3800))
+
+
+def stylus():
+    """A silver stylus clicked once: press and release, small and dry."""
+    k = t_(0.12)
+    out = np.zeros(len(k))
+    for i, at in enumerate((0.0, 0.014)):
+        m = t_(0.05)
+        x = filt(rng(181 + i).standard_normal(len(m)), "band", [3000, 9000], 2) * np.exp(-m / 0.0015)
+        x += np.sin(2 * np.pi * 4200 * m) * np.exp(-m / 0.012) * (0.35 if i == 0 else 0.2)
+        place(out, x * (1.0 if i == 0 else 0.6), at)
+    return norm(out)
+
+
+def thread():
+    """A thread drawn through the fingers, then pulled tight."""
+    r = rng(191)
+    n = int(0.9 * SR)
+    k = np.arange(n) / SR
+    draw = filt(r.standard_normal(n), "band", [1500, 6500], 2) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * k)) * np.clip(k / 0.05, 0, 1) * (k < 0.62) * 0.5
+    snap_t = k - 0.66
+    snap = (np.sin(2 * np.pi * 190 * snap_t) * np.exp(-snap_t / 0.03) * 0.5 + filt(r.standard_normal(n), "high", 2500, 2) * np.exp(-snap_t / 0.003)) * (snap_t > 0)
+    return norm(reverb(draw + snap, 0.4, 0.1, 192, 6000))
+
+
+def hum_m():
+    """A young man humming low over his work, hardly aware of it."""
+    t = t_(2.4)
+    f0 = 112 * (1 + 0.004 * np.sin(2 * np.pi * 4.6 * t)) * (1 - 0.015 * t / t[-1])
+    ph = 2 * np.pi * np.cumsum(f0) / SR
+    x = sum(np.sin(k * ph) / k ** 1.5 for k in range(1, 12))
+    x = filt(x, "low", 700, 2) + 0.3 * filt(x, "band", [220, 300], 2)
+    return norm(x * adsr(len(t), 0.25, 0.3, 0.8, 0.7) * 0.8)
+
+
+def drips(n, seed, rate, t60=2.2):
+    """Water dripping somewhere in stone: a chirp now and then, a long way off."""
+    r = rng(seed)
+    x = np.zeros(n)
+    t = 0.3
+    while t < n / SR - 0.2:
+        k = t_(0.03)
+        f = r.uniform(1400, 2600)
+        place(x, np.sin(2 * np.pi * np.cumsum(f * (1 - 0.5 * k / k[-1])) / SR) * np.exp(-k / 0.008) * r.uniform(0.4, 1.0), t)
+        t += r.exponential(1 / rate) + 0.25
+    return reverb(x, t60, 0.65, seed + 1, 3000)
+
+
+def amb_yard():
+    """The yard by day: a high, hollow stone pit; air moving through the grating; water dripping."""
+    n = int(21.5 * SR)
+    t = np.arange(n) / SR
+    air = filt(rng(281).standard_normal(n), "band", [180, 1600], 2) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.05 * t))
+    city = filt(rng(282).standard_normal(n), "low", 110, 2) * 1.6
+    scuffs = np.zeros(n)
+    r = rng(283)
+    for _ in range(6):
+        i = int(r.integers(0, n - 6000))
+        k = np.arange(6000)
+        scuffs[i:i + 6000] += filt(r.standard_normal(6000), "band", [300, 2500], 2) * np.exp(-k / 900) * r.uniform(0.05, 0.12)
+    x = air * 0.45 + city * 0.5 + reverb(scuffs, 1.8, 0.5, 284, 2500)[:n] + drips(n, 285, 0.45)[:n] * 0.5
+    return norm(loopable(x), 0.6)
+
+
+def amb_yard_night():
+    """The yard at night: the drip, and now and then traffic far above the grating."""
+    n = int(21.5 * SR)
+    t = np.arange(n) / SR
+    swells = sum(np.exp(-((t - c) / 2.2) ** 2) for c in (3.0, 9.5, 15.5, 19.0))
+    traffic = filt(rng(291).standard_normal(n), "band", [60, 500], 2) * (0.25 + swells)
+    x = traffic * 0.45 + drips(n, 292, 0.3, 2.6)[:n] * 0.6 + brown(n, 293) * 0.08
+    return norm(loopable(x), 0.5)
+
+
+def amb_quarters():
+    """A tribute's room at night: sealed, the air handling, the city a long way down."""
+    n = int(21.5 * SR)
+    t = np.arange(n) / SR
+    x = brown(n, 301) * 0.2 + filt(rng(302).standard_normal(n), "low", 160, 2) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.04 * t)) + filt(rng(303).standard_normal(n), "band", [300, 900], 2) * 0.05
+    return norm(loopable(x), 0.45)
+
+
 # Ambiences: 20 s, loopable.
 
 def amb_square():
@@ -440,6 +572,16 @@ LIBRARY = {
     "amb-tour": (amb_tour, "Ambience: a winter square, cold wind, a crowd held quiet. Loops."),
     "amb-hall": (amb_hall, "Ambience: a large hall, an audience settling. Loops."),
     "amb-capitol": (amb_capitol, "Ambience: a sealed glass room high over a city. Loops."),
+    "knock1": (knock1, "One knuckle on a cut block of stone."),
+    "whet": (whet, "A whetstone drawn once down a blade."),
+    "click": (click, "A soft click of the tongue."),
+    "whistle2": (whistle2, "Two soft whistled notes, falling, and their echo."),
+    "stylus": (stylus, "A silver stylus clicked once."),
+    "thread": (thread, "A thread drawn through fingers, pulled tight."),
+    "hum-m": (hum_m, "A young man humming low over his work."),
+    "amb-yard": (amb_yard, "Ambience: a stone pit by day, air through a grating, water dripping. Loops."),
+    "amb-yard-night": (amb_yard_night, "Ambience: the stone pit at night, a drip, traffic far above. Loops."),
+    "amb-quarters": (amb_quarters, "Ambience: a sealed room at night, the city far below. Loops."),
 }
 
 

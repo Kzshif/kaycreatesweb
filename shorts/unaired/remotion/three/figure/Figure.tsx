@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { C, districtHex, mix } from '../../kit/tokens';
 import { hash } from '../../kit/noise';
 import { add, layer, len, norm, Pose, qRot, scale, solve, sub, V, type Brows, type Skeleton } from './rig';
-import { look as getLook, type Look } from './looks';
+import { look as getLook, type Kit, type Look } from './looks';
 import { CameraPos } from '../Stage';
 
 // Shared unit geometry: every tube and ball is one of these, scaled. No geometry is rebuilt per frame.
@@ -69,7 +69,7 @@ const Strand: React.FC<{ pts: V[]; r: number; mat: Mat; seg?: number; shadow?: b
   );
 };
 
-type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat; apron: Mat };
+type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat; apron: Mat; violet: Mat; silver: Mat };
 
 const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
   useMemo(() => {
@@ -88,7 +88,12 @@ const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
     // Real metal for close-ups: worn brass that takes its colour from the district light on it.
     const brass = new THREE.MeshStandardMaterial({ color: mix('#7C735F', accentHex, 0.4), roughness: 0.3, metalness: 0.88, emissive: new THREE.Color(accentHex), emissiveIntensity: 0.12 });
     const apron = new THREE.MeshStandardMaterial({ color: mix('#7A776F', accentHex, 0.12), roughness: 1, side: THREE.DoubleSide });
-    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal, scarf, brass, apron };
+    // District 8's dye: Ivo's thread, whoever wears it.
+    const v = districtHex('8');
+    const violet = new THREE.MeshStandardMaterial({ color: v, roughness: 0.5, emissive: new THREE.Color(v), emissiveIntensity: 1.7, toneMapped: false });
+    // Polished Capitol silver: takes the room's light and keeps a little of its own.
+    const silver = new THREE.MeshStandardMaterial({ color: '#C9CBD0', roughness: 0.2, metalness: 0.92, emissive: new THREE.Color('#C9CBD0'), emissiveIntensity: 0.22 });
+    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal, scarf, brass, apron, violet, silver };
   }, [lk, glow, accentHex]);
 
 // ------------------------------------------------------------------ the face: brows only
@@ -343,6 +348,18 @@ const HeldProp: React.FC<{ what: Held; at: V; H: number; r: number; mats: Mats; 
       return (
         <Strand pts={[at, [at[0] + H * 0.006, at[1] - H * 0.03, at[2] + H * 0.004], [at[0] - H * 0.004, at[1] - H * 0.06, at[2]]]} r={r * 0.14} mat={mats.accent} seg={10} shadow={false} />
       );
+    case 'blade': {
+      // A yard blade, held by the grip, laid back along the forearm and out across the knees.
+      const tip: V = [at[0] + H * 0.28 * side, at[1] - H * 0.02, at[2] + H * 0.05];
+      return (
+        <>
+          <Tube a={[at[0] - H * 0.03 * side, at[1], at[2]]} b={at} r={r * 0.7} mat={mats.dark} />
+          <mesh geometry={BOX} material={mats.metal} position={[(at[0] + tip[0]) / 2, (at[1] + tip[1]) / 2, (at[2] + tip[2]) / 2]} quaternion={quatTo(sub(tip, at)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2)))} scale={[H * 0.016, len(sub(tip, at)), H * 0.003]} castShadow />
+        </>
+      );
+    }
+    case 'whet': // a whetstone, palm-sized
+      return <mesh geometry={BOX} material={mats.dark} position={[at[0], at[1] - r * 0.4, at[2] + r * 0.6]} scale={[H * 0.04, H * 0.012, H * 0.018]} castShadow />;
     case 'stylus': {
       const tip: V = [at[0] + H * 0.01 * side, at[1] + H * 0.06, at[2] + H * 0.024];
       return (
@@ -375,6 +392,8 @@ export type FigureProps = {
   shadows?: boolean;
   /** Kit left off for this shot (Tally before she takes the key). */
   without?: string[];
+  /** Kit worn for this shot that the figure book does not give them (the knot Ivo ties on Tally). */
+  plus?: string[];
   /** Something in a hand for this shot. */
   hold?: { R?: Held; L?: Held };
   /** Turn of a held key around its cord, in the figure's frame (to show its face to the camera). */
@@ -392,11 +411,12 @@ const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const BROW_ELEVATION = 0.5;
 
 /** Props a hand can hold. */
-export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus';
+export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus' | 'blade' | 'whet';
 
-export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0, pose, glow = 0.14, breath = 1, cord, shadows = true, without, hold, holdYaw, brass, free, line = 1 }) => {
+export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0, pose, glow = 0.14, breath = 1, cord, shadows = true, without, plus, hold, holdYaw, brass, free, line = 1 }) => {
   const frame = useCurrentFrame();
-  const base = getLook(who);
+  const book = getLook(who);
+  const base = plus?.length ? { ...book, kit: [...book.kit, ...(plus.filter((k) => !book.kit.includes(k as Kit)) as Kit[])] } : book;
   const lk = without?.length ? { ...base, kit: base.kit.filter((k) => !without.includes(k)) } : base;
   const accentHex = who === 'archivist' && cord ? districtHex(cord.district) : lk.district === 'Capitol' ? C.parchment : districtHex(lk.district);
   const mats = useMats(lk, glow, accentHex);
@@ -616,6 +636,58 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
       {lk.kit.includes('ruff') ? <Ruff at={add(sk.j.neck, scale(sub(sk.j.neckTop, sk.j.neck), 0.55))} q={chestQ} hr={hr} light={mats.paper} shade={mats.hair} shadows={shadows} /> : null}
 
       {lk.kit.includes('card-case') ? <mesh geometry={BOX} material={mats.dark} position={add(sk.j.handL, [0, 0, r * 1.2])} quaternion={chestQ} scale={[H * 0.04, H * 0.055, H * 0.008]} castShadow={shadows} /> : null}
+
+      {lk.kit.includes('collar-high') ? (
+        // Aemilia's collar: stiff, standing up to the jaw, open a little at the throat.
+        <group position={add(sk.j.neck, scale(sub(sk.j.neckTop, sk.j.neck), 0.3))} quaternion={quatTo(sub(sk.j.neckTop, sk.j.neck))}>
+          <mesh material={mats.scarf} castShadow={shadows} receiveShadow>
+            <cylinderGeometry args={[hr * 0.62, hr * 0.5, hr * 0.95, 16, 1, true, 0.32, Math.PI * 2 - 0.64]} />
+          </mesh>
+        </group>
+      ) : null}
+
+      {lk.kit.includes('scarf-long') ? (
+        // Aurelian's scarf: wound twice, high round the throat, one long end down the front.
+        <>
+          {[0, 1].map((i) => (
+            <mesh key={i} material={mats.dark} position={add(sk.j.neck, qRot(sk.chestQ, [0, hr * (0.1 + i * 0.24), 0]))} quaternion={chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)))} castShadow={shadows}>
+              <torusGeometry args={[hr * (0.54 - i * 0.05), hr * 0.17, 8, 18]} />
+            </mesh>
+          ))}
+          <Strand pts={[inChest([hr * 0.24, hr * 0.06, hr * 0.5]), inChest([hr * 0.32, -hr * 1.2, hr * 0.66]), inChest([hr * 0.28, -hr * 2.5, hr * 0.68]), inChest([hr * 0.24, -hr * 3.5, hr * 0.6])]} r={hr * 0.12} mat={mats.dark} shadow={shadows} />
+        </>
+      ) : null}
+
+      {lk.kit.includes('shears') ? (
+        // Silver shears on a fine chain, hanging at the breastbone: the Capitol's tailor of the Games.
+        <>
+          <Strand pts={[inChest([-hr * 0.4, hr * 0.12, hr * 0.32]), inChest([-hr * 0.34, -hr * 0.9, hr * 0.62]), inChest([-hr * 0.16, -hr * 1.7, hr * 0.68])]} r={r * 0.14} mat={mats.silver} seg={10} shadow={false} />
+          <group position={inChest([-hr * 0.16, -hr * 1.8, hr * 0.7])} quaternion={chestQ}>
+            {[-1, 1].map((k) => (
+              <React.Fragment key={k}>
+                <mesh material={mats.silver} position={[k * hr * 0.035, -hr * 0.4, 0]} rotation={[0, 0, Math.PI + k * 0.07]} scale={[1, 1, 0.3]} castShadow={shadows}>
+                  <coneGeometry args={[hr * 0.055, hr * 0.66, 4]} />
+                </mesh>
+                <mesh material={mats.silver} position={[k * hr * 0.09, hr * 0.02, 0]}>
+                  <torusGeometry args={[hr * 0.085, hr * 0.022, 6, 14]} />
+                </mesh>
+              </React.Fragment>
+            ))}
+          </group>
+        </>
+      ) : null}
+
+      {lk.kit.includes('knot-left') ? (
+        // One violet thread from Ivo's hank, knotted round her left wrist: two loose ends.
+        <group position={add(sk.j.elbowL, scale(sub(sk.j.handL, sk.j.elbowL), 0.86))} quaternion={quatTo(sub(sk.j.handL, sk.j.elbowL))}>
+          <mesh material={mats.violet} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[r * 1.45, r * 0.2, 6, 20]} />
+          </mesh>
+          <mesh geometry={BALL} material={mats.violet} position={[r * 1.5, 0, 0]} scale={r * 0.38} />
+          <Tube a={[r * 1.6, 0, 0]} b={[r * 2.4, -r * 1.2, r * 0.35]} r={r * 0.13} mat={mats.violet} shadow={false} />
+          <Tube a={[r * 1.6, 0, 0]} b={[r * 2.5, -r * 0.7, -r * 0.45]} r={r * 0.13} mat={mats.violet} shadow={false} />
+        </group>
+      ) : null}
 
       {coat ? (
         <Coat sk={sk} tone={mats.cloth} to={lk.coat?.to ?? 0.6} rolled={lk.id === 'davin-strake'} shadows={shadows} />

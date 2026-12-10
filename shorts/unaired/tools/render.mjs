@@ -63,7 +63,9 @@ export async function getBundle({ log = () => {} } = {}) {
   return bundled;
 }
 
-export const cores = () => Math.max(1, Math.min(os.cpus().length, 8));
+// How many frames render at once. UNAIRED_CONCURRENCY overrides it (SwiftShader already spreads one tab over
+// several cores, so fewer tabs than cores can be faster).
+export const cores = () => Number(process.env.UNAIRED_CONCURRENCY) || Math.max(1, Math.min(os.cpus().length, 8));
 
 let browser = null;
 export const getBrowser = async () => {
