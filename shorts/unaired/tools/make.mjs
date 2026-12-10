@@ -157,7 +157,7 @@ export const stages = {
     const first = sc.shots[0];
     if (!['card', 'record', 'index'].includes(first.scene) && !(firstLine && firstLine.start <= 2) && !tl.cues.some((c) => c.sound === 'cannon' && c.t <= 2))
       problems.push('nothing hooks in the first 2 seconds');
-    for (const s of tl.shots) if (s.end - s.start > 6.5 && !sc.shots[s.index].turn) problems.push(`${s.id} holds ${(s.end - s.start).toFixed(1)}s: cut or move the camera`);
+    for (const s of tl.shots) if (s.end - s.start > 6.5 && !sc.shots[s.index].turn && !sc.shots[s.index].cam?.to) problems.push(`${s.id} holds ${(s.end - s.start).toFixed(1)}s: cut or move the camera`);
     for (const p of problems) console.log(`  warn  ${p}`);
     return { seconds: tl.seconds.toFixed(1), problems: problems.join('; ') };
   },

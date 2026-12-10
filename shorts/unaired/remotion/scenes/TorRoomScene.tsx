@@ -73,10 +73,12 @@ const cityTexture = (() => {
 const WindowLight: React.FC = () => {
   const ref = useRef<THREE.SpotLight>(null);
   useLayoutEffect(() => {
-    ref.current!.target.position.set(-0.6, 0, 0.6);
+    // Aimed at Tor through the window opening (the ray crosses the glass at x ~0.3, y ~1.55), so the
+    // city's light lies across him at the wall and the room stays dark around him.
+    ref.current!.target.position.set(TOR[0] + 0.12, 0.9, TOR[2] + 0.15);
     ref.current!.target.updateMatrixWorld();
   });
-  return <spotLight ref={ref} position={[WIN.x + 0.6, 2.4, -D / 2 - 2.2]} angle={0.55} penumbra={0.6} intensity={38} distance={10} decay={2} color="#9FB0C6" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />;
+  return <spotLight ref={ref} position={[WIN.x + 2.05, 2.4, -D / 2 - 2.2]} angle={0.5} penumbra={0.6} intensity={60} distance={12} decay={2} color="#9FB0C6" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />;
 };
 
 export const TorRoomScene: React.FC<{ ctx: ShotCtx; width: number; height: number }> = ({ ctx, width, height }) => {

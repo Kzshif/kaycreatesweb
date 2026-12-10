@@ -36,6 +36,8 @@ const TALLY_EDGE: V3 = [-4.22, 0, 1.52];
 // By night, on the long block: Tally at its left end, Ivo a little apart from her.
 const SEAT_T: V3 = [b2[0] - 0.42, 0, b2[2] + 0.46];
 const SEAT_I: V3 = [b2[0] + 0.36, 0, b2[2] + 0.48];
+// Where the knot sits on Tally's offered wrist in the knot close-up (rig.solve of her offer pose below).
+const KNOT: V3 = [2.01, 0.667, 3.302];
 
 const yawTo = (from: V3, to: V3) => Math.atan2(to[0] - from[0], to[2] - from[2]);
 
@@ -46,11 +48,13 @@ const MOON: V3 = [-0.36, 1, -0.3];
 type View = { cam: Cam; to?: Cam; lens: Lens; who: string[]; extras?: boolean };
 
 const VIEWS: Record<string, View> = {
-  // Low along the top of Tor's block, over Tally's shoulder, creeping toward his hand.
+  // A 9:16 frame is narrow: at fov 30 it sees only ~0.3 m across per metre of distance. Every view
+  // stands back far enough to hold its subject whole, and nobody stands between the lens and them.
+  // Three-quarter front on Tor from his right, over the near corner of his block, creeping in.
   block: {
-    cam: { pos: [b1[0] + 0.5, 0.86, b1[2] + 1.42], look: [TOR[0] + 0.05, 0.74, TOR[2] + 0.2], fov: 38 },
-    to: { pos: [b1[0] + 0.38, 0.82, b1[2] + 1.12], look: [TOR[0] + 0.05, 0.74, TOR[2] + 0.22], fov: 34 },
-    lens: { focus: [TOR[0] + 0.02, 0.8, TOR[2] + 0.35], range: 0.7, bokeh: 4, bloom: 0.7, vignette: 0.7 },
+    cam: { pos: [b1[0] - 1.78, 1.05, b1[2] + 1.09], look: [TOR[0], 0.95, TOR[2] + 0.23], fov: 30 },
+    to: { pos: [b1[0] - 1.58, 1.03, b1[2] + 0.89], look: [TOR[0], 0.95, TOR[2] + 0.25], fov: 28 },
+    lens: { focus: [TOR[0] + 0.02, 1.08, TOR[2] + 0.18], range: 0.8, bokeh: 3.5, bloom: 0.7, vignette: 0.7 },
     who: ['tor', 'tally', 'cameo', 'ansel'],
     extras: true,
   },
@@ -62,23 +66,25 @@ const VIEWS: Record<string, View> = {
     who: ['tor', 'tally', 'cameo', 'ansel', 'merle', 'davin', 'wynn', 'ivo'],
     extras: true,
   },
-  // Locked off on the pillar: Cameo soft at the edge of the frame, her reflection sharp in the stone.
+  // From behind Cameo's left shoulder onto the mirror face: her back soft at the frame's left edge,
+  // her reflection sharp in the stone.
   pillar: {
-    cam: { pos: [CAMEO[0] - 0.8, 1.6, CAMEO[2] + 1.02], look: [mirrorX + 0.12, 1.5, PILLAR.z - 0.12], fov: 30 },
-    lens: { focus: [2 * mirrorX - CAMEO[0], 1.55, CAMEO[2]], range: 0.3, bokeh: 6, bloom: 0.6, vignette: 0.7 },
+    cam: { pos: [CAMEO[0] - 1.49, 1.55, CAMEO[2] + 1.36], look: [mirrorX - 0.01, 1.5, CAMEO[2] - 0.02], fov: 30 },
+    lens: { focus: [2 * mirrorX - CAMEO[0], 1.55, CAMEO[2]], range: 0.5, bokeh: 4, bloom: 0.8, vignette: 0.75 },
     who: ['cameo'],
   },
-  // Side on to the bench, a slow push along the blade.
+  // Three-quarter front from his left: the blade and stone in his lap, his face above them; a slow push.
   bench: {
-    cam: { pos: [ANSEL[0] + 1.55, 0.98, ANSEL[2] + 0.55], look: [ANSEL[0] + 0.05, 0.66, ANSEL[2] + 0.1], fov: 32 },
-    to: { pos: [ANSEL[0] + 1.18, 0.92, ANSEL[2] + 0.42], look: [ANSEL[0] + 0.05, 0.64, ANSEL[2] + 0.12], fov: 30 },
-    lens: { focus: [ANSEL[0] + 0.1, 0.62, ANSEL[2] + 0.2], range: 0.5, bokeh: 4, bloom: 0.6, vignette: 0.72 },
+    // He leans over the blade, so his head is ~0.3 m forward of his seat: aim between head and hands.
+    cam: { pos: [ANSEL[0] + 1.49, 1.1, ANSEL[2] + 2.47], look: [ANSEL[0], 0.95, ANSEL[2] + 0.34], fov: 30 },
+    to: { pos: [ANSEL[0] + 1.26, 1.07, ANSEL[2] + 2.14], look: [ANSEL[0], 0.95, ANSEL[2] + 0.34], fov: 28 },
+    lens: { focus: [ANSEL[0] + 0.05, 0.8, ANSEL[2] + 0.26], range: 0.8, bokeh: 3.5, bloom: 0.7, vignette: 0.7 },
     who: ['ansel'],
   },
-  // At their height, still.
+  // At their height, still, far enough back to hold the two of them: Merle kneeling, Davin hugging his knees.
   merle: {
-    cam: { pos: [DAVIN[0] + 0.18, 0.7, DAVIN[2] + 1.85], look: [DAVIN[0] + 0.28, 0.48, DAVIN[2] + 0.05], fov: 36 },
-    lens: { focus: [DAVIN[0] + 0.25, 0.55, DAVIN[2] + 0.1], range: 0.7, bokeh: 3, bloom: 0.6, vignette: 0.72 },
+    cam: { pos: [DAVIN[0] + 0.4, 0.85, DAVIN[2] + 2.73], look: [DAVIN[0] + 0.3, 0.6, DAVIN[2] + 0.13], fov: 36 },
+    lens: { focus: [DAVIN[0] + 0.28, 0.6, DAVIN[2] + 0.13], range: 1.0, bokeh: 3, bloom: 0.7, vignette: 0.7 },
     who: ['merle', 'davin'],
   },
   // Low, from across the corner: she is small in it, the two walls rising over her.
@@ -87,35 +93,38 @@ const VIEWS: Record<string, View> = {
     lens: { focus: [WYNN[0], 0.6, WYNN[2]], range: 1.2, bokeh: 2.5, bloom: 0.6, vignette: 0.75 },
     who: ['wynn'],
   },
-  // Close on his hands, then a rack up to his face.
+  // Front-left of him, out in the yard: his hands at work on the thread, then a drift up to his face.
   steps: {
-    cam: { pos: [IVO_STEPS[0] + 0.95, 0.98, IVO_STEPS[2] + 0.5], look: [IVO_STEPS[0] + 0.34, 0.86, IVO_STEPS[2] + 0.04], fov: 32 },
-    to: { pos: [IVO_STEPS[0] + 0.95, 1.05, IVO_STEPS[2] + 0.5], look: [IVO_STEPS[0] + 0.12, 1.22, IVO_STEPS[2]], fov: 32 },
-    lens: { focus: [IVO_STEPS[0] + 0.32, 0.86, IVO_STEPS[2] + 0.02], range: 0.22, bokeh: 6, bloom: 0.7, vignette: 0.72 },
+    cam: { pos: [IVO_STEPS[0] + 1.81, 1.15, IVO_STEPS[2] + 0.7], look: [IVO_STEPS[0] + 0.06, 1.15, IVO_STEPS[2]], fov: 30 },
+    to: { pos: [IVO_STEPS[0] + 1.61, 1.18, IVO_STEPS[2] + 0.62], look: [IVO_STEPS[0] + 0.05, 1.25, IVO_STEPS[2]], fov: 28 },
+    lens: { focus: [IVO_STEPS[0] + 0.06, 1.1, IVO_STEPS[2]], range: 0.8, bokeh: 3.5, bloom: 0.7, vignette: 0.7 },
     who: ['ivo'],
   },
-  // Over Hollis's shoulder onto Tally; Tor soft at his block beyond her.
+  // From the yard, two faces stacked: Tally sharp in front, Hollis soft over her right shoulder, speaking.
   hollis: {
-    cam: { pos: [HOLLIS[0] - 0.62, 1.66, HOLLIS[2] + 0.38], look: [TALLY_EDGE[0] + 0.45, 1.3, TALLY_EDGE[2] - 0.32], fov: 34 },
-    lens: { focus: [TALLY_EDGE[0], 1.4, TALLY_EDGE[2]], range: 0.6, bokeh: 5, bloom: 0.6, vignette: 0.72 },
+    cam: { pos: [TALLY_EDGE[0] + 1.82, 1.45, TALLY_EDGE[2] - 0.32], look: [TALLY_EDGE[0] - 0.319, 1.42, TALLY_EDGE[2] + 0.193], fov: 34 },
+    lens: { focus: [TALLY_EDGE[0], 1.45, TALLY_EDGE[2]], range: 0.6, bokeh: 3.5, bloom: 0.7, vignette: 0.7 },
     who: ['hollis', 'tally', 'tor'],
     extras: true,
   },
-  // Night: the two of them on the long block, from the side, the bars of moonlight across them.
+  // Night: from Ivo's end of the block, 60 degrees off their front, so he is near and she is just beyond
+  // him. s12 sets its own push in; this is the view's resting place.
   night: {
-    cam: { pos: [b2[0] + 1.75, 1.08, b2[2] + 2.25], look: [b2[0] - 0.02, 0.74, b2[2] + 0.42], fov: 36 },
-    lens: { focus: [b2[0], 0.85, b2[2] + 0.45], range: 1.0, bokeh: 3, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
+    cam: { pos: [b2[0] + 2.74, 1.12, b2[2] + 2.07], look: [b2[0] - 0.03, 0.85, b2[2] + 0.47], fov: 36 },
+    lens: { focus: [b2[0] + 0.2, 0.95, b2[2] + 0.5], range: 1.0, bokeh: 3, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
     who: ['tally', 'ivo'],
   },
-  // Close on the hands: the knot pulled tight in the middle of the frame.
+  // Close on the hands: her offered wrist, his two hands at it, the knot pulled tight in the frame's middle.
   knot: {
-    cam: { pos: [b2[0] + 0.12, 1.0, b2[2] + 1.32], look: [b2[0] - 0.03, 0.58, b2[2] + 0.66], fov: 24 },
-    lens: { focus: [b2[0] - 0.03, 0.6, b2[2] + 0.66], range: 0.2, bokeh: 6, bloom: 1.0, bloomThreshold: 0.7, vignette: 0.8 },
+    cam: { pos: [KNOT[0] - 0.444, KNOT[1] + 0.431, KNOT[2] + 1.199], look: KNOT, fov: 30 },
+    lens: { focus: KNOT, range: 0.25, bokeh: 5, bloom: 1.0, bloomThreshold: 0.7, vignette: 0.8 },
     who: ['tally', 'ivo'],
   },
+  // The reverse: from her end of the block, 60 degrees off their front, so she is near and he is beyond.
   night2: {
-    cam: { pos: [b2[0] + 1.25, 1.06, b2[2] + 1.75], look: [b2[0] - 0.05, 0.8, b2[2] + 0.45], fov: 32 },
-    lens: { focus: [b2[0], 0.9, b2[2] + 0.46], range: 0.8, bokeh: 3.5, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
+    cam: { pos: [b2[0] - 2.28, 1.08, b2[2] + 1.77], look: [b2[0] - 0.03, 0.85, b2[2] + 0.47], fov: 34 },
+    to: { pos: [b2[0] - 1.95, 1.05, b2[2] + 1.58], look: [b2[0] - 0.05, 0.86, b2[2] + 0.47], fov: 32 },
+    lens: { focus: [SEAT_T[0] + 0.02, 1.0, SEAT_T[2] + 0.1], range: 1.0, bokeh: 3.5, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
     who: ['tally', 'ivo'],
   },
 };
@@ -421,7 +430,32 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
       ),
     };
   } else {
-    // Night. Tally alone on the long block, forearms on her knees; Ivo sits down beside her.
+    // Night. Tally on the long block, forearms on her knees; Ivo beside her (s12). In the knot close-up
+    // (s13) she offers her left wrist and his two hands work at it: a pull at tiedAt, then he lets go and
+    // she looks up at him. After it (s14) they sit turned toward each other. The offer and the reach are
+    // solved with rig.solve so his hands land on her wrist (within a centimetre) and on the knot.
+    const knotView = viewKey === 'knot';
+    const after = viewKey === 'night2';
+    const tieAt = setting<number>(shot, 'tiedAt', 1.3);
+    const k01 = (x: number) => Math.min(1, Math.max(0, x));
+    const ease = (x: number) => {
+      const c = k01(x);
+      return c * c * (3 - 2 * c);
+    };
+    const working = knotView ? ease((t - 0.1) / 0.3) * (1 - ease((t - tieAt) / 0.2)) : 0;
+    const wrap = Math.sin(t * Math.PI * 2 * 2.2) * working;
+    const pull = knotView ? pulses(t, [tieAt - 0.05], 0.12) : 0;
+    const letGo = knotView ? ease((t - tieAt - 0.5) / 1.1) : after ? 1 : 0;
+    const lookUp = knotView ? ease((t - 2.3) / 0.7) : after ? 1 : 0;
+    type L = { fwd: number; out: number; bend: number; twist: number };
+    const mixL = (x: L, y: L, u: number): L => ({ fwd: x.fwd + (y.fwd - x.fwd) * u, out: x.out + (y.out - x.out) * u, bend: x.bend + (y.bend - x.bend) * u, twist: x.twist + (y.twist - x.twist) * u });
+    const restTL: L = { fwd: 0.9, out: 0.08, bend: 1.0, twist: 0.6 };
+    const restTR: L = { fwd: 0.9, out: 0.08, bend: 1.05, twist: 0.6 };
+    const restIL: L = { fwd: 0.8, out: 0.1, bend: 1.3, twist: 0.8 };
+    const restIR: L = { fwd: 0.8, out: 0.1, bend: 1.35, twist: 0.8 };
+    const offer: L = { fwd: 0.95, out: 0.55, bend: 0.5, twist: 0 };
+    const reachIL: L = { fwd: 0.6 + wrap * 0.05, out: 0.25 + pull * 0.08, bend: 1.7 - wrap * 0.08, twist: 0 };
+    const reachIR: L = { fwd: 0.8 - wrap * 0.05, out: -0.35 - pull * 0.08, bend: 1.35 + wrap * 0.08, twist: 0.6 };
     actors.tally = {
       who: 'tally-brenn',
       a: actAs(
@@ -431,14 +465,23 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
           facing: 0.05,
           breath: 0.9,
           free: ['armL', 'armR', 'legL', 'legR', 'lean'],
-          pose: {
-            ...SIT,
-            lean: 0.3,
-            head: { pitch: 0.3 },
-            armL: { fwd: 0.9, out: 0.08, bend: 1.0, twist: 0.6 },
-            armR: { fwd: 0.9, out: 0.08, bend: 1.05, twist: 0.6 },
-            brows: { inner: 0.2 },
-          },
+          pose: knotView
+            ? {
+                ...SIT,
+                lean: 0.22,
+                head: { pitch: 0.45 - lookUp * 0.3, yaw: 0.25 + lookUp * 0.25 },
+                armL: offer,
+                armR: restTR,
+                brows: { inner: 0.2 + lookUp * 0.15, lift: lookUp * 0.2 },
+              }
+            : {
+                ...SIT,
+                lean: after ? 0.24 : 0.3,
+                head: after ? { pitch: 0.12, yaw: 0.42 } : { pitch: 0.3 },
+                armL: restTL,
+                armR: restTR,
+                brows: after ? { inner: 0.3, lift: 0.25 } : { inner: 0.2 },
+              },
           hold: {},
         },
         keys.tally,
@@ -451,23 +494,33 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
         'ivo-sett',
         {
           mark: SEAT_I,
-          facing: -0.12,
+          facing: knotView ? -1.0 : after ? -0.6 : -0.12,
           breath: 1.0,
           free: ['armL', 'armR', 'legL', 'legR', 'lean'],
-          pose: {
-            ...SIT,
-            lean: 0.18,
-            head: { pitch: 0.12, yaw: 0.35 },
-            armL: { fwd: 0.8, out: 0.1, bend: 1.3, twist: 0.8 },
-            armR: { fwd: 0.8, out: 0.1, bend: 1.35, twist: 0.8 },
-            brows: { lift: 0.15 },
-          },
+          pose: knotView
+            ? {
+                ...SIT,
+                lean: 0.5 - letGo * 0.22,
+                head: { pitch: 0.55 - lookUp * 0.3, yaw: 0 },
+                armL: mixL(reachIL, restIL, letGo),
+                armR: mixL(reachIR, restIR, letGo),
+                brows: { lift: 0.1, inner: 0.1 },
+              }
+            : {
+                ...SIT,
+                lean: after ? 0.25 : 0.18,
+                head: after ? { pitch: 0.15, yaw: -0.2 } : { pitch: 0.12, yaw: 0.35 },
+                armL: restIL,
+                armR: restIR,
+                brows: { lift: 0.15 },
+              },
           hold: {},
         },
         keys.ivo,
         ctx,
       ),
     };
+
   }
 
   const kit = (who: string) => {

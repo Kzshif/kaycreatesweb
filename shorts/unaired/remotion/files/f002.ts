@@ -170,8 +170,10 @@ export const F002: Script = {
         { at: 3.3, sound: 'step-stone', gain: -22, pan: 0.3 },
       ],
       cam: {
-        from: { pos: [0.62, 1.42, 2.7], look: [-0.62, 1.02, -2.3], fov: 36 },
-        to: { pos: [0.3, 1.4, 2.0], look: [-0.7, 1.02, -2.45], fov: 34 },
+        // Far down the hall's axis, so Tor and Aemilia sit left of centre and the two walkers recede on
+        // the right, the ash coat near the right edge, never in the middle.
+        from: { pos: [0.0, 1.5, 4.6], look: [-0.55, 1.2, -4.0], fov: 34 },
+        to: { pos: [0.0, 1.48, 3.9], look: [-0.5, 1.2, -4.0], fov: 32 },
       },
       set: { glint: 2.6 },
     },
@@ -201,6 +203,11 @@ export const F002: Script = {
         { id: 'l06', who: 'tally-brenn', text: 'I know.', after: 0.6, note: 'Short. Not unkind.' },
         { id: 'l07', who: 'ivo-sett', text: "Then she got sick. That's what the letter said.", after: 0.7, note: 'The brightness gone. "Letter" is the word that hurts.' },
       ],
+      // A slow push in across his three lines: the confession is the reason to come closer.
+      cam: {
+        from: { pos: [4.74, 1.12, 4.47], look: [1.97, 0.85, 2.87], fov: 36 },
+        to: { pos: [4.14, 1.05, 4.12], look: [1.97, 0.86, 2.87], fov: 34 },
+      },
       set: { view: 'night', time: 'night', amb: 'amb-yard-night' },
     },
     {

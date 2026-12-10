@@ -77,12 +77,14 @@ export const GlassScene: React.FC<{ ctx: ShotCtx; width: number; height: number 
   const severa = actAs(
     'severa-lusk',
     {
-      mark: [0.22, 0, ROOM.table.d / 2 + 0.28],
+      // Her right hand lands ~0.18 m to her right (+x): from here the stylus is over the bare terraces,
+      // just left of the cloth, and inside the narrow top-down frame.
+      mark: [-0.25, 0, ROOM.table.d / 2 + 0.28],
       facing: Math.PI,
       breath: 0.6,
       free: ['armR'],
       pose: {
-        lean: 0.22,
+        lean: 0.3,
         head: { pitch: 0.45, roll: 0.12 },
         armR: { fwd: 0.9 + reach * 0.45 - click * 0.1, out: 0.16, bend: 0.75 - reach * 0.35 + click * 0.12, twist: 0.3 },
       },

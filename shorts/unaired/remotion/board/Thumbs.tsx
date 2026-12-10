@@ -1,13 +1,17 @@
 // Every file's cover, each rendered from that Short's own 3D scene under the shared template.
 //   001 "The Count": the brass pump key on its cord in Margit's hand, from the goodbye room with a macro
 //   lens. One object, the district's yellow the only colour.
+//   002 "Chalk": the violet knot Ivo has just tied on Tally's wrist, at night in the yard. The square in
+//   the corner takes District 8's violet, the one colour in the frame.
 //   003 "The Empty Year": Ilse's left hand on the lectern in the snow, the violet cord at her wrist.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import type { Cam, V3 } from '../three/Stage';
 import type { Shot } from '../files/types';
+import { F002 } from '../files/f002';
 import { F003 } from '../files/f003';
 import { TourScene, WRIST } from '../scenes/TourScene';
+import { YardScene } from '../scenes/YardScene';
 import { Goodbye } from './Goodbye';
 import { Finish } from '../kit/finish';
 import { ThumbText, type ThumbLayout, type ThumbSpec } from '../kit/Thumb';
@@ -36,6 +40,27 @@ export const Thumb001: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout,
   </AbsoluteFill>
 );
 
+export const T002: ThumbSpec = { game: 23, file: 2, words: "Who's us?", stamp: 'UNAIRED', district: '8' };
+
+// The turn's own close-up (the yard's 'knot' view), a moment after the knot is pulled tight.
+export const Thumb002: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout, cam }) => {
+  const shot: Shot = {
+    id: 'cover', scene: 'yard', what: 'The cover.', camera: 'Close on the hands.',
+    ...(cam ? { cam: { from: cam } } : {}),
+    set: { view: 'knot', time: 'night', tiedAt: 1.3 },
+  };
+  const [w, h] = layout === 'tall' ? [1080, 1920] : [1280, 720];
+  const index = F002.shots.findIndex((x) => x.id === 's13');
+  return (
+    <AbsoluteFill>
+      <Finish grain={0.06} vignette={0.62} contrast={1.18}>
+        <YardScene ctx={{ sc: F002, shot, t: 2.2, dur: 4, lines: [], index, frame: 66 }} width={w} height={h} />
+      </Finish>
+      <ThumbText {...T002} layout={layout} />
+    </AbsoluteFill>
+  );
+};
+
 export const T003: ThumbSpec = { game: 17, file: 'FRAGMENT', words: 'Except the 17th', stamp: 'ERASED', district: '8' };
 
 // From the cord shot's own side (her left, above the lectern's edge), a little closer. Tall: the wrist
@@ -60,4 +85,4 @@ export const Thumb003: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout,
 };
 
 /** Every file's cover, by file number: the covers stage renders each at 1080x1920 and 1280x720. */
-export const COVERS: Record<string, React.FC<{ layout: ThumbLayout; cam?: Cam }>> = { '001': Thumb001, '003': Thumb003 };
+export const COVERS: Record<string, React.FC<{ layout: ThumbLayout; cam?: Cam }>> = { '001': Thumb001, '002': Thumb002, '003': Thumb003 };
