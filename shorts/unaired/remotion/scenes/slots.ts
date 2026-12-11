@@ -12,4 +12,7 @@ export const SLOTS: Record<string, string[]> = {
   interview: ['tor', 'aemilia'],
   torroom: ['tor'],
   quarry: ['tally', 'tor', 'ivo', 'cameo', 'ansel'],
+  night: ['tally', 'ivo', 'tor', 'wynn'],
+  daytwo: ['tally', 'ivo', 'tor', 'wynn', 'ansel', 'petra', 'cameo', 'orrin', 'skerry', 'ada', 'lina', 'archivist'],
+  tunnel: ['tally', 'ivo', 'tor', 'wynn', 'cameo', 'orrin', 'skerry', 'ada', 'lina'],
 };

@@ -14,6 +14,9 @@ export const PLATED = {
   interview: 'InterviewScene',
   torroom: 'TorRoomScene',
   quarry: 'QuarryScene',
+  night: 'NightScene',
+  daytwo: 'DayTwoScene',
+  tunnel: 'TunnelScene',
 } as const;
 export type PlatedScene = keyof typeof PLATED;
 export const isPlated = (scene: string): scene is PlatedScene => scene in PLATED;

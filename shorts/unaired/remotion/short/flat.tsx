@@ -2,12 +2,15 @@
 // archive desk, and the end card (the same card, stamped, with the open question typed in time with
 // the narrator and where the file continues). Inside a <Sequence>, so frame 0 is the cut.
 import React from 'react';
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Script, Shot } from '../files/types';
 import { atIn, type Timeline, type Word } from '../files/timing';
 import { FileCard } from '../kit/FileCard';
 import { C, SAFE, TYPE, districtHex, rgba } from '../kit/tokens';
 import { fitSize } from '../kit/measure';
+import { CanvasDraw } from '../kit/CanvasDraw';
+import { FACES, drawFace } from '../kit/faces';
+import { RecordText } from '../kit/RecordText';
 
 /** The archive desk under its lamp, out of focus: the ground every card lies on. */
 export const Desk: React.FC = () => (
@@ -18,6 +21,95 @@ export const Desk: React.FC = () => (
 );
 
 const num = (v: unknown, d: number) => (typeof v === 'number' ? v : d);
+
+// The print a face shrinks into, clipped over the card's free top-right corner (screen px), and the
+// face as it first strikes, full frame.
+const PRINT = { x: 606, y: 398, w: 200, h: 246, rot: 3.6, pad: 12, foot: 40 };
+const BIG = { cx: 540, cy: 790, r: 250 };
+const lerp = (a: number, b: number, w: number) => a + (b - a) * w;
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/**
+ * The hook a file can open on (shot.set.photo, a face key): the face as the arena cast it onto the
+ * fog, full frame, flickering in, its record typed under it. From shot.set.photoOut (frames) it shrinks
+ * into a print, which forms round it as it lands on the card. `bare` keeps only the record line.
+ */
+const PhotoHook: React.FC<{ face: string; out: number; bare?: boolean }> = ({ face, out, bare }) => {
+  const f = useCurrentFrame();
+  const spec = FACES[face];
+  if (!spec) return null;
+  const hex = districtHex(spec.district);
+  const u = Easing.inOut(Easing.cubic)(clamp01((f - out) / 22));
+  const strike = (f - 2) / 30;
+  const flick = strike < 0 ? 0 : strike < 0.05 ? 0.7 : strike < 0.09 ? 0.12 : Math.min(1, 0.55 + (strike - 0.09) * 3);
+  const recordAlpha = flick * interpolate(f, [out - 2, out + 8], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const surname = spec.name.split(' ').slice(-1)[0];
+  return (
+    <>
+      {bare ? null : (
+        <CanvasDraw
+          width={1080}
+          height={1920}
+          draw={(ctx, frame) => {
+            const k = clamp01((u - 0.5) / 0.5);
+            const pcx = PRINT.x + PRINT.w / 2;
+            const pcy = PRINT.y + PRINT.h / 2;
+            const inner = { x: PRINT.x + PRINT.pad, y: PRINT.y + PRINT.pad, w: PRINT.w - PRINT.pad * 2, h: PRINT.h - PRINT.pad - PRINT.foot };
+            ctx.save();
+            ctx.translate(pcx, pcy);
+            ctx.rotate((PRINT.rot * u * Math.PI) / 180);
+            ctx.translate(-pcx, -pcy);
+            if (k > 0) {
+              // The print: card-stock border with a shadow, the dark photo inside, a caption at the foot.
+              ctx.save();
+              ctx.globalAlpha = k;
+              ctx.shadowColor = 'rgba(0,0,0,0.6)';
+              ctx.shadowBlur = 22;
+              ctx.shadowOffsetY = 10;
+              ctx.fillStyle = '#E6DECA';
+              ctx.fillRect(PRINT.x, PRINT.y, PRINT.w, PRINT.h);
+              ctx.shadowColor = 'transparent';
+              ctx.fillStyle = '#0A0A0D';
+              ctx.fillRect(inner.x, inner.y, inner.w, inner.h);
+              ctx.fillStyle = 'rgba(28,27,26,0.82)';
+              ctx.font = `700 15px "${TYPE.record}"`;
+              ctx.textAlign = 'center';
+              ctx.fillText(`${surname}, ${spec.name[0]}. · D${spec.district}`, pcx, PRINT.y + PRINT.h - 15);
+              ctx.restore();
+            }
+            // The face, clipped down to the photo as the print forms round it.
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(lerp(-200, inner.x, k), lerp(-200, inner.y, k), lerp(1480, inner.w, k), lerp(2320, inner.h, k));
+            ctx.clip();
+            drawFace(ctx, spec, lerp(BIG.cx, pcx, u), lerp(BIG.cy, inner.y + inner.h * 0.5, u), lerp(BIG.r, 62, u), { hex, frame, alpha: flick, glow: true, damage: true });
+            ctx.restore();
+            if (k > 0.6) {
+              // A paperclip over the top edge.
+              ctx.save();
+              ctx.globalAlpha = (k - 0.6) / 0.4;
+              ctx.strokeStyle = '#9A9BA1';
+              ctx.lineWidth = 3.5;
+              ctx.lineCap = 'round';
+              const x0 = PRINT.x + 34;
+              ctx.beginPath();
+              ctx.moveTo(x0, PRINT.y + 54);
+              ctx.lineTo(x0, PRINT.y - 22);
+              ctx.arc(x0 + 11, PRINT.y - 22, 11, Math.PI, 0);
+              ctx.lineTo(x0 + 22, PRINT.y + 40);
+              ctx.arc(x0 + 14, PRINT.y + 40, 8, 0, Math.PI);
+              ctx.lineTo(x0 + 6, PRINT.y - 12);
+              ctx.stroke();
+              ctx.restore();
+            }
+            ctx.restore();
+          }}
+        />
+      )}
+      <RecordText face={face} since={(f - 6) / 30} y={1150} size={38} alpha={recordAlpha} />
+    </>
+  );
+};
 
 /** The opening card: it lands, the bar over the name burns away, the stamp comes down. */
 /** `bare` leaves the desk out: the words-only render the button-zone check reads. */
@@ -40,6 +132,7 @@ export const CardShot: React.FC<{ sc: Script; shot: Shot; frames: number; bare?:
           burnLen={num(shot.set?.burnLen, 34)}
           stampAt={num(shot.set?.stampAt, 52)}
         />
+        {typeof shot.set?.photo === 'string' ? <PhotoHook face={shot.set.photo} out={num(shot.set?.photoOut, 40)} bare={bare} /> : null}
       </AbsoluteFill>
     </AbsoluteFill>
   );

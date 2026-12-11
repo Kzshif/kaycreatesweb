@@ -34,6 +34,12 @@ def pick(role_id):
     if private.exists():
         for r in json.loads(private.read_text()).get("roles", []):
             roles[r["id"]] = r
+    # Two characters must never share a voice, whoever changed a pick.
+    seen = {}
+    for r in roles.values():
+        for name in r["candidates"][r["pick"]]["mix"]:
+            if seen.setdefault(name, r["id"]) != r["id"]:
+                sys.exit(f"voices/casting.json: {seen[name]} and {r['id']} both pick {name}; pick another voice for one of them")
     r = roles[role_id]
     return r["candidates"][r["pick"]]
 

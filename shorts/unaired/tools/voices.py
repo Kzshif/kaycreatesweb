@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The Unaired Games: voice casting with Kokoro (local, Apache-2.0; no account or key).
 
-  voices.py samples   render every candidate in voices/casting.json, then check each clip:
-                      Whisper must hear the line as written, and its pitch is measured so the
-                      chosen voices can be told apart
-  voices.py reel      build the casting reel, a 1080x1920 MP4 to choose from
+  voices.py samples [role...]   render every candidate in voices/casting.json (or only these roles'),
+                                then check each clip: Whisper must hear the line as written, and its
+                                pitch is measured so the chosen voices can be told apart
+  voices.py reel [role...]      build the casting reel, a 1080x1920 MP4 to choose from (for a role cast
+                                later, a reel of only its candidates)
 
 Run with the project's Python from shorts/:  .venv/bin/python unaired/tools/voices.py samples
 Output goes to unaired/output/voice-casting/ (never stored in git).
@@ -224,25 +225,49 @@ def accent_problems(c):
     return out
 
 
-def cmd_samples():
+def picked_voices(c):
+    """Every stock voice a role has picked, by voice name."""
+    return {name: r["id"] for r in c["roles"] for name in r["candidates"][r["pick"]]["mix"]}
+
+
+def cast_problems(c, casting_now=None):
+    """Picked voices must stay distinct: no two roles pick the same stock voice, and a role being cast is
+    never offered a voice another role has picked. (The first casting offered every voice to one role only;
+    a role cast later may be offered a voice an earlier role was offered but did not pick. If a pick is
+    changed later onto a voice someone else has picked, the voice stage refuses to render: voice.py.)"""
+    problems, picked = accent_problems(c), {}
+    for r in c["roles"]:
+        for name in r["candidates"][r["pick"]]["mix"]:
+            if picked.setdefault(name, r["id"]) != r["id"]:
+                problems.append(f"{name} is picked by both {picked[name]} and {r['id']}")
+    for r in c["roles"]:
+        if casting_now is not None and r["id"] not in casting_now:
+            continue
+        for letter, cand in r["candidates"].items():
+            for name in cand["mix"]:
+                if picked.get(name, r["id"]) != r["id"]:
+                    problems.append(f"{r['id']} {letter} offers {name}, which {picked[name]} has picked")
+    return problems
+
+
+def cmd_samples(only=()):
     from faster_whisper import WhisperModel
     from kokoro_onnx import Kokoro
 
     c = casting()
-    problems, used = accent_problems(c), {}
-    for role in c["roles"]:
-        for cand in role["candidates"].values():
-            for name in cand["mix"]:
-                if used.setdefault(name, role["id"]) != role["id"]:
-                    problems.append(f"{name} is offered for both {used[name]} and {role['id']}")
+    problems = cast_problems(c, set(only) if only else None)
     if problems:
         sys.exit("casting.json:\n" + "\n".join(f"  - {p}" for p in problems))
+    roles = [r for r in c["roles"] if not only or r["id"] in only]
+    if only and len(roles) != len(set(only)):
+        sys.exit(f"casting.json has no role {sorted(set(only) - {r['id'] for r in roles})}")
     CLIPS.mkdir(parents=True, exist_ok=True)
     k = Kokoro(str(KOKORO / "kokoro-v1.0.onnx"), str(KOKORO / "voices-v1.0.bin"))
     asr = WhisperModel(str(WHISPER), device="cpu", compute_type="int8")
     names = invented_names()
-    report = []
-    for role in c["roles"]:
+    report_path = OUT / "report.json"
+    report = [r for r in json.loads(report_path.read_text()) if r["role"] not in {x["id"] for x in roles}] if report_path.exists() else []
+    for role in roles:
         text = " ".join(role["lines"])
         for letter, cand in role["candidates"].items():
             dst = CLIPS / f"{role['id']}-{letter}.wav"
@@ -264,7 +289,9 @@ def cmd_samples():
             flag = f"  <-- {', '.join(row['misheard'])}" if wrong else ""
             print(f"{role['id']:<14} {letter} {row['voice']:<12} {row['lang']}  {row['seconds']:>5}s  "
                   f"f0 {row['f0_hz']!s:>6} Hz  {row['lufs']} LUFS  heard: {heard}{flag}")
-    (OUT / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    order = [r["id"] for r in c["roles"]]
+    report.sort(key=lambda r: (order.index(r["role"]) if r["role"] in order else len(order), r["letter"]))
+    report_path.write_text(json.dumps(report, indent=2) + "\n")
 
 
 # ---------------------------------------------------------------- the reel
@@ -329,13 +356,13 @@ def new_card():
     return img, ImageDraw.Draw(img)
 
 
-def intro_card(c, path):
+def intro_card(roles, path):
     img, d = new_card()
     header(d, "")
     centred(d, 640, "Voice casting", font("fraunces", 600, 120), INK)
     d.rectangle([(W - 160) / 2, 820, (W + 160) / 2, 826], fill=tone(200))
-    n = len(c["roles"])
-    centred(d, 880, f"{n} roles · three stock voices each", font("dm-mono", 400, 38), INK)
+    n = len(roles)
+    centred(d, 880, f"{n} role{'s' if n != 1 else ''} · three stock voices each", font("dm-mono", 400, 38), INK)
     for k, ln in enumerate(["Every clip is levelled to -14 LUFS,", "so no voice wins by being louder."]):
         centred(d, 980 + 58 * k, ln, font("dm-sans", 400, 40), tone(215))
     centred(d, 1180, "Kokoro-82M · Apache-2.0 · stock voices only", font("dm-mono", 400, 28), tone(120))
@@ -390,27 +417,28 @@ def cand_card(role, letter, cand, i, n, path, measured=None):
     img.save(path)
 
 
-def ballot_card(c, path):
+def ballot_card(roles, path):
     img, d = new_card()
     header(d, "")
     centred(d, 330, "Reply with one letter", font("fraunces", 600, 76), INK)
-    centred(d, 425, "for each role", font("fraunces", 600, 76), INK)
+    centred(d, 425, "for each role" if len(roles) != 1 else "", font("fraunces", 600, 76), INK)
     row_f, abc_f = font("dm-sans", 500, 42), font("dm-mono", 500, 40)
     y = 600
-    for role in c["roles"]:
+    for role in roles:
         d.ellipse([150, y + 16, 170, y + 36], fill=hexrgb(role["colour"]))
         d.text((196, y), role["name"], font=row_f, fill=INK)
         abc = "A   B   C"
         d.text((930 - d.textlength(abc, font=abc_f), y + 2), abc, font=abc_f, fill=tone(190))
         d.line([196, y + 66, 930, y + 66], fill=tone(40), width=1)
         y += 86
-    centred(d, y + 50, "e.g. “Narrator B, Tally A, Tor C …”", font("dm-mono", 400, 30), tone(150))
+    example = ", ".join(f"{r['name'].replace('The ', '').split()[0]} {'BAC'[i % 3]}" for i, r in enumerate(roles[:3]))
+    centred(d, y + 50, f"e.g. “{example}{' …' if len(roles) > 3 else ''}”", font("dm-mono", 400, 30), tone(150))
     img.save(path)
 
 
-def cmd_reel():
+def cmd_reel(only=()):
     c = casting()
-    roles = c["roles"]
+    roles = [r for r in c["roles"] if not only or r["id"] in only]
     cards = OUT / "cards"
     cards.mkdir(parents=True, exist_ok=True)
     sr = 48000
@@ -425,7 +453,7 @@ def cmd_reel():
 
     report = OUT / "report.json"
     measured = {(r["role"], r["letter"]): r["f0_hz"] for r in json.loads(report.read_text())} if report.exists() else {}
-    intro_card(c, cards / "00-intro.png")
+    intro_card(roles, cards / "00-intro.png")
     still(cards / "00-intro.png", 3.0)
     for i, role in enumerate(roles, 1):
         rc = cards / f"{i:02d}-{role['id']}.png"
@@ -445,7 +473,7 @@ def cmd_reel():
             audio.append(x)
             silence(tail)
             segments.append((cc, lead + len(x) / sr + tail))
-    ballot_card(c, cards / "99-ballot.png")
+    ballot_card(roles, cards / "99-ballot.png")
     still(cards / "99-ballot.png", 6.0)
     track = np.concatenate(audio)
     with tempfile.TemporaryDirectory() as dtmp:
@@ -454,7 +482,7 @@ def cmd_reel():
         lst = Path(dtmp) / "cards.txt"
         body = "".join(f"file '{p}'\nduration {s:.3f}\n" for p, s in segments)
         lst.write_text(body + f"file '{segments[-1][0]}'\n")
-        out = OUT / "voice-casting.mp4"
+        out = OUT / ("voice-casting.mp4" if not only else f"voice-casting-{'-'.join(r['id'] for r in roles)}.mp4")
         subprocess.run([
             "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(wav),
             "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
@@ -466,8 +494,8 @@ def cmd_reel():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "samples":
-        cmd_samples()
+        cmd_samples(sys.argv[2:])
     elif cmd == "reel":
-        cmd_reel()
+        cmd_reel(sys.argv[2:])
     else:
         sys.exit(__doc__)

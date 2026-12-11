@@ -477,14 +477,19 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
         <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow} arch={lk.arch ?? 1} split={!!lk.split} mat={mats.ink} pitch={p.head?.pitch ?? 0} base={browBase} />
         {lk.kit.includes('hood') ? null : <Hair kind={lk.hair} r={hr} mats={mats} frame={frame} />}
         {lk.kit.includes('coal-cheeks') ? (
+          // Coal dust: two flat smears low on one cheek only, lying on the skin. Never round dots and
+          // never a matched pair: under the brows, two dark spots would read as eyes.
           <>
-            {[
-              [0.46, -0.22, 0.86],
-              [0.56, -0.3, 0.78],
-              [-0.5, -0.26, 0.83],
-            ].map((q, i) => (
-              <mesh key={i} geometry={BALL} material={mats.dark} position={scale(norm(q as V), hr * 1.0)} scale={hr * 0.07} />
-            ))}
+            {(
+              [
+                [0.52, -0.5, 0.69, 0.13, -0.3],
+                [0.6, -0.6, 0.53, 0.085, -0.45],
+              ] as const
+            ).map(([x, y, z, len, roll], i) => {
+              const n = new THREE.Vector3(x, y, z).normalize();
+              const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll));
+              return <mesh key={i} geometry={BALL} material={mats.dark} position={scale([n.x, n.y, n.z], hr * 0.992)} quaternion={q} scale={[hr * len, hr * 0.022, hr * 0.012]} />;
+            })}
           </>
         ) : null}
         {lk.kit.includes('hood') ? (

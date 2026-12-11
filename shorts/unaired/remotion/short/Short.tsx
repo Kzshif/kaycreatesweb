@@ -10,8 +10,10 @@ import { atIn, type TimedShot, type Timeline } from '../files/timing';
 import type { Script, Shot } from '../files/types';
 import { CaptionLine } from '../kit/Caption';
 import { chunkAt, chunkWords, type Chunk } from '../kit/captions';
+import { facesAt } from '../kit/faces';
 import { Finish, glitchAt } from '../kit/finish';
 import { Type } from '../kit/fonts';
+import { RecordText, recordSize } from '../kit/RecordText';
 import { C, SAFE, TYPE, districtHex, rgba } from '../kit/tokens';
 import { SCENES } from '../scenes';
 import { isPlated } from '../scenes/plated';
@@ -124,6 +126,28 @@ const TapeMarks: React.FC<{ sc: Script; shot: Shot; ts: TimedShot; tl: Timeline;
   );
 };
 
+/**
+ * Night shots: the record line typed under the newest face on the fog. The faces are the shot's
+ * set.faces, one per 'face' cue (the same times the scene strikes them); set.facesOff puts the last out;
+ * set.recordY places the line. A face already up as the shot opens (set.held) is not typed again.
+ */
+const FaceRecords: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: number }> = ({ shot, ts, tl, frame }) => {
+  const keys = Array.isArray(shot.set?.faces) ? (shot.set!.faces as string[]) : [];
+  if (!keys.length) return null;
+  const t = (frame - ts.from) / tl.fps;
+  const dur = ts.frames / tl.fps;
+  const t0 = ts.from / tl.fps;
+  const local = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0 }));
+  const times = (shot.cues ?? []).filter((c) => c.sound === 'face').map((c) => atIn(c.at, local, dur)).sort((a, b) => a - b);
+  const offAt = shot.set?.facesOff;
+  const off = typeof offAt === 'number' || typeof offAt === 'string' ? atIn(offAt, local, dur) : Infinity;
+  const on = facesAt(times, keys, t, off);
+  const last = on[on.length - 1];
+  if (!last) return null;
+  const y = typeof shot.set?.recordY === 'number' ? (shot.set.recordY as number) : 1160;
+  return <RecordText face={last.key} since={last.since} y={y} size={recordSize(keys)} alpha={last.alpha * 1.15} />;
+};
+
 const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; plates: string | null; damage: Burst[]; words: boolean }> = ({ sc, tl, ts, plates, damage, words }) => {
   const local = useCurrentFrame();
   const { width, height } = useVideoConfig();
@@ -135,6 +159,7 @@ const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; plates: stri
       <AbsoluteFill>
         {shot.scene === 'card' ? <CardShot sc={sc} shot={shot} frames={ts.frames} bare /> : shot.scene === 'end' ? <EndShot sc={sc} shot={shot} tl={tl} from={ts.from} bare /> : shot.scene === 'record' ? <RecordShot sc={sc} shot={shot} tl={tl} from={ts.from} frames={ts.frames} bare /> : null}
         {isPlated(shot.scene) ? <TapeMarks sc={sc} shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+        {isPlated(shot.scene) ? <FaceRecords shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
       </AbsoluteFill>
     );
   let picture: React.ReactNode = null;
@@ -153,6 +178,7 @@ const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; plates: stri
     <Finish glitch={g}>
       {picture}
       {isPlated(shot.scene) ? <TapeMarks sc={sc} shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+      {isPlated(shot.scene) ? <FaceRecords shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
     </Finish>
   );
 };

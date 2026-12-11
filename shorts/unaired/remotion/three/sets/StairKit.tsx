@@ -290,14 +290,14 @@ export const Silt: React.FC<{ box: [number, number, number, number, number, numb
 // ------------------------------------------------------------------ the crane's way up
 /**
  * An iron gangway from the far wall's T2 lip out to the crane tower, and the ladder up the tower's
- * near (+x) face. `tower` is the crane's base; `deck` the gangway's height.
+ * near (+x) face. `tower` is the crane's base; `deck` the gangway's height; `top` where the ladder ends
+ * (File 004 stops it in the fog; File 005 runs it on up to the cab).
  */
-export const CraneWay: React.FC<{ tower: V3; deck: number; wallZ: number }> = ({ tower, deck, wallZ }) => {
+export const CraneWay: React.FC<{ tower: V3; deck: number; wallZ: number; top?: number }> = ({ tower, deck, wallZ, top = deck + 17 }) => {
   const [tx, ty, tz] = tower;
   const H = 36;
   const half = (y: number) => 1.2 * (1 - ((y - ty) / H) * 0.3);
   const gx = tx + half(deck) + 0.55;
-  const top = deck + 17;
   const parts: React.ReactNode[] = [];
   // The deck and its two hand rails, on posts.
   parts.push(

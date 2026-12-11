@@ -15,6 +15,7 @@ import { Night } from './Night';
 import { ArchiveStill } from './ArchiveStill';
 import { Capitol } from './Capitol';
 import { COVERS, Thumb001 } from './Thumbs';
+import { FacesSheet } from './FacesSheet';
 import type { ThumbLayout } from '../kit/Thumb';
 
 import type { Cam, V3 } from '../three/Stage';
@@ -30,6 +31,6 @@ const Cover: React.FC<{ file?: string; layout: ThumbLayout; cam?: Cam }> = ({ fi
 
 export const Board: React.FC<BoardProps> = ({ still, cam, at, facing, file, layout, who }) => (
   <AbsoluteFill style={{ background: C.black }}>
-    <Type>{still === 'test' ? <TestLineup who={who} facing={facing} cam={cam} /> : still === 'debug' ? <Debug lens={false} /> : still === 'debug-lens' ? <Debug lens /> : still === 'card' ? <CardStill /> : still === 'goodbye' ? <Goodbye cam={cam} /> : still === 'caption' ? <CaptionStill cam={cam} /> : still === 'square' ? <SquareStill cam={cam} /> : still === 'night' ? <Night cam={cam} at={at} facing={facing} /> : still === 'archive' ? <ArchiveStill cam={cam} /> : still === 'capitol' ? <Capitol cam={cam} at={at} facing={facing} /> : still === 'cover' ? <Cover file={file} layout={layout ?? 'tall'} cam={cam} /> : still === 'thumb' ? <Thumb001 layout="tall" cam={cam} /> : still === 'thumb-wide' ? <Thumb001 layout="wide" cam={cam} /> : still === 'arena' ? <Arena cam={cam} at={at} facing={facing} /> : still === 'qtop' ? <QuarryDebug view="top" /> : still === 'qside' ? <QuarryDebug view="side" /> : null}</Type>
+    <Type>{still === 'test' ? <TestLineup who={who} facing={facing} cam={cam} /> : still === 'debug' ? <Debug lens={false} /> : still === 'debug-lens' ? <Debug lens /> : still === 'card' ? <CardStill /> : still === 'goodbye' ? <Goodbye cam={cam} /> : still === 'caption' ? <CaptionStill cam={cam} /> : still === 'square' ? <SquareStill cam={cam} /> : still === 'night' ? <Night cam={cam} at={at} facing={facing} /> : still === 'archive' ? <ArchiveStill cam={cam} /> : still === 'capitol' ? <Capitol cam={cam} at={at} facing={facing} /> : still === 'cover' ? <Cover file={file} layout={layout ?? 'tall'} cam={cam} /> : still === 'thumb' ? <Thumb001 layout="tall" cam={cam} /> : still === 'thumb-wide' ? <Thumb001 layout="wide" cam={cam} /> : still === 'arena' ? <Arena cam={cam} at={at} facing={facing} /> : still === 'qtop' ? <QuarryDebug view="top" /> : still === 'qside' ? <QuarryDebug view="side" /> : still === 'faces' ? <FacesSheet /> : null}</Type>
   </AbsoluteFill>
 );

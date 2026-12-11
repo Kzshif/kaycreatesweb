@@ -53,7 +53,7 @@ LIB = UNAIRED / "sound"
 AMB = {"square": "amb-square", "goodbye": "amb-room", "platform": "amb-platform", "card": "amb-archive", "end": "amb-archive",
        "index": "amb-archive", "record": "amb-archive", "static": None, "prairie": "amb-prairie", "hall": "amb-hall", "capitol": "amb-capitol",
        "archive": "amb-archive", "tour": "amb-tour", "yard": "amb-yard", "corridor": "amb-capitol", "glassroom": "amb-capitol",
-       "interview": "amb-hall", "torroom": "amb-quarters", "quarry": "amb-quarry"}
+       "interview": "amb-hall", "torroom": "amb-quarters", "quarry": "amb-quarry", "night": "amb-night", "daytwo": "amb-quarry", "tunnel": "amb-tunnel"}
 # How far each bed sits under the dialogue in the gaps, and under speech (dB).
 AMB_GAPS, AMB_UNDER = -10.0, -20.0
 DRONE_GAPS, DRONE_UNDER = -10.0, -20.0

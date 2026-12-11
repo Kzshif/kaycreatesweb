@@ -7,7 +7,7 @@ import type { Pose } from '../three/figure/rig';
 import type { Cam, Lens, V3 } from '../three/Stage';
 
 /** Voices, by casting.json role id. */
-export type Role = 'narrator' | 'tally-brenn' | 'tor-ashlar' | 'ivo-sett' | 'margit-brenn' | 'nim-brenn' | 'tertius-bloom' | 'hollis-vale' | 'ilse-sett';
+export type Role = 'narrator' | 'tally-brenn' | 'tor-ashlar' | 'ivo-sett' | 'margit-brenn' | 'nim-brenn' | 'tertius-bloom' | 'hollis-vale' | 'ilse-sett' | 'wynn-davey';
 
 /**
  * A moment inside a shot: seconds from the shot's start, or relative to one of its lines or to its

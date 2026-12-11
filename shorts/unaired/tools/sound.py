@@ -701,6 +701,98 @@ def amb_quarry():
     return norm(loopable(x), 0.62)
 
 
+def face():
+    """A face struck onto the fog: a projector's shutter, then a low, hollow bloom of light that hangs
+    in the air over the bowl and fades. Two open notes, no tune: it must never sound like an anthem."""
+    dur = 2.6
+    t = t_(dur)
+    r = rng(401)
+    shutter = np.zeros(len(t))
+    for i, at in enumerate((0.0, 0.018)):
+        m = t_(0.04)
+        place(shutter, filt(r.standard_normal(len(m)), "band", [900, 5200], 2) * np.exp(-m / 0.004) * (1.0 if i == 0 else 0.55), at)
+    env = np.clip(t / 0.05, 0, 1) * np.exp(-t / 0.75)
+    f0 = 92.5 * (1 + 0.0035 * np.sin(2 * np.pi * 0.7 * t))
+    tone = (np.sin(2 * np.pi * np.cumsum(f0) / SR) + 0.55 * np.sin(2 * np.pi * np.cumsum(f0 * 1.498) / SR)) * env
+    air = filt(r.standard_normal(len(t)), "band", [1800, 4200], 2) * np.clip(t / 0.08, 0, 1) * np.exp(-t / 0.45) * 0.16
+    x = shutter * 0.5 + filt(tone, "low", 900) * 0.9 + air
+    return norm(reverb(wow(x, 0.4, 6, 402), 3.0, 0.5, 403, 2600))
+
+
+def craft():
+    """A hovercraft crossing overhead, high: turbines and a whine, rising, passing and falling away,
+    the pitch dropping as it goes over (Doppler)."""
+    dur = 7.5
+    t = t_(dur)
+    r = rng(411)
+    mid = 3.4
+    pas = np.tanh((t - mid) / 1.3)
+    shift = 1 + 0.06 * (-pas)
+    amp = 1 / (1 + ((t - mid) / 1.6) ** 2)
+    ph = 2 * np.pi * np.cumsum(118 * shift) / SR
+    turb = sum(np.sin(k * ph + r.uniform(0, 6)) / k ** 1.2 for k in range(1, 9))
+    whine = np.sin(2 * np.pi * np.cumsum(1640 * shift) / SR) * 0.07 + np.sin(2 * np.pi * np.cumsum(2470 * shift) / SR) * 0.035
+    rush = filt(r.standard_normal(len(t)), "band", [250, 2200], 2) * 0.9
+    x = (filt(turb, "low", 1400) * 0.55 + whine + rush * 0.6) * amp
+    return norm(reverb(x, 2.4, 0.35, 412, 3000) * 0.95)
+
+
+def clank():
+    """A boot on an iron ladder rung, high on a crane: a dull tonk and a short metal ring."""
+    r = rng(421)
+    k = t_(0.9)
+    x = filt(r.standard_normal(len(k)), "band", [300, 2500], 2) * np.exp(-k / 0.006)
+    for f, a, tau in ((612, 0.5, 0.18), (1347, 0.3, 0.12), (2215, 0.15, 0.08)):
+        x += np.sin(2 * np.pi * f * k) * np.exp(-k / tau) * a
+    return norm(reverb(x, 1.6, 0.35, 422, 4000))
+
+
+def knuckle():
+    """Knuckles cracked, slowly, one hand: three small dry pops."""
+    out = np.zeros(int(0.7 * SR))
+    for i, at in enumerate((0.0, 0.17, 0.31)):
+        k = t_(0.03)
+        x = filt(rng(431 + i).standard_normal(len(k)), "band", [1200, 5500], 2) * np.exp(-k / 0.0018)
+        x += np.sin(2 * np.pi * (520 + 90 * i) * k) * np.exp(-k / 0.004) * 0.4
+        place(out, x * (1.0, 0.75, 0.9)[i], at)
+    return norm(reverb(out, 0.35, 0.12, 434, 5000))
+
+
+def amb_tunnel():
+    """Inside an old cutting tunnel in the quarry wall: close, dead air; water dripping near and far
+    with a short stone echo; the wick fluttering in its tin; the quarry a dull wash at the mouth."""
+    n = int(21.5 * SR)
+    t = np.arange(n) / SR
+    r = rng(441)
+    room = filt(brown(n, 442), "low", 220, 2) * 0.35
+    mouth = filt(wind(21.5, 443, 120, 500, gust=0.08), "low", 450, 2) * 0.25
+    near = drips(n, 444, 0.5, 0.9)[:n] * 0.7
+    far = filt(drips(n, 445, 0.3, 2.6)[:n], "low", 2200) * 0.35
+    flutter = filt(r.standard_normal(n), "band", [300, 1200], 2) * (0.5 + 0.5 * filt(r.standard_normal(n), "low", 3, 1) / 0.05).clip(0, 1) * 0.03
+    x = room + mouth + near + far + flutter
+    return norm(loopable(x), 0.5)
+
+
+def amb_night():
+    """The quarry at night: the wind down to a breath, water lapping a long way below, a drip, and
+    the faint hum of the fog itself, as if it were a screen left on."""
+    n = int(21.5 * SR)
+    t = np.arange(n) / SR
+    r = rng(451)
+    air = wind(21.5, 452, 110, 520, gust=0.06) * 0.45
+    lap = np.zeros(n)
+    p = 0.5
+    while p < 21.0:
+        m = int(0.6 * SR)
+        k = np.arange(m) / SR
+        place(lap, filt(r.standard_normal(m), "band", [150, 700], 2) * np.sin(np.pi * np.clip(k / 0.55, 0, 1)) ** 2 * r.uniform(0.15, 0.4), p)
+        p += r.uniform(1.4, 3.0)
+    lap = reverb(lap, 2.8, 0.5, 453, 1200)[:n]
+    hum = (np.sin(2 * np.pi * 60 * t) * 0.6 + np.sin(2 * np.pi * 180 * t) * 0.25) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.09 * t)) * 0.02
+    x = air + lap * 0.5 + drips(n, 454, 0.2, 3.4)[:n] * 0.35 + hum
+    return norm(loopable(x), 0.5)
+
+
 # Ambiences: 20 s, loopable.
 
 def amb_square():
@@ -812,6 +904,12 @@ LIBRARY = {
     "tap": (tap, "Two fingers tapping a thigh through wet cloth."),
     "amb-quarry": (amb_quarry, "Ambience: a flooded stone quarry at morning, wind, water lapping, a machine hum. Loops."),
     "amb-under": (amb_under, "Ambience: under the water, a low rumble, bubbles, a heartbeat. Loops."),
+    "face": (face, "A face struck onto the fog: a projector shutter and a low, hollow bloom. No tune."),
+    "craft": (craft, "A hovercraft crossing high overhead: turbines and a whine, the pitch falling as it passes."),
+    "clank": (clank, "A boot on an iron ladder rung: a dull tonk and a short metal ring."),
+    "knuckle": (knuckle, "Knuckles cracked slowly, one hand: three small dry pops."),
+    "amb-tunnel": (amb_tunnel, "Ambience: inside a stone tunnel, dead air, drips near and far, a wick fluttering. Loops."),
+    "amb-night": (amb_night, "Ambience: the quarry at night, a breath of wind, water far below, the fog's faint hum. Loops."),
 }
 
 

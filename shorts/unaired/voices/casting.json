@@ -1,6 +1,6 @@
 {
   "engine": "Kokoro-82M v1.0 via kokoro-onnx 0.6.1. Apache-2.0. Runs locally: no account, no key, no cost.",
-  "note": "Every candidate uses its own Kokoro stock voice: no stock voice is offered for two roles, so any set of picks gives nine distinct voices. Voices were placed by measured pitch: the lowest female voices for the mother, the highest for the child, the deepest male voices for Tor. pitch is in semitones (ffmpeg rubberband); formant 'preserved' keeps an adult voice natural, 'shifted' raises the formants too, for a child.",
+  "note": "Every candidate uses its own Kokoro stock voice: no stock voice is offered for two roles, so any set of picks gives nine distinct voices. Voices were placed by measured pitch: the lowest female voices for the mother, the highest for the child, the deepest male voices for Tor. pitch is in semitones (ffmpeg rubberband); formant 'preserved' keeps an adult voice natural, 'shifted' raises the formants too, for a child. Roles cast after the first round (Wynn, from File 005) are offered only voices no other role has picked, so the picks stay distinct; tools/voices.py checks this.",
   "picked_by": "Picked 2026-12-08 on Kokoro's published quality grades, measured pitch against each character's age, and voice-fingerprint distance between characters who share scenes. The owner may change any pick.",
   "accents": {
     "rule": "Accent follows home: every district speaks with American vowels (lang en-us), the Capitol with British (en-gb). Families and districts therefore always match, whatever voice is picked. The narrator is free.",
@@ -369,6 +369,46 @@
           },
           "lang": "en-us",
           "speed": 0.9
+        }
+      }
+    },
+    {
+      "id": "wynn-davey",
+      "name": "Wynn Davey",
+      "district": "12",
+      "pick": "A",
+      "why": "Best-graded of the three (C+) and unprocessed. At 219 Hz she sits a clear step above Tally (197 Hz), right for a small fourteen-year-old.",
+      "who": "District 12 · fourteen · the tunnel guide",
+      "brief": "Young girl, husky, quick wit. Blunt, very short sentences. Whispers in the dark.",
+      "colour": "#F07A2A",
+      "lines": [
+        "In. Quiet. Don't touch the walls.",
+        "Four of us now."
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "af_sarah": 1
+          },
+          "lang": "en-us",
+          "speed": 1.02
+        },
+        "B": {
+          "mix": {
+            "af_kore": 1
+          },
+          "lang": "en-us",
+          "speed": 1.02,
+          "pitch": 2
+        },
+        "C": {
+          "mix": {
+            "af_sky": 1
+          },
+          "lang": "en-us",
+          "speed": 1.02,
+          "pitch": 2,
+          "formant": "shifted"
         }
       }
     }

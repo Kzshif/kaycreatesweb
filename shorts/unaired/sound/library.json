@@ -277,6 +277,42 @@
       "seconds": 20.0,
       "loop": true,
       "what": "Ambience: under the water, a low rumble, bubbles, a heartbeat. Loops."
+    },
+    "face": {
+      "file": "face.wav",
+      "seconds": 5.6,
+      "loop": false,
+      "what": "A face struck onto the fog: a projector shutter and a low, hollow bloom. No tune."
+    },
+    "craft": {
+      "file": "craft.wav",
+      "seconds": 9.9,
+      "loop": false,
+      "what": "A hovercraft crossing high overhead: turbines and a whine, the pitch falling as it passes."
+    },
+    "clank": {
+      "file": "clank.wav",
+      "seconds": 2.5,
+      "loop": false,
+      "what": "A boot on an iron ladder rung: a dull tonk and a short metal ring."
+    },
+    "knuckle": {
+      "file": "knuckle.wav",
+      "seconds": 1.05,
+      "loop": false,
+      "what": "Knuckles cracked slowly, one hand: three small dry pops."
+    },
+    "amb-tunnel": {
+      "file": "amb-tunnel.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: inside a stone tunnel, dead air, drips near and far, a wick fluttering. Loops."
+    },
+    "amb-night": {
+      "file": "amb-night.wav",
+      "seconds": 20.0,
+      "loop": true,
+      "what": "Ambience: the quarry at night, a breath of wind, water far below, the fog's faint hum. Loops."
     }
   }
 }

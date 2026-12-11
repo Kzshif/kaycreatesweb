@@ -281,6 +281,73 @@ export const BOOK: Record<string, Look> = {
     brow: 1.05,
     breath: 18,
   },
+  // The rest of the 23rd who are drawn in File 005, from roster23.csv (look, height, district).
+  // Petra Holm, 17, District 2: "Tight bun; stone dust on her sleeves". A quarrier: square and planted.
+  'petra-holm': {
+    id: 'petra-holm',
+    name: 'Petra Holm',
+    district: '2',
+    heightCm: 170,
+    build: { shoulder: 0.1, hip: 0.056, limb: 0.0108 },
+    hair: 'bun',
+    kit: [],
+    posture: { lean: 0.04, head: { pitch: 0.04 }, armL: { out: 0.1, bend: 0.25 }, armR: { out: 0.1, bend: 0.25 }, legL: { out: 0.06 }, legR: { out: 0.06 } },
+    brow: 1.15,
+    breath: 13,
+  },
+  // Orrin Lune, 16, District 1: "Slicked side parting; a ring on a chain round his neck". Easy, hands loose.
+  'orrin-lune': {
+    id: 'orrin-lune',
+    name: 'Orrin Lune',
+    district: '1',
+    heightCm: 174,
+    build: { shoulder: 0.1, limb: 0.0098 },
+    hair: 'swept',
+    kit: [],
+    posture: { lean: -0.03, sway: 0.012, head: { pitch: -0.08, yaw: -0.08 }, armL: { out: 0.08, bend: 0.2 }, armR: { fwd: 0.06, out: 0.1, bend: 0.4 } },
+    brow: 0.85,
+    breath: 13,
+  },
+  // Skerry Dunn, 17, District 4: "Salt-stiff crop; a knitted cap". Tall, rolling, a fisher's stance.
+  'skerry-dunn': {
+    id: 'skerry-dunn',
+    name: 'Skerry Dunn',
+    district: '4',
+    heightCm: 180,
+    build: { shoulder: 0.106, limb: 0.0112 },
+    hair: 'crop',
+    hairTone: 'dark',
+    kit: [],
+    posture: { lean: 0.06, legL: { out: 0.12 }, legR: { out: 0.12, bend: 0.05 }, armL: { out: 0.12, bend: 0.35 }, armR: { out: 0.12, bend: 0.35 } },
+    brow: 1.1,
+    breath: 12,
+  },
+  // Ada Rook, 15, District 3: "Two short bunches; a copper-wire bracelet". Quick, watchful.
+  'ada-rook': {
+    id: 'ada-rook',
+    name: 'Ada Rook',
+    district: '3',
+    heightCm: 160,
+    build: { shoulder: 0.092, limb: 0.0102 },
+    hair: 'pigtails',
+    kit: [],
+    posture: { lean: 0.05, head: { pitch: -0.04, yaw: 0.12 }, armL: { fwd: 0.2, bend: 0.7 }, armR: { fwd: 0.25, bend: 0.8 } },
+    brow: 1.2,
+    breath: 16,
+  },
+  // Lina Spur, 15, District 6: "Short bob; a signal whistle on a string". Light on her feet.
+  'lina-spur': {
+    id: 'lina-spur',
+    name: 'Lina Spur',
+    district: '6',
+    heightCm: 159,
+    build: { shoulder: 0.09, limb: 0.0098 },
+    hair: 'bowl',
+    kit: [],
+    posture: { toes: 0.08, lean: 0.02, head: { pitch: -0.06 }, armL: { out: 0.1, bend: 0.4 }, armR: { out: 0.1, bend: 0.4 } },
+    brow: 1.05,
+    breath: 16,
+  },
   // The Archivist: not one of the thirty. Height is set per sighting (seasons.md); 0.97 in TY23.
   archivist: {
     id: 'archivist',
