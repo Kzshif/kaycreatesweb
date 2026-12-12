@@ -151,7 +151,8 @@ async function main() {
   const t0 = Date.now();
   ensureGrain();
   // Its own bundle folder, so a render running from the pipeline's bundle is never touched.
-  const serveUrl = await bundle({ entryPoint: path.join(UNAIRED, 'remotion/index.ts'), outDir: path.join(CACHE, 'unaired-bundle-probe'), publicDir: path.join(CACHE, 'unaired-public'), enableCaching: true });
+  // STAGE_BUNDLE gives the check a bundle folder of its own, so it can run while a render's stage step does.
+  const serveUrl = await bundle({ entryPoint: path.join(UNAIRED, 'remotion/index.ts'), outDir: path.join(CACHE, process.env.STAGE_BUNDLE || 'unaired-bundle-probe'), publicDir: path.join(CACHE, 'unaired-public'), enableCaching: true });
   console.log(`bundled in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   const chromiumOptions = { ...common().chromiumOptions, gl: process.env.SHORTS_GL };
   const browser = await openBrowser('chrome', { browserExecutable: common().browserExecutable, chromiumOptions, logLevel: 'error' });
