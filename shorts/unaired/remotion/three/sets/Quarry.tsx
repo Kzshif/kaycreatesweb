@@ -235,13 +235,23 @@ const STONE = (() => {
  * Fallen stone: heaped at the foot of each wall and scattered toward the ledge's lip, plus a thin
  * scatter on the ground round the rim. One instanced mesh for the whole quarry.
  */
+/** The T3 tunnel's mouth in the far wall of terrace 4 (scenes/stair23 MOUTH): its x, and the apron of
+ * ledge in front of it that is kept clear of stone, so whoever waits just inside it can be seen. */
+export const T4_MOUTH_X = 22;
+const clearOfMouth = (n: number, x: number, z: number) => {
+  const foot = -(STAIR.halfZ - 3 * STAIR.ledge);
+  return !(n === 4 && Math.abs(x - T4_MOUTH_X) < 2.0 && z > foot - 1.2 && z < foot + 2.8);
+};
+
 const Rubble: React.FC<{ above: number; seed: number; mat: THREE.Material }> = ({ above, seed, mat }) => {
   const mesh = useMemo(() => {
     const r = stream(seed + 404);
     const items: { p: THREE.Vector3; s: THREE.Vector3; q: THREE.Quaternion; c: number }[] = [];
-    const add = (x: number, y: number, z: number, size: number) => {
+    // Every stone draws its numbers even when it is left out, so the rest lie exactly where they did.
+    const add = (x: number, y: number, z: number, size: number, keep = true) => {
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 3, r() * 6.3, r() * 3));
-      items.push({ p: new THREE.Vector3(x, y + size * 0.35, z), s: new THREE.Vector3(size, size * (0.5 + r() * 0.3), size * (0.8 + r() * 0.4)), q, c: 0.92 + r() * 0.35 });
+      const item = { p: new THREE.Vector3(x, y + size * 0.35, z), s: new THREE.Vector3(size, size * (0.5 + r() * 0.3), size * (0.8 + r() * 0.4)), q, c: 0.92 + r() * 0.35 };
+      if (keep) items.push(item);
     };
     for (let n = 1; n <= STAIR.terraces; n++) {
       const y = terraceY(n);
@@ -257,7 +267,7 @@ const Rubble: React.FC<{ above: number; seed: number; mat: THREE.Material }> = (
         const pts = ring(hx, hz, Math.min(16 - n * 0.8, Math.min(hx, hz) * 0.7) + d * 0.5, 4, 0);
         const p = onRing(pts, r());
         const big = r() < 0.08;
-        add(p.x, y, p.y, big ? 0.6 + r() * 0.5 : 0.12 + r() * 0.3);
+        add(p.x, y, p.y, big ? 0.6 + r() * 0.5 : 0.12 + r() * 0.3, clearOfMouth(n, p.x, p.y));
       }
     }
     // Round the rim, on the open ground.

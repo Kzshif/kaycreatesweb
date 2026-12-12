@@ -94,8 +94,10 @@ export const F005: Script = {
         { id: 'l04', who: 'tally-brenn', text: 'Two.', gain: -5, after: 0.65 },
       ],
       cues: [...counted('l03'), ...counted('l04', -11)],
-      // The view's creep, made a push you can feel: about a metre closer and a touch tighter.
-      cam: { from: { pos: [24.1, 1.5, 54.6], look: [23.4, 7.0, 22], fov: 48 }, to: { pos: [24.04, 1.4, 53.55], look: [23.4, 7.25, 22], fov: 46 } },
+      // The view's creep, made a push you can feel: about a metre closer and a touch tighter. Tipped
+      // down 4-5 degrees from the view so the two of them sit above the bottom fifth (the player's
+      // title and buttons), with the faces still high in the fog.
+      cam: { from: { pos: [24.1, 1.5, 54.6], look: [23.4, 4.35, 22], fov: 48 }, to: { pos: [24.04, 1.4, 53.55], look: [23.4, 4.44, 22], fov: 46 } },
       set: { view: 'rim', faces: ['fenn', 'maren'] },
     },
     {
@@ -146,7 +148,7 @@ export const F005: Script = {
       ],
       cues: [...counted('l08', -12), ...counted('l09', -12), ...counted('l10', -12), ...counted('l11', -12), ...counted('l12', -11)],
       overlays: [{ at: 0.2, kind: 'tag', who: 'ivo-sett', text: 'IVO SETT', sub: '15 · DISTRICT 8', until: 'l12.end' }],
-      set: { view: 'ivo', faces: ['rollo', 'briony', 'hob', 'lettie', 'cole'], recordY: 420, facesOff: 'l12.end+0.45' },
+      set: { view: 'ivo', faces: ['rollo', 'briony', 'hob', 'lettie', 'cole'], recordY: 540, facesOff: 'l12.end+0.45' },
     },
     {
       id: 's06',

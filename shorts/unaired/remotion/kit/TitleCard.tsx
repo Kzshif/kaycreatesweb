@@ -38,6 +38,8 @@ export type TitleCardProps = {
   burnAt?: number;
   burnLen?: number;
   stampAt?: number;
+  /** Moves the stamp left (negative) or right: clear of a print pinned on the card, which lies over it. */
+  stampDX?: number;
   /** Already burnt and stamped (the end card's copy). */
   settled?: boolean;
   seed?: number;
@@ -102,7 +104,7 @@ const Scorch: React.FC<{ seed: number }> = ({ seed }) => {
   );
 };
 
-export const TitleCard: React.FC<TitleCardProps> = ({ game, label, title, fields, stamp, glow, code, burnAt = 4, burnLen = 24, stampAt = 30, settled, seed = 23, bare }) => {
+export const TitleCard: React.FC<TitleCardProps> = ({ game, label, title, fields, stamp, glow, code, burnAt = 4, burnLen = 24, stampAt = 30, stampDX = 0, settled, seed = 23, bare }) => {
   const f = useCurrentFrame();
   // Lands from a hair larger: readable from the first frame.
   const land = settled ? 1 : interpolate(f, [0, 7], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
@@ -162,7 +164,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({ game, label, title, fields
         <span>CAT. {code}</span>
       </div>
       {stampScale > 0 ? (
-        <div style={{ position: 'absolute', left: PAD + 40, top: 860, transform: `rotate(-7deg) scale(${stampScale})`, transformOrigin: '30% 50%', opacity: Math.min(1, (st + 1) / 2) }}>
+        <div style={{ position: 'absolute', left: PAD + 40 + stampDX, top: 860, transform: `rotate(-7deg) scale(${stampScale})`, transformOrigin: '30% 50%', opacity: Math.min(1, (st + 1) / 2) }}>
           <StampMark text={stamp} size={stamp.length > 8 ? 112 : 118} seed={seed + 7} ink={bare ? C.parchment : undefined} />
         </div>
       ) : null}

@@ -120,8 +120,10 @@ export const NightScene: React.FC<{ ctx: ShotCtx; width: number; height: number 
     // Tally counts the faces: her two fingers tap her knee on each 'tap' cue. On the third face (Davin)
     // the tapping stops and her head comes down a little.
     const taps = pulses(t, cueTimes(ctx, 'tap'), 0.06);
+    // No stillAt (s02, s05): she never stops. (smooth() of an edge at Infinity was NaN, and the NaN
+    // head pitch took her head and neck out of the frame.)
     const still = momentOf(ctx, 'stillAt', Infinity);
-    const sink = smooth(still, still + 1.2, t);
+    const sink = Number.isFinite(still) ? smooth(still, still + 1.2, t) : 0;
     fig('tally', 'tally-brenn', actAs('tally-brenn', sitter('tally-brenn', TALLY_1, lerp(0.42, 0.22, sink), { armR: { bend: taps * 0.25, twist: taps * 0.2 }, brows: { inner: 0.45 + 0.35 * sink, lift: 0.1 } }), keys.tally, ctx));
     // Ivo looks up at them too, until he looks at her (keys from the script turn his head).
     fig('ivo', 'ivo-sett', actAs('ivo-sett', sitter('ivo-sett', IVO_1, 0.4, { brows: { inner: 0.4, lift: 0.15 } }), keys.ivo, ctx));

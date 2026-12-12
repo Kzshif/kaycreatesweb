@@ -5,7 +5,7 @@
 // The far side is z < 0. Its T4 ledge runs along the foot of T3's face (z = FAR_WALL) out to the lip
 // (z = FAR_LIP), 3.8 m above the water. Hewing moves faces and lips by up to 0.6 m, so feet go on the
 // stone with groundAt, and the lip is searched for, not assumed.
-import { STAIR, groundAt, terraceY } from '../three/sets/Quarry';
+import { STAIR, T4_MOUTH_X, groundAt, terraceY } from '../three/sets/Quarry';
 import type { V3 } from '../three/Stage';
 
 /** The top of T4, nominal (hewing raises or sinks it by up to 0.3 m). */
@@ -23,7 +23,7 @@ export const FAR_LIP = -(STAIR.halfZ - 4 * STAIR.ledge);
  * 2.2 m wide, 2.6 m to the spring of a semicircular head: 3.7 m in all, standing on T4).
  * Inside, the tunnel's own floor is a sill `SILL` above the ledge, clear of the hewn stone below it.
  */
-export const MOUTH = { x: 22, z: FAR_WALL, w: 2.2, h: 2.6, r: 1.1 } as const;
+export const MOUTH = { x: T4_MOUTH_X, z: FAR_WALL, w: 2.2, h: 2.6, r: 1.1 } as const;
 export const SILL = 0.34;
 /** The tunnel floor (inside the mouth), and how far the tunnel runs back into the rock. */
 export const TUNNEL_FLOOR = T4 + SILL;

@@ -9,7 +9,10 @@ import type { Actor } from './acting';
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export const smooth = (a: number, b: number, x: number) => {
-  const u = clamp01((x - a) / (b - a));
+  // An edge at Infinity (a moment that never comes) or a == b makes the ratio NaN, and a NaN angle
+  // drops whatever it turns (a head, a limb) from the frame: treat those as a step at a.
+  const r = (x - a) / (b - a);
+  const u = Number.isNaN(r) ? (x < a ? 0 : 1) : clamp01(r);
   return u * u * (3 - 2 * u);
 };
 export const lerp = (a: number, b: number, w: number) => a + (b - a) * w;

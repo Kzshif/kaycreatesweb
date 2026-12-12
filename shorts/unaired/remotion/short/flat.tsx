@@ -26,7 +26,11 @@ const num = (v: unknown, d: number) => (typeof v === 'number' ? v : d);
 
 // The print a face shrinks into, clipped over the card's free top-right corner (screen px), and the
 // face as it first strikes, full frame.
-const PRINT = { x: 606, y: 398, w: 200, h: 246, rot: 3.6, pad: 12, foot: 40 };
+// Pinned low on the right of the v2 card, under the redaction rows and clear of the title. The print
+// lies over the card, stamp and all, so on a card with a print the stamp comes down 40 px further left
+// (STAMP_DX) and the two never touch: every letter of the status stays clear.
+const PRINT = { x: 736, y: 896, w: 186, h: 230, rot: 3.6, pad: 12, foot: 40 };
+const STAMP_DX = -40;
 const BIG = { cx: 540, cy: 790, r: 250 };
 const lerp = (a: number, b: number, w: number) => a + (b - a) * w;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -142,6 +146,7 @@ export const CardShot: React.FC<{ sc: Script; shot: Shot; frames: number; bare?:
           burnAt={framesOf(shot.set?.burnAt, 4, shot, tl, from, frames)}
           burnLen={num(shot.set?.burnLen, 24)}
           stampAt={framesOf(shot.set?.stampAt, 30, shot, tl, from, frames)}
+          stampDX={typeof shot.set?.photo === 'string' ? STAMP_DX : 0}
           bare={bare}
         />
         {typeof shot.set?.photo === 'string' ? <PhotoHook face={shot.set.photo} out={num(shot.set?.photoOut, 40)} bare={bare} /> : null}

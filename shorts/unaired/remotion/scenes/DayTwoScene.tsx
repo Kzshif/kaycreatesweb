@@ -79,15 +79,16 @@ const VIEWS: Record<string, DayView> = {
     shake: 2.2,
     shade: { at: [12, -11.4, -37.2], span: 9 },
   },
-  // Out over the water, low, along the wall to the T3 mouth: it is dark, at the right of the frame;
-  // Tally and Ivo come in from the left.
+  // Out over the water, low, across the ledge to the T3 mouth: the dark arch right of centre with Wynn
+  // crouched at its lip, Tally and Ivo coming in from the left; a slow push in as they go in. From out
+  // here the mouth is the black arch Quarry.tsx paints (the hewn wall is solid where the bore is cut, so
+  // with the arch taken away the mouth would read as plain rock).
   mouth: {
-    cam: { pos: [15.6, -10.5, -29.8], look: [20.0, -10.0, -38.3], fov: 38 },
-    to: { pos: [15.75, -10.48, -30.1], look: [20.2, -10.02, -38.4], fov: 37 },
-    lens: { focus: [20.6, -10.4, -38.4], range: 4, bokeh: 1.0, bloom: 0.75, bloomThreshold: 0.72, vignette: 0.7 },
+    cam: { pos: [16.6, -10.0, -26.4], look: [20.4, -10.3, -37.6], fov: 36 },
+    to: { pos: [16.8, -10.03, -26.85], look: [20.6, -10.33, -37.7], fov: 34 },
+    lens: { focus: [20.9, -10.6, -37.9], range: 4, bokeh: 1.0, bloom: 0.75, bloomThreshold: 0.72, vignette: 0.7 },
     fog: 0.01,
-    shade: { at: [20.5, -11, -37.8], span: 7 },
-    open: true,
+    shade: { at: [20.3, -11, -37.6], span: 7 },
     sun: 0.95,
   },
   // Dusk, from the shadow just inside the mouth: up and out over the bowl, panning with the craft
@@ -148,21 +149,6 @@ const FogLid: React.FC<{ base: number; frame: number; at: [number, number]; size
     {Array.from({ length: count }, (_, i) => (
       <FogBank key={i} at={[at[0] + (i % 3) * 1.7, base + i * gap, at[1] - (i % 2) * 2.3]} size={[size, size]} rotation={[Math.PI / 2, 0, i * 0.9]} opacity={opacity} seed={31 + i} frame={frame} color={color} />
     ))}
-  </group>
-);
-
-/** Darkness inside the mouth, for views from outside: sheets of black across the bore, deeper and deeper. */
-const BoreDark: React.FC<{ from?: number }> = ({ from = 0.15 }) => (
-  <group>
-    {[0, 1, 2, 3, 4, 5].map((k) => {
-      const p = inTunnel(from + k * 0.55, 0, 1.6);
-      return (
-        <mesh key={k} position={p} renderOrder={4}>
-          <planeGeometry args={[4, 4.6]} />
-          <meshBasicMaterial color="#000000" transparent opacity={k === 0 ? 0.26 : 0.34} depthWrite={false} />
-        </mesh>
-      );
-    })}
   </group>
 );
 
@@ -276,14 +262,17 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
       shadeHere = { at: [xT, -11.4, -37.2], span: 9 };
     }
   } else if (viewKey === 'mouth') {
-    // The turn. Wynn crouched just inside the mouth with her lamp; two notes; Tally and Ivo pull up
-    // beside the mouth and turn to her. She looks past them at the five, then at them, and says it.
+    // The turn. Wynn crouched at the lip of the mouth with her lamp, the dark behind her; two notes;
+    // Tally and Ivo pull up beside the mouth and turn to her. She looks past them at the five, then at them, and says it.
     // Tally looks back once, then ducks in; Ivo goes after her; Wynn backs away in ahead of them.
     const inAt = momentOf(ctx, 'inAt', 3.47);
     const whistle = cueTimes(ctx, 'whistle2')[0] ?? 0.25;
-    const STOP_T: V3 = foot(20.3, -37.9);
-    const STOP_I: V3 = foot(19.3, -37.3);
-    const wynnAt = inTunnel(0.5, -0.32);
+    // They pull up short of the mouth, to its left as the lens sees it, so Wynn at the lip stays clear
+    // to the right of Tally. She crouches on the ledge just in front of the arch (its face stands 0.44 m
+    // proud of the wall); going in, each of them passes into the black.
+    const STOP_T: V3 = foot(19.9, -37.45);
+    const STOP_I: V3 = foot(19.0, -36.85);
+    const wynnAt: V3 = foot(21.55, -38.0);
     // Running in from the left: they brake to a stop by 1.1 s.
     const arrive = (x0: number, x1: number, t1: number) => x1 - (x1 - x0) * (1 - clamp01(t / t1)) ** 2;
     const duck = (S: V3, M: [number, number], E: V3, t0: number, len: number, faceTo: number) => {
@@ -301,8 +290,8 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
       return { mark: [x, y, z] as V3, facing, bent, going };
     };
     // Tally.
-    const xT = arrive(18.6, STOP_T[0], 1.1);
-    const zT = lerp(-37.7, STOP_T[2], smooth(0.5, 1.1, t));
+    const xT = arrive(17.3, STOP_T[0], 1.1);
+    const zT = lerp(-37.25, STOP_T[2], smooth(0.5, 1.1, t));
     const faceT = facingTo(STOP_T, wynnAt);
     const runT = 1 - smooth(0.7, 1.15, t);
     const T = duck([xT, STOP_T[1], zT], [21.6, -38.95], inTunnel(1.2, -0.28), inAt, 1.2, lerp(faceT, Math.PI / 2, runT));
@@ -311,8 +300,8 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     const tallyPose = blendPose(tallyStand, layer(stoop(18 * Math.max(0, t - inAt), 1.05), { head: { pitch: -0.2 } }) as Pose, T.bent);
     fig('tally', 'tally-brenn', actAs('tally-brenn', { mark: T.mark, facing: T.facing, breath: 2.3 - 0.6 * smooth(1.2, 3, t), free: ALL, pose: layer(tallyPose, { brows: { inner: 0.55, lift: 0.2 } }) as Pose, hold: {} }, keys.tally, ctx), { glow: 0.13 });
     // Ivo, a step behind her all the way.
-    const xI = arrive(17.45, STOP_I[0], 1.2);
-    const zI = lerp(-36.95, STOP_I[2], smooth(0.5, 1.2, t));
+    const xI = arrive(16.3, STOP_I[0], 1.2);
+    const zI = lerp(-36.65, STOP_I[2], smooth(0.5, 1.2, t));
     const faceI = facingTo(STOP_I, wynnAt);
     const runI = 1 - smooth(0.8, 1.25, t);
     const I = duck([xI, STOP_I[1], zI], [21.8, -38.7], inTunnel(0.6, 0.32), inAt + 0.35, 1.15, lerp(faceI, Math.PI / 2, runI));
@@ -325,7 +314,10 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     const past = smooth(0.7, 1.0, t) * (1 - smooth(1.15, 1.4, t));
     const goIn = smooth(inAt - 0.2, inAt + 0.3, t);
     const backIn = smooth(inAt - 0.1, inAt + 1.2, t);
-    const wMark = inTunnel(lerp(0.5, 2.2, backIn), lerp(-0.32, -0.15, backIn));
+    const deep = inTunnel(2.2, -0.15);
+    const wx = lerp(wynnAt[0], deep[0], backIn);
+    const wz = lerp(wynnAt[2], deep[2], backIn);
+    const wMark: V3 = [wx, lerp(groundAt(wx, Math.min(wz, MOUTH_Z + 0.3)), FLOOR, smooth(MOUTH_Z + 0.35, MOUTH_Z - 0.1, wz)), wz];
     const lift = pulses(t, [whistle + 0.1], 0.25);
     const crouch: Pose = { crouch: 0.42, lean: 0.32, legL: { fwd: 1.0, bend: 1.7, out: 0.12 }, legR: { fwd: 0.75, bend: 1.55, out: 0.1 }, armR: { fwd: 0.75, out: 0.05, bend: 0.35 }, armL: { fwd: 0.55, bend: 1.25, out: 0.1 } };
     const wynnPose = blendPose(layer(crouch, { head: { pitch: 0.05 - 0.25 * lift, yaw: -0.65 * past } }) as Pose, layer(stoop(16 * (t - inAt), 1.15), { armR: { fwd: 0.55, bend: 0.4 } }) as Pose, goIn);
@@ -392,7 +384,6 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
       {view.dusk ? dusk : day}
       {view.open ? <QuarryOpen waterBelow={4} frame={f} /> : <Quarry waterBelow={4} frame={f} />}
       {view.open ? <Tunnel /> : null}
-      {viewKey === 'mouth' ? <BoreDark /> : null}
       {['crane', 'fog', 'down', 'group'].includes(viewKey) ? <CraneWay tower={TOWER} deck={DECK} wallZ={WALL_Z} top={LADDER_TOP} /> : null}
       {props}
       <Motes box={[cam.pos[0] - 6, cam.pos[1] - 3, cam.pos[2] - 8, cam.pos[0] + 6, cam.pos[1] + 3, cam.pos[2] + 2]} count={100} frame={f} size={0.035} opacity={view.dusk ? 0.18 : 0.28} />
