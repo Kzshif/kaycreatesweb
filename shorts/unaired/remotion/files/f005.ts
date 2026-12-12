@@ -276,7 +276,7 @@ export const F005: Script = {
       id: 's14',
       scene: 'tunnel',
       what: 'The four of them close together in the lamplight. Wynn says it like a count. Tor answers without looking at anyone.',
-      camera: 'From above the lamp, looking down the tunnel to the mouth, locked off: the three in the wick light, Tor apart against the daylight.',
+      camera: 'From above the lamp, looking down the tunnel toward the mouth, locked off: the three in the wick light, Tor apart nearer the mouth, faint in the dark.',
       sound: 'The lamp’s flutter. Drips. Their voices, very low.',
       lead: 0.6,
       hold: 1.0,
