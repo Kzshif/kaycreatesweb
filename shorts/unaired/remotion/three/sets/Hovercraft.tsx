@@ -7,8 +7,12 @@ import * as THREE from 'three';
 import { loft } from './loft';
 import type { V3 } from '../Stage';
 
-/** Where the cabin floor is in the craft's frame, and the size of the glazing (for standing a figure in it). */
-export const CABIN = { floor: [-1.35, -2.35, 4.2] as V3, width: 2.6, height: 1.9, depth: 1.9 };
+/**
+ * Where the cabin floor is in the craft's frame, and the size of the glazing (for standing a figure in it).
+ * The cabin hangs wholly below the belly plate (its roof meets the plate's underside at y = -1.08): at
+ * floor y -2.35 its top 0.6 m, and the head of anyone standing in it, were inside the hull.
+ */
+export const CABIN = { floor: [-1.35, -3.1, 4.2] as V3, width: 2.6, height: 1.9, depth: 1.9 };
 
 const hullMat = new THREE.MeshStandardMaterial({ color: '#2B2C31', roughness: 0.42, metalness: 0.55, flatShading: true });
 const bellyMat = new THREE.MeshStandardMaterial({ color: '#1C1D21', roughness: 0.6, metalness: 0.4, flatShading: true });
@@ -89,7 +93,8 @@ export const Hovercraft: React.FC<{ at: V3; yaw: number; frame: number; cabinLig
         <mesh position={[width * 0 + depth / 2, -0.06, 0]} material={hullMat} receiveShadow>
           <boxGeometry args={[depth, 0.12, width]} />
         </mesh>
-        <mesh position={[depth / 2, height + 0.06, 0]} material={hullMat}>
+        {/* The roof is lit inside too: seen from below, it is what a figure at the window stands against. */}
+        <mesh position={[depth / 2, height + 0.06, 0]} material={cabinWall}>
           <boxGeometry args={[depth, 0.12, width]} />
         </mesh>
         <mesh position={[depth, height / 2, 0]} rotation={[0, -Math.PI / 2, 0]} material={cabinWall}>

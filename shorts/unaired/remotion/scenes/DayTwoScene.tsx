@@ -328,16 +328,21 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
   } else if (viewKey === 'craft') {
     // Dusk. The craft comes over the bowl from the left, slowing and sinking a little, and the camera
     // pans with it so the lit window stays in the right third. At the window, looking down: the
-    // figure in the ash-grey coat. Never centred, never more than this.
+    // figure in the ash-grey coat. Never centred, never more than this. It flies low enough, and the
+    // lens creeps in far enough, for the figure to read: from 20 m below at 36 degrees the window was a
+    // sliver and the head stood against the cabin's dark ceiling.
     const cx = 31.5 - 3.6 * t;
-    const cy = 10.2 - 0.6 * smooth(0, dur, t);
+    const cy = 5.0 - 0.5 * smooth(0, dur, t);
     const craftAt: V3 = [cx, cy + 0.08 * Math.sin(t * 1.3), -8];
-    const who: V3 = [CABIN.floor[0] + 0.5, CABIN.floor[1], CABIN.floor[2] + 0.5];
+    const who: V3 = [CABIN.floor[0] + 0.3, CABIN.floor[1], CABIN.floor[2] + 0.5];
     // Where that figure is in the world (the craft is turned -90 degrees: local +z is world -x).
     const fw: V3 = [cx - who[2], cy + who[1] + 1.45, -8 + who[0]];
-    const off = lerp(3.4, 2.3, t / dur);
+    // The long lens: wide enough at first to show what is coming, then in on the window. The aim's
+    // offsets scale with it, so the figure holds in the right third (about 70% across) as it tightens.
+    const fov = lerp(30, 15, smooth(0.15 * dur, dur, t));
+    const off = 0.083 * fov;
     const P = view.cam.pos;
-    cam = { pos: P, look: [fw[0] + off, fw[1] - 1.2, fw[2]], fov: 36 };
+    cam = { pos: P, look: [fw[0] + off, fw[1] - 0.028 * fov, fw[2]], fov };
     lens = { ...lens, focus: fw };
     props.push(
       <Hovercraft key="craft" at={craftAt} yaw={-Math.PI / 2} frame={f} cabinLight={1}>
