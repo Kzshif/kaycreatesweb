@@ -64,8 +64,8 @@ const VIEWS: Record<string, DayView> = {
   // Down the length of the far T4 ledge on a long lens: the five walk toward us out of the haze, the
   // tower behind them.
   group: {
-    cam: { pos: [40.5, -10.1, -36.4], look: [8, -10.35, -36.8], fov: 11 },
-    to: { pos: [39.6, -10.1, -36.4], look: [8, -10.35, -36.8], fov: 10.8 },
+    cam: { pos: [40.5, -10.1, -36.4], look: [8, -10.35, -36.9], fov: 13.2 },
+    to: { pos: [39.6, -10.1, -36.4], look: [8, -10.35, -36.9], fov: 13.0 },
     lens: { focus: [7.5, -10.5, -36.5], range: 10, bokeh: 0.9, bloom: 0.45, bloomThreshold: 0.88, vignette: 0.64 },
     fog: 0.016,
     shade: { at: [7, -11.4, -36.6], span: 9 },
@@ -153,15 +153,19 @@ const FogLid: React.FC<{ base: number; frame: number; at: [number, number]; size
 );
 
 // ------------------------------------------------------------------ the five
+// Each walks a lane of their own, 0.65 m apart across the ledge: down the long lens of s09 their depth
+// hardly separates them, so lanes any closer put one inside another on screen (the stage check).
 const FIVE = [
-  { slot: 'cameo', who: 'cameo-vane', x0: 6.4, z: -36.15, ph: 0.0 },
-  { slot: 'orrin', who: 'orrin-lune', x0: 5.1, z: -37.25, ph: 1.3 },
-  { slot: 'skerry', who: 'skerry-dunn', x0: 4.0, z: -35.45, ph: 2.6 },
-  { slot: 'ada', who: 'ada-rook', x0: 2.7, z: -36.8, ph: 0.7 },
-  { slot: 'lina', who: 'lina-spur', x0: 1.4, z: -35.85, ph: 2.0 },
+  { slot: 'cameo', who: 'cameo-vane', x0: 6.4, z: -36.6, ph: 0.0 },
+  { slot: 'orrin', who: 'orrin-lune', x0: 5.1, z: -37.9, ph: 1.3 },
+  { slot: 'skerry', who: 'skerry-dunn', x0: 4.0, z: -35.3, ph: 2.6 },
+  { slot: 'ada', who: 'ada-rook', x0: 2.7, z: -37.25, ph: 0.7 },
+  { slot: 'lina', who: 'lina-spur', x0: 1.4, z: -35.95, ph: 2.0 },
 ];
-/** The crate Orrin kicks in s10, and where the others lie as the water left them. */
-const KICKED: V3 = [7.45, 0, -37.45];
+/** In the flee (s10) the five are this far back along the ledge: hunters in the haze behind the two, not among them. */
+const FLEE_BACK = 6.5;
+/** The crate Orrin kicks in s09 (on his right, off his lane), and where the others lie as the water left them. */
+const KICKED: V3 = [7.45, 0, -37.5];
 const LEFT_BY_WATER: { at: [number, number]; yaw: number; tilt?: V3 }[] = [
   { at: [4.4, -38.25], yaw: 0.35 },
   { at: [10.2, -35.2], yaw: -0.6, tilt: [0, 0, 0.18] },
@@ -205,8 +209,8 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     const phase = Math.PI / 2 + (Math.PI / 0.7) * (0.5 - t);
     fig('ansel', 'ansel-kerf', actAs('ansel-kerf', climber('ansel-kerf', y, phase, { head: { pitch: 0.35 } }), keys.ansel, ctx), { glow: 0.16 });
   } else if (viewKey === 'group' || viewKey === 'flee') {
-    // Cameo's five along the ledge. In s10 they come toward us turning over what the water left; in
-    // s11 they are behind Tally and Ivo, Cameo pointing after them.
+    // Cameo's five along the ledge. In s09 they come toward us turning over what the water left; in
+    // s10 they are well back behind Tally and Ivo (FLEE_BACK), Cameo pointing after them.
     const kickAt = viewKey === 'group' ? (cueTimes(ctx, 'crate')[0] ?? 2.2) : -10;
     for (const p of FIVE) {
       const tt = viewKey === 'group' ? t : t + 4.6;
@@ -237,13 +241,15 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
         pose = blendPose(walk(0, 1, 0.3), { armR: { fwd: 1.45, out: 0.1, bend: 0.05 }, lean: 0.06 }, aim);
         head = { head: { pitch: 0.05, yaw: 0 } };
       }
+      if (viewKey === 'flee') x -= FLEE_BACK;
       fig(p.slot, p.who, actAs(p.who, { mark: foot(x, p.z), facing, breath: 1.2, free: ALL, pose: layer(pose, head) as Pose, hold: {} }, keys[p.slot], ctx), { glow: 0.14 });
     }
     // The crates the water left on the ledge; Orrin's slides off his boot toward the wall.
     for (const [i, c] of LEFT_BY_WATER.entries()) props.push(<Crate key={`c${i}`} at={[c.at[0], groundAt(c.at[0], c.at[1]) + 0.21, c.at[1]]} yaw={c.yaw} tilt={c.tilt} />);
     const slid = kickAt > 0 ? smooth(kickAt, kickAt + 0.45, t) : viewKey === 'flee' ? 1 : 0;
-    const kx = KICKED[0] + 0.35 * slid;
-    const kz = KICKED[2] - 0.5 * slid;
+    // Off his boot ahead and away from the wall, clear of his lane.
+    const kx = KICKED[0] + 0.6 * slid;
+    const kz = KICKED[2] + 0.2 * slid;
     props.push(<Crate key="kicked" at={[kx, groundAt(kx, kz) + 0.21, kz]} yaw={0.2 + 0.55 * slid} />);
 
     if (viewKey === 'flee') {

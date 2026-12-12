@@ -33,7 +33,9 @@ const FACE_2: V3 = [15, 8, 6];
 const R_2 = 5.2;
 /** Night two, in the mouth: Tally and Ivo sit on the sill, Tor stands at its edge, Wynn sits deeper in. */
 const TALLY_2 = inTunnel(0.42, -0.32);
-const IVO_2 = inTunnel(0.62, 0.42);
+// Ivo sits a little further from the wall than Tor's knees reach (at lateral 0.42 his head sat in
+// front of Tor's legs and read as part of him).
+const IVO_2 = inTunnel(0.62, 0.15);
 const TOR_2 = inTunnel(0.18, 0.78);
 const WYNN_2 = inTunnel(2.1, -0.3);
 

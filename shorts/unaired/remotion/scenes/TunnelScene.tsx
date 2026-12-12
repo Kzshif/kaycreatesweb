@@ -40,11 +40,12 @@ const VIEWS: Record<string, TunnelView> = {
     fog: 0.012,
     outside: true,
   },
-  // Close and low in the lamplight, from deeper in: the four round the lamp, the mouth a soft glow
-  // far behind them.
+  // In the lamplight, from deeper in and a little above them: the four round the lamp, the mouth a soft
+  // glow far behind them. Back far enough that each of them has their own part of a portrait frame
+  // (closer, they were heads cut at its edges over a tangle of knees).
   four: {
-    cam: { pos: inTunnel(7.75, 0.12, 0.5), look: inTunnel(5.6, -0.08, 0.62), fov: 44 },
-    lens: { focus: inTunnel(5.9, -0.1, 0.6), range: 1.4, bokeh: 1.8, bloom: 0.85, bloomThreshold: 0.6, vignette: 0.8 },
+    cam: { pos: inTunnel(8.6, 0.05, 0.85), look: inTunnel(5.4, -0.05, 0.55), fov: 50 },
+    lens: { focus: inTunnel(5.4, -0.05, 0.6), range: 1.8, bokeh: 1.8, bloom: 0.85, bloomThreshold: 0.6, vignette: 0.8 },
     fog: 0.02,
   },
 };
@@ -118,22 +119,26 @@ export const TunnelScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     const torAt = momentOf(ctx, 'torAt', 0.5);
     const goAt = momentOf(ctx, 'goAt', 2.35);
     const crack = cueTimes(ctx, 'knuckle')[0] ?? 1.85;
+    // They stop either side of where Tor will stand (Cameo to the east of him, Orrin to the west; the
+    // other three at the jambs), and go off the way their side faces (dir): nobody passes behind him,
+    // where a figure reads as a tangle between his legs.
     const FIVE = [
-      { slot: 'cameo', who: 'cameo-vane', x: 22.05, z: -37.25, arrive: 0.85 },
-      { slot: 'orrin', who: 'orrin-lune', x: 21.15, z: -36.65, arrive: 1.0 },
-      { slot: 'skerry', who: 'skerry-dunn', x: 23.0, z: -36.5, arrive: 1.1 },
-      { slot: 'ada', who: 'ada-rook', x: 20.45, z: -36.1, arrive: 1.2 },
-      { slot: 'lina', who: 'lina-spur', x: 23.75, z: -35.8, arrive: 1.3 },
+      { slot: 'cameo', who: 'cameo-vane', x: 22.85, z: -37.2, arrive: 0.85, dir: 1 },
+      { slot: 'orrin', who: 'orrin-lune', x: 21.1, z: -36.7, arrive: 1.0, dir: -1 },
+      { slot: 'skerry', who: 'skerry-dunn', x: 23.6, z: -36.55, arrive: 1.1, dir: 1 },
+      { slot: 'ada', who: 'ada-rook', x: 20.4, z: -36.15, arrive: 1.2, dir: -1 },
+      { slot: 'lina', who: 'lina-spur', x: 24.25, z: -35.95, arrive: 1.3, dir: 1 },
     ];
     for (const [i, p] of FIVE.entries()) {
       // In from the west at a walk, braking to their places; then stooping in; then on east.
       const inX = p.x - 3.4 * (1 - clamp01(t / p.arrive)) ** 2;
       const gone = Math.max(0, t - goAt - 0.15 * i);
-      const x = inX + 0.85 * gone * gone * 0.8 + 0.9 * Math.max(0, gone - 0.5);
+      const x = inX + p.dir * (0.85 * gone * gone * 0.8 + 0.9 * Math.max(0, gone - 0.5));
       const moving = t < p.arrive ? 1 - smooth(p.arrive - 0.3, p.arrive, t) : smooth(goAt + 0.15 * i, goAt + 0.15 * i + 0.4, t);
       const peer = smooth(p.arrive - 0.1, p.arrive + 0.4, t) * (1 - smooth(goAt + 0.15 * i - 0.1, goAt + 0.15 * i + 0.3, t));
       const toMouth = Math.atan2(22 - x, MOUTH_Z - p.z);
-      const facing = t < goAt + 0.15 * i ? lerp(Math.PI / 2, toMouth, smooth(p.arrive - 0.35, p.arrive, t)) : lerp(toMouth, Math.PI / 2, smooth(goAt + 0.15 * i, goAt + 0.15 * i + 0.35, t));
+      const away = p.dir > 0 ? Math.PI / 2 : (3 * Math.PI) / 2; // east, or west the short way round from facing in
+      const facing = t < goAt + 0.15 * i ? lerp(Math.PI / 2, toMouth, smooth(p.arrive - 0.35, p.arrive, t)) : lerp(toMouth, away, smooth(goAt + 0.15 * i, goAt + 0.15 * i + 0.35, t));
       const pose = blendPose(blendPose({}, walk(4.6 * t + i * 1.3, 0.9, 0.34), moving), { lean: 0.45, crouch: 0.08, head: { pitch: 0.25 }, armL: { fwd: 0.3, bend: 0.4 }, armR: { fwd: 0.35, bend: 0.5 } }, peer);
       fig(p.slot, p.who, actAs(p.who, { mark: [x, groundAt(x, p.z), p.z], facing, breath: 1.3, free: ALL, pose, hold: {} }, keys[p.slot], ctx), { glow: 0.12 });
     }
@@ -148,7 +153,9 @@ export const TunnelScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     fig('tor', 'tor-ashlar', actAs('tor-ashlar', { mark: inTunnel(tD, 0.05), facing: 0, breath: 0.9, free: ALL, pose: blendPose(torPose, knuckles, hands), hold: {} }, keys.tor, ctx), { glow: 0.03 });
     // The others, still against the walls.
     fig('tally', 'tally-brenn', actAs('tally-brenn', { mark: inTunnel(4.3, -0.78), facing: Math.PI / 2 - 0.5, breath: 1.8, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.1, yaw: -0.6 } }) as Pose, hold: {} }, keys.tally, ctx), { glow: 0.04 });
-    fig('ivo', 'ivo-sett', actAs('ivo-sett', { mark: inTunnel(5.15, -0.8), facing: Math.PI / 2 - 0.35, breath: 1.9, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.2, yaw: -0.7 } }) as Pose, hold: {} }, keys.ivo, ctx), { glow: 0.04 });
+    // Ivo sits nearer the lens than Tally, a dark shape at the edge of frame: on the same wall at about
+    // her distance his head and hers made one blot.
+    fig('ivo', 'ivo-sett', actAs('ivo-sett', { mark: inTunnel(6.6, -0.85), facing: Math.PI / 2 - 0.35, breath: 1.9, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.2, yaw: -0.7 } }) as Pose, hold: {} }, keys.ivo, ctx), { glow: 0.04 });
     const wynn = actAs('wynn-davey', { mark: inTunnel(4.7, 0.82), facing: -Math.PI / 2 + 0.45, breath: 1.6, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.15, yaw: 0.5 }, armR: { fwd: 0.6, bend: 0.6 } }) as Pose, hold: {} }, keys.wynn, ctx);
     fig('wynn', 'wynn-davey', wynn, { glow: 0.04 });
     // Her lamp is on the floor by her, her hand cupped round it: a glow, not a light.
@@ -159,19 +166,22 @@ export const TunnelScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     const l18 = ctx.lines.find((l) => l.id === 'l18');
     const l19 = ctx.lines.find((l) => l.id === 'l19');
     const count = l18 ? smooth(l18.start - 0.2, l18.end, t) : 0;
-    const LAMP = inTunnel(5.75, -0.02);
-    const W = inTunnel(5.35, -0.52);
-    const T = inTunnel(6.05, -0.6);
-    const I = inTunnel(6.25, 0.38);
-    const R = inTunnel(5.0, 0.62);
+    // Wynn beyond the lamp, facing us and lit; Tally to its right; Ivo nearest the lens on the left, his
+    // back half to us; Tor apart, toward the mouth against the left wall.
+    const LAMP = inTunnel(5.6, 0.0);
+    const W = inTunnel(5.0, 0.05);
+    const T = inTunnel(5.3, -0.5);
+    const I = inTunnel(6.3, 0.48);
+    const R = inTunnel(3.9, 0.85);
     const faceTo = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
     const yawW = lerp(-0.55, 0.55, count) + 0.1 * Math.sin(t * 1.3);
     fig('wynn', 'wynn-davey', actAs('wynn-davey', { mark: W, facing: faceTo(W, LAMP) - 0.2, breath: 1.4, free: ALL, pose: layer(SIT, { head: { pitch: 0.15, yaw: yawW }, brows: { inner: 0.25, lift: 0.2 + 0.15 * count } }) as Pose, hold: {} }, keys.wynn, ctx), { glow: 0.05 });
     fig('tally', 'tally-brenn', actAs('tally-brenn', { mark: T, facing: faceTo(T, LAMP) + 0.25, breath: 1.3, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.25, yaw: 0.35 }, brows: { inner: 0.4, lift: 0.1 } }) as Pose, hold: {} }, keys.tally, ctx), { glow: 0.05 });
     fig('ivo', 'ivo-sett', actAs('ivo-sett', { mark: I, facing: faceTo(I, LAMP) - 0.2, breath: 1.4, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.3, yaw: -0.25 }, brows: { inner: 0.35, lift: 0.1 } }) as Pose, hold: {} }, keys.ivo, ctx), { glow: 0.05 });
-    // Tor sits apart, side-on to them, facing the dark; on "For now." his head does not turn.
+    // Tor sits apart, nearer the mouth, turned from them to the dark further in (toward us); on
+    // "For now." his head does not turn.
     const said = l19 ? smooth(l19.start - 0.3, l19.start + 0.2, t) : 0;
-    fig('tor', 'tor-ashlar', actAs('tor-ashlar', { mark: R, facing: Math.PI - 0.9, breath: 0.85, free: ALL, pose: layer(SIT, { head: { pitch: 0.3 - 0.12 * said, yaw: -0.15 }, brows: { inner: -0.1, furrow: 0.3 } }) as Pose, hold: {} }, keys.tor, ctx), { glow: 0.04 });
+    fig('tor', 'tor-ashlar', actAs('tor-ashlar', { mark: R, facing: Math.PI - 0.25, breath: 0.85, free: ALL, pose: layer(SIT, { head: { pitch: 0.3 - 0.12 * said, yaw: -0.15 }, brows: { inner: -0.1, furrow: 0.3 } }) as Pose, hold: {} }, keys.tor, ctx), { glow: 0.04 });
     lamp = { at: LAMP, light: 3.4, shadows: true, swing: 0 };
   }
 

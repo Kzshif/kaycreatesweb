@@ -248,7 +248,7 @@ export const F005: Script = {
         { at: 'l20.end+0.75', kind: 'slate', text: 'DAY 2 · BROADCAST CUT · 13:10' },
       ],
       glitch: [{ at: 'l20.end+0.75', len: 0.3, amount: 0.6 }],
-      set: { view: 'mouth', inAt: 'l20.end+0.35' },
+      set: { view: 'mouth', inAt: 'l20.end+0.35', touch: 'Wynn backs into the black of the mouth and Tally ducks in after her: inside the arch neither is seen' },
     },
     {
       id: 's12',
