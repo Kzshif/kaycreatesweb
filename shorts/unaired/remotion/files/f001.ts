@@ -39,6 +39,8 @@ export const F001: Script = {
   },
   cast: ['tally-brenn', 'margit-brenn', 'nim-brenn@8', 'tertius-bloom', 'hollis-vale', 'archivist'],
   continuity: [{ who: 'tally-brenn', kit: 'key', from: 's16', note: 'She takes the key in the goodbye room (s12) and holds it; on the platform she wears it on its cord, and from then on.' }],
+  // Let it breathe: every shot between the hook and the end card holds 0.7 s longer after its lines.
+  pace: { hold: 0.7 },
   shots: [
     {
       id: 's01',
@@ -71,9 +73,11 @@ export const F001: Script = {
       lead: 0.25,
       hold: 0.3,
       lines: [{ id: 'l03', who: 'narrator', text: 'District Five. Reaping day.' }],
+      // Aimed 2.5 m right of the square's middle, so the back-row figure at the families' edge stays
+      // on the right third through the drift (about 72% across to 67%), never in the centre.
       cam: {
-        from: { pos: [7.5, 7.2, -21.5], look: [-1.5, 1.2, 1], fov: 42 },
-        to: { pos: [5.2, 7.0, -21.8], look: [-3.2, 1.2, 1], fov: 42 },
+        from: { pos: [7.5, 7.2, -21.5], look: [1.0, 1.2, 1], fov: 42 },
+        to: { pos: [5.2, 7.0, -21.8], look: [-0.7, 1.2, 1], fov: 42 },
         ease: 'linear',
       },
       lens: { from: { focus: [-2.5, 1.2, -6], range: 30, bokeh: 1.2, bloom: 0.5, bloomThreshold: 0.86, vignette: 0.55 } },
@@ -102,6 +106,8 @@ export const F001: Script = {
     },
     {
       id: 's04',
+      // Her counting fingers: long enough to read the habit.
+      breathe: 0.2,
       scene: 'square',
       what: 'Two fingers tap her thigh on every number, her face tipped forward as if listening for a machine.',
       camera: 'Medium, from in front and to her right, across the pen rope: the tapping hand and her face in one frame. A slow creep in.',
@@ -141,6 +147,8 @@ export const F001: Script = {
     },
     {
       id: 's06',
+      // The hand in the ball: let the wait hurt.
+      breathe: 0.3,
       scene: 'square',
       what: 'On the stage the escort, up on his toes, reaches into the girls’ ball and draws one slip.',
       camera: 'From the pens, looking up at the stage. Still.',
@@ -184,6 +192,8 @@ export const F001: Script = {
     },
     {
       id: 's08',
+      // Her name. The count stops; we stay on it.
+      breathe: 0.8,
       scene: 'square',
       what: 'Tally. The count has stopped. Her fingers are still. She looks up at the stage.',
       camera: 'Close, from her left this time, a slow push. Let it sit.',
@@ -215,7 +225,9 @@ export const F001: Script = {
       lead: 0.35,
       hold: 0.3,
       lines: [{ id: 'l14', who: 'narrator', text: 'In the goodbye room, her mother held out her father’s pump key.' }],
-      cam: { from: { pos: [-0.4, 1.35, 2.45], look: [0.55, 1.0, -0.5], fov: 58 } },
+      // A step further back on the open side and turned a touch right: Tally at the left, Margit in the
+      // middle, Nim by the wall at about three-quarters across, clear of the buttons on the right edge.
+      cam: { from: { pos: [-0.55, 1.35, 2.75], look: [0.75, 1.0, -0.5], fov: 58 } },
       lens: { from: { focus: [0.25, 1.2, -0.5], range: 2.5, bokeh: 1.4, bloom: 0.8, bloomThreshold: 0.8, vignette: 0.7 } },
       overlays: [{ at: 0.1, kind: 'slate', text: 'JUSTICE BUILDING · ROOM 2' }],
     },
@@ -250,12 +262,19 @@ export const F001: Script = {
         { id: 'l17', who: 'margit-brenn', text: 'Then don’t use it.', note: 'Plain. No pleading.' },
         { id: 'l18', who: 'margit-brenn', text: 'Carry it.', after: 0.5 },
       ],
-      cam: { from: { pos: [-0.05, 1.5, -1.75], look: [0.45, 1.42, -0.02], fov: 40 } },
+      // From behind Tally's right shoulder: Margit's face in the middle, the key hanging below it, and
+      // Tally's head a soft edge on the left. Straight from behind, the key sat beside Tally's head under
+      // the buttons and the window bars striped the back of her head.
+      cam: { from: { pos: [-0.95, 1.4, -1.1], look: [0.75, 1.18, -0.05], fov: 42 } },
       lens: { from: { focus: [0.6, 1.5, -0.1], range: 0.8, bokeh: 3 } },
       act: { margit: [{ at: 'l18', over: 0.6, pose: { head: { pitch: 0.12 }, brows: { inner: 0.35, lift: 0 } } }] },
+      // Her lines are about the key: the caption sits below it, not over it.
+      set: { captionY: 1460 },
     },
     {
       id: 's12',
+      // The long beat before she takes the key.
+      breathe: 0.5,
       scene: 'goodbye',
       what: 'Tally, close, the key hanging in front of her. A long beat. Then she reaches out and closes her hand round it.',
       camera: 'Locked off, close on Tally, the key sharp in the foreground.',
@@ -297,6 +316,8 @@ export const F001: Script = {
     },
     {
       id: 's14',
+      // Nim takes up the count.
+      breathe: 0.3,
       scene: 'goodbye',
       what: 'Nim, close and alone in the frame, starts counting.',
       camera: 'Locked off, at Nim’s height, a pace away to her front right: only Nim, head and shoulders to the knee.',
@@ -340,6 +361,8 @@ export const F001: Script = {
     },
     {
       id: 's16',
+      // The train step.
+      breathe: 0.1,
       scene: 'platform',
       enter: { kind: 'whip', dir: -1 },
       what: 'The train step, side on. Hollis Vale in the doorway, one gloved hand on the rail, holds the other out to her. Tally looks back once, then takes it.',

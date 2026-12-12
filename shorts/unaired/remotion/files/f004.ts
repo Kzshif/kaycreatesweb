@@ -61,6 +61,8 @@ export const F004: Script = {
     { who: 'tally-brenn', kit: 'knot-left', from: 's01', note: 'The violet thread Ivo knotted round her left wrist in File 002. She wears it all file: it shows in the water (s09) and at the grab (s11).' },
     { who: 'ansel-kerf', kit: 'axe', from: 'never', note: 'The Scouted Years: no Cornucopia and no weapons laid out. His axe stayed in District 7; on day one he has nothing but his hands.' },
   ],
+  // Let it breathe: every shot between the hook and the end card holds 0.7 s longer after its lines.
+  pace: { hold: 0.7 },
   shots: [
     {
       id: 's01',
@@ -111,6 +113,13 @@ export const F004: Script = {
         ...steps([1.9, 2.3], -13),
       ],
       overlays: [{ at: 0.3, kind: 'tag', who: 'tally-brenn', text: 'TALLY BRENN', sub: '16 · DISTRICT 5', until: 'end' }],
+      // The ladder view's start, but the drift ends further back and higher: when she steps off toward
+      // the lens and turns, her head stays whole in the frame and she ends a little right of centre,
+      // her key clear of the buttons on the right edge (the view's own end cut her head off at 91%).
+      cam: {
+        from: { pos: [21.3, 0.42, 48.05], look: [20.08, 1.85, 49.45], fov: 46 },
+        to: { pos: [21.5, 0.6, 47.6], look: [20.0, 1.25, 49.1], fov: 46 },
+      },
       set: { view: 'ladder' },
     },
     {
@@ -127,10 +136,19 @@ export const F004: Script = {
         { at: 'l04+1.2', sound: 'tap', gain: -26 },
         { at: 'l04+2.1', sound: 'tap', gain: -26 },
       ],
+      // Over her right shoulder, from a step further along her line: her head about 69% across and all of
+      // her inside 77%, so her tapping hand is never under the buttons on the right edge. (The view's own
+      // camera put her head at 88% with her hand off the frame.) It stays in front of the watcher at x 23.6.
+      cam: {
+        from: { pos: [23.15, 1.8, 48.25], look: [11.0, 0.3, 47.85], fov: 44 },
+        to: { pos: [23.0, 1.78, 48.2], look: [11.0, 0.3, 47.85], fov: 43 },
+      },
       set: { view: 'edge' },
     },
     {
       id: 's05',
+      // The drain starts: the bowl empties under them.
+      breathe: 0.3,
       scene: 'quarry',
       enter: { kind: 'flash' },
       what: 'Locked off from the rim: a sluice clanks somewhere below and the drain roars. The water falls a whole terrace. The second ledge comes up out of it, crates and all.',
@@ -210,10 +228,15 @@ export const F004: Script = {
       lines: [{ id: 'l09', who: 'narrator', text: 'Tor Ashlar, the Capitol’s favourite, had his crate.', note: 'Plain, a fact with a weight on it.' }],
       cues: [...steps(strikes(6.6, 0, 0.1, 0.95), -13), { at: 1.05, sound: 'splash', gain: -20, pan: -0.5 }],
       overlays: [{ at: 0.15, kind: 'tag', who: 'tor-ashlar', text: 'TOR ASHLAR', sub: '18 · DISTRICT 2', until: 'end' }],
+      // The view's lens tipped up a touch: his head comes down to a third of the way, under his name tag
+      // (level, the tag sat across his brows).
+      cam: { from: { pos: [18.2, -2.72, 44.55], look: [24.0, -2.27, 44.35], fov: 24 }, to: { pos: [18.4, -2.72, 44.55], look: [23.9, -2.27, 44.3], fov: 23 } },
       set: { view: 'tor' },
     },
     {
       id: 's11',
+      // He lets the crate go: the file’s turn.
+      breathe: 0.8,
       scene: 'quarry',
       turn: true,
       what: 'The turn, side-on and whole: Tor at the lip with the crate; he lets it fall, drops to his knees and reaches over the edge. Her hand comes up out of the water and he has her wrist. He leans back and hauls.',
@@ -226,6 +249,13 @@ export const F004: Script = {
         { at: 0.38, sound: 'crate', gain: -8 },
         { at: 0.82, sound: 'grab', gain: -5 },
       ],
+      // Side-on along the ledge, from further back and a touch wider than the grab view: standing, his head
+      // is in the frame (the view cut it at the top), and during the haul her face stays inside 75% across,
+      // clear of the buttons on the right edge (the view put it at 90%).
+      cam: {
+        from: { pos: [26.9, -2.8, 42.95], look: [22.4, -3.35, 43.04], fov: 52 },
+        to: { pos: [26.65, -2.82, 42.95], look: [22.4, -3.33, 43.04], fov: 50 },
+      },
       set: { view: 'grab', grabAt: 0.82 },
     },
     {
@@ -246,29 +276,31 @@ export const F004: Script = {
       what: 'On the ledge, on hands and knees, she coughs up the quarry. Tor stands at the lip beside her. Then the cannons, now the scramble is over. On each one the file stops on the one who died: their face in a circle, district, name, age. Back on her each time, she counts.',
       camera: 'Three-quarter, low, from along the ledge: Tally in front of us on the left, Tor at the lip on the right, the water beyond. A very slow push in. Cut away to each card on its cannon.',
       sound: 'Coughing, a ragged breath. Water running off stone. The cannons, one by one, each on a card.',
-      lead: 2.7,
+      lead: 3.1,
       hold: 0.6,
       lines: [
         { id: 'l12', who: 'tally-brenn', text: 'One.', gain: -3, note: 'Hoarse and wet, but precise. A number, not a feeling.' },
-        { id: 'l13', who: 'tally-brenn', text: 'Two.', gain: -3, after: 2.0 },
-        { id: 'l14', who: 'tally-brenn', text: 'Three.', gain: -3, after: 2.0 },
+        { id: 'l13', who: 'tally-brenn', text: 'Two.', gain: -3, after: 2.4 },
+        { id: 'l14', who: 'tally-brenn', text: 'Three.', gain: -3, after: 2.4 },
       ],
       cues: [
         { at: 0.2, sound: 'cough', gain: -6 },
-        { at: 'l12-1.85', sound: 'cannon', gain: -6 },
-        { at: 'l13-1.85', sound: 'cannon', gain: -7 },
-        { at: 'l14-1.85', sound: 'cannon', gain: -7 },
+        { at: 'l12-2.25', sound: 'cannon', gain: -6 },
+        { at: 'l13-2.25', sound: 'cannon', gain: -7 },
+        { at: 'l14-2.25', sound: 'cannon', gain: -7 },
       ],
       overlays: [
         // In cannon order. Davin is the boy from her own district.
-        { at: 'l12-1.85', until: 'l12-0.45', kind: 'fallen', who: 'davin', text: '23RD HUNGER GAMES · DAY 1', remain: 23 },
-        { at: 'l13-1.85', until: 'l13-0.45', kind: 'fallen', who: 'fenn', text: '23RD HUNGER GAMES · DAY 1', remain: 22 },
-        { at: 'l14-1.85', until: 'l14-0.45', kind: 'fallen', who: 'hob', text: '23RD HUNGER GAMES · DAY 1', remain: 21 },
+        { at: 'l12-2.25', until: 'l12-0.45', kind: 'fallen', who: 'davin', text: '23RD HUNGER GAMES · DAY 1', remain: 23 },
+        { at: 'l13-2.25', until: 'l13-0.45', kind: 'fallen', who: 'fenn', text: '23RD HUNGER GAMES · DAY 1', remain: 22 },
+        { at: 'l14-2.25', until: 'l14-0.45', kind: 'fallen', who: 'hob', text: '23RD HUNGER GAMES · DAY 1', remain: 21 },
       ],
       set: { view: 'ledge', captionY: 1480 },
     },
     {
       id: 's14',
+      // He turns away; she stays down.
+      breathe: 0.6,
       scene: 'quarry',
       what: 'The reverse, from her eyes: up at Tor against the fog. He does not help her up. He says it down to her, turns, and goes along the ledge. Another cannon.',
       camera: 'Her point of view, low, up at him; still.',
@@ -281,6 +313,8 @@ export const F004: Script = {
     },
     {
       id: 's15',
+      // The scarf through the fog.
+      breathe: 0.5,
       scene: 'quarry',
       enter: { kind: 'whip', dir: -1 },
       what: 'On the rim, the fog behind. A violet scarf comes toward her through it: Ivo Sett, out of breath. Hands on his knees. He straightens up and grins at her.',

@@ -39,6 +39,8 @@ export const F003: Script = {
     pinned: "On her Victory Tour, Ilse Sett put down the card the Capitol gave her and said a name. Would you have read the card? And what was she about to say after “He—”? Theories below.",
   },
   cast: ['ilse-sett', 'emmer-hask'],
+  // Let it breathe: every shot between the hook and the end card holds 0.7 s longer after its lines.
+  pace: { hold: 0.7 },
   shots: [
     {
       id: 's01',
@@ -89,6 +91,8 @@ export const F003: Script = {
     },
     {
       id: 's04',
+      // The feed finds them: let it settle.
+      breathe: 0.4,
       scene: 'prairie',
       what: 'The feed zooms in hard on them: a girl with her knees drawn up and her head bowed to them, a big boy with one leg out and his face to the last of the light, back to back in a patch of grass they have flattened. Still. Only the grass moves.',
       camera: 'The same mast camera on its longest lens: flat, deep focus, locked off. A jolt of the zoom at the cut.',
@@ -140,6 +144,8 @@ export const F003: Script = {
     },
     {
       id: 's07',
+      // The card laid face down: the fragment’s turn.
+      breathe: 1.0,
       scene: 'tour',
       what: 'Closer. She reads nothing. She lays the card face down on the lectern and lifts her head to the crowd. The split in her left brow. She says his name.',
       camera: 'Medium, from below the stage and to her left, locked off: the tour feed’s second camera.',
@@ -183,7 +189,7 @@ export const F003: Script = {
         { at: 0.45, sound: 'face', gain: -6 },
         { at: 1.5, sound: 'stamp', gain: -7 },
       ],
-      overlays: [{ at: 0.45, until: 2.2, kind: 'fallen', who: 'emmer', text: '17TH HUNGER GAMES', sub: 'ERASED' }],
+      overlays: [{ at: 0.45, until: 2.45, kind: 'fallen', who: 'emmer', text: '17TH HUNGER GAMES', sub: 'ERASED' }],
     },
     {
       id: 's09',
@@ -204,6 +210,8 @@ export const F003: Script = {
     },
     {
       id: 's10',
+      // Her hand on the lectern, held.
+      breathe: 0.4,
       scene: 'tour',
       what: 'The last frame of the feed, held: her left hand on the edge of the lectern. At the wrist, a cord of violet thread, knotted once.',
       camera: 'Close and still: a freeze-frame of the tour feed, the tape slipping.',

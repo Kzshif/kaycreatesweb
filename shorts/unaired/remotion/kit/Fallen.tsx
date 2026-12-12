@@ -1,7 +1,7 @@
 // The elimination card. When a cannon goes, the file stops on the one who died: their face in a circle,
 // their district, their name and age, for a breath; then their district's light goes out of it. It is
 // drawn full frame over the shot (the shot's picture runs on underneath, so the acting never breaks)
-// and lasts as long as the overlay (about 1.4 s). Nothing graphic, ever: a face, a name, a cannon.
+// and lasts as long as the overlay (about 1.8 s). Nothing graphic, ever: a face, a name, a cannon.
 //
 // The face is the person (their skin and hair from the cast sheets), drawn by the same hand as the
 // faces on the fog, brows only: no eyes. Every word stays inside SAFE, centred on its middle.

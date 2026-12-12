@@ -48,7 +48,7 @@ export const bursts = (sc: Script, tl: Timeline): Burst[] => {
     for (const o of shot.overlays ?? []) {
       if (o.kind !== 'fallen') continue;
       const s = atIn(o.at, local, ts.frames / tl.fps);
-      const e = o.until !== undefined ? atIn(o.until, local, ts.frames / tl.fps) : s + 1.4;
+      const e = o.until !== undefined ? atIn(o.until, local, ts.frames / tl.fps) : s + 1.8;
       out.push({ at: ts.from + Math.round(s * tl.fps), len: 4, amount: 0.5 });
       out.push({ at: ts.from + Math.round(e * tl.fps) - 4, len: 5, amount: 0.75 });
     }
@@ -183,7 +183,7 @@ const FaceRecords: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: nu
   return <RecordText face={last.key} since={last.since} y={y} size={recordSize(keys)} alpha={last.alpha * 1.15} />;
 };
 
-/** The elimination cards in a shot: each full frame from its `at` to its `until` (default 1.4 s). */
+/** The elimination cards in a shot: each full frame from its `at` to its `until` (default 1.8 s). */
 const Cards: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: number; bare?: boolean }> = ({ shot, ts, tl, frame, bare }) => {
   const cards = (shot.overlays ?? []).filter((o) => o.kind === 'fallen');
   if (!cards.length) return null;
@@ -195,7 +195,7 @@ const Cards: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: number; 
     <>
       {cards.map((o, i) => {
         const s = atIn(o.at, local, dur);
-        const e = o.until !== undefined ? atIn(o.until, local, dur) : s + 1.4;
+        const e = o.until !== undefined ? atIn(o.until, local, dur) : s + 1.8;
         if (t < s || t > e) return null;
         const stamp = o.sub === 'ERASED' || o.sub === 'UNAIRED' || o.sub === 'FALSE RECORD' ? (o.sub as Stamp) : undefined;
         return <Fallen key={i} face={o.who ?? ''} label={o.text || undefined} remain={o.remain} stamp={stamp} t={t - s} dur={e - s} bare={bare} />;

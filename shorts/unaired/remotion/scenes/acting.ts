@@ -108,11 +108,18 @@ export const pulses = (t: number, at: number[], width = 0.12) => at.reduce((m, a
 
 const lerpV = (a: V3, b: V3, w: number): V3 => [lerp(a[0], b[0], w), lerp(a[1], b[1], w), lerp(a[2], b[2], w)];
 
+/** How far along a move is at a fraction u of the shot, held before and after its span. */
+const moveW = (move: { ease?: CamMove['ease']; span?: [number, number] }, u: number) => {
+  const [a, b] = move.span ?? [0, 1];
+  const v = b > a ? (u - a) / (b - a) : u >= a ? 1 : 0;
+  return easeFn(move.ease ?? 'inOut')(Math.min(1, Math.max(0, v)));
+};
+
 /** The camera at a fraction u (0..1) of the shot. */
 export function camAt(move: CamMove | undefined, u: number, fallback: Cam): Cam {
   if (!move) return fallback;
   if (!move.to) return move.from;
-  const w = easeFn(move.ease ?? 'inOut')(u);
+  const w = moveW(move, u);
   return {
     pos: lerpV(move.from.pos, move.to.pos, w),
     look: lerpV(move.from.look, move.to.look, w),
@@ -127,7 +134,7 @@ export function lensAt(move: LensMove | undefined, u: number, fallback: Lens): L
   const a = { ...fallback, ...move.from };
   if (!move.to) return a;
   const b = { ...a, ...move.to };
-  const w = easeFn(move.ease ?? 'inOut')(u);
+  const w = moveW(move, u);
   const n = (x?: number, y?: number) => (x === undefined || y === undefined ? y ?? x : lerp(x, y, w));
   return {
     focus: a.focus && b.focus ? lerpV(a.focus, b.focus, w) : b.focus ?? a.focus,

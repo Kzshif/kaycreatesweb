@@ -165,7 +165,7 @@ export const stages = {
       const dur = s.end - s.start;
       const cuts = (shot.overlays ?? []).filter((o) => o.kind === 'fallen').flatMap((o) => {
         const a = atIn(o.at, local, dur);
-        return [a, o.until !== undefined ? atIn(o.until, local, dur) : a + 1.4];
+        return [a, o.until !== undefined ? atIn(o.until, local, dur) : a + 1.8];
       });
       const marks = [0, ...cuts, dur].sort((x, y) => x - y);
       let longest = 0;

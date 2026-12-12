@@ -64,8 +64,12 @@ export function resolve(sc: Script, seconds: Record<string, number>): Timeline {
       cursor = tl.end;
       lastEnd = tl.end;
     });
+    // The file's pace and the shot's own breath come after everything the shot already needed, so a
+    // shot only ever grows at its end and nothing keyed to its lines or its start moves.
+    const inner = index > 0 && index < sc.shots.length - 1;
+    const extra = (inner ? sc.pace?.hold ?? 0 : 0) + (sh.breathe ?? 0);
     const natural = mine.length ? cursor + (sh.hold ?? 0.45) : start + (sh.dur ?? 2.5);
-    const endF = Math.max(snap(natural), snap(start + (sh.dur ?? 0)), snap(start) + 2);
+    const endF = Math.max(snap(natural), snap(start + (sh.dur ?? 0)), snap(start) + 2) + snap(extra);
     const end = endF / FPS;
     shots.push({ id: sh.id, scene: sh.scene, index, start, end, from: snap(start), frames: endF - snap(start) });
     lines.push(...mine);

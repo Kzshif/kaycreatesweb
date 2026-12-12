@@ -40,6 +40,8 @@ export const F002: Script = {
   },
   cast: ['tally-brenn', 'tor-ashlar', 'ivo-sett', 'hollis-vale', 'cameo-vane', 'aemilia-quoin', 'aurelian-vosk', 'severa-lusk', 'archivist'],
   continuity: [{ who: 'tally-brenn', kit: 'knot-left', from: 's10', note: 'Ivo knots one violet thread round her left wrist in s10 (on from the moment he pulls it tight); she wears it from then on, in every later file.' }],
+  // Let it breathe: every shot between the hook and the end card holds 0.7 s longer after its lines.
+  pace: { hold: 0.7 },
   shots: [
     {
       id: 's01',
@@ -108,10 +110,18 @@ export const F002: Script = {
       lead: 0.3,
       hold: 0.35,
       lines: [{ id: 'l06', who: 'tally-brenn', text: 'You tap the stone. Why?', note: 'Low and level. Curious, not friendly yet.' }],
+      // She speaks here, so the lens finds her face: the view's own aim sat at the block and left her
+      // head half out of the top corner. Her head about the middle, a third down; a slow creep in.
+      cam: {
+        from: { pos: [-0.66, 1.18, -0.62], look: [-1.4, 1.06, 0.95], fov: 34 },
+        to: { pos: [-0.71, 1.17, -0.51], look: [-1.4, 1.06, 0.95], fov: 33 },
+      },
       set: { view: 'across' },
     },
     {
       id: 's06',
+      // He does not look up: hold on it.
+      breathe: 0.4,
       scene: 'yard',
       what: 'Back on Tor, closer. He does not look up from the stone.',
       camera: 'Tighter on him than before, still creeping in.',
@@ -149,8 +159,14 @@ export const F002: Script = {
       hold: 0.45,
       lines: [{ id: 'l09', who: 'narrator', text: 'And one boy never stopped watching her.' }],
       cues: [{ at: 0.2, sound: 'thread', gain: -14 }],
+      // Rests close on his hands at the middle of the frame (his head out above it) while he ties, tips up
+      // on 'never stopped watching', and rests on his face below the name tag, which comes in only once
+      // the face has settled (on the way up the face passes the tag's height). The view's own move was a
+      // mid shot with the knot at the right edge, under the buttons, and his face under the tag.
+      breathe: 0.9,
+      cam: { from: { pos: [-4.05, 1.16, 3.75], look: [-5.3, 1.07, 3.16], fov: 21 }, to: { pos: [-4.15, 1.3, 3.7], look: [-5.6, 1.39, 3.15], fov: 27 }, span: [0.25, 0.52] },
       set: { view: 'steps' },
-      overlays: [{ at: 'l09', kind: 'tag', who: 'ivo-sett', text: 'IVO SETT', sub: '15 · DISTRICT 8 · TEXTILES', until: 'end' }],
+      overlays: [{ at: 'end-2', kind: 'tag', who: 'ivo-sett', text: 'IVO SETT', sub: '15 · DISTRICT 8 · TEXTILES', until: 'end' }],
     },
     {
       id: 's09',
@@ -165,10 +181,18 @@ export const F002: Script = {
         { id: 'l10', who: 'ivo-sett', text: 'My sister won the seventeenth.', note: 'Quick, a little too bright. Testing.' },
         { id: 'l11', who: 'ivo-sett', text: "Then she got sick. That's what the letter said.", after: 0.75, note: 'The brightness gone. "Letter" is the word that hurts.' },
       ],
+      // Further back and centred on the pair: she holds the left quarter, he about seven-tenths across
+      // as the push comes in, the dark between them kept, and nobody under the buttons on the right.
+      cam: {
+        from: { pos: [4.25, 1.15, 6.3], look: [1.98, 0.92, 2.95], fov: 40 },
+        to: { pos: [4.18, 1.14, 6.2], look: [1.98, 0.92, 2.95], fov: 38.5 },
+      },
       set: { view: 'night', time: 'night', amb: 'amb-yard-night' },
     },
     {
       id: 's10',
+      // The knot pulled tight: the file’s turn.
+      breathe: 0.8,
       scene: 'yard',
       what: 'Close on their hands. He pulls one violet thread from the hank on his wrist and knots it round her left wrist.',
       camera: 'Close and still on the hands; the knot pulled tight in the middle of the frame.',
@@ -185,6 +209,8 @@ export const F002: Script = {
     },
     {
       id: 's11',
+      // The two of them across the gap.
+      breathe: 0.5,
       scene: 'yard',
       what: 'Straight on: the two of them turned toward each other across the gap. She looks at the thread, then at him.',
       camera: 'Square to the block, her on the left and him on the right; a slow push in.',
@@ -199,6 +225,8 @@ export const F002: Script = {
     },
     {
       id: 's12',
+      // The stylus, three clicks.
+      breathe: 0.3,
       scene: 'glassroom',
       enter: { kind: 'whip', dir: -1 },
       what: 'Behind glass, a Gamemaker clicks a silver stylus three times over a model of stepped terraces. A cloth covers half of it.',
@@ -217,23 +245,31 @@ export const F002: Script = {
     {
       id: 's13',
       scene: 'corridor',
-      what: 'A corridor of the quarters, polished black floor and strip lights. Tor on a bench against the wall. His mentor, beside him, straightens the rag at his throat, then bends to his ear. We do not hear it.',
-      camera: 'From across the corridor, square to the two of them: Tor on the right, his mentor on the left, side by side. Still.',
+      what: 'A corridor of the quarters, polished black floor and strip lights. Tor on a bench against the wall. His mentor stands at his side, looking down at him. On "leaned in" she bends to his ear, one hand on his shoulder. We do not hear it. She straightens; he does not move.',
+      camera: 'From across the corridor, square to the bench: Tor seated on the right, facing us; his mentor standing at his side, on the left. Two clear shapes, the heads close, the bodies apart. Still.',
       sound: 'Capitol hum. Her whisper is not on the tape.',
       lead: 0.3,
-      hold: 0.45,
+      // The whisper lands, then the shot holds on him (with the file's pace): nobody hears it, and his face is all we get.
+      hold: 0.9,
       lines: [{ id: 'l16', who: 'narrator', text: 'In the corridor, Tor’s mentor leaned in and whispered.' }],
-      cam: {
-        from: { pos: [1.4, 1.32, -3.42], look: [-1.0, 1.15, -1.75], fov: 37 },
-        to: { pos: [1.3, 1.31, -3.35], look: [-1.0, 1.15, -1.75], fov: 36 },
-      },
+      // Square to the bench from the far wall, wide enough for both: she stands a long step off him, so
+      // her lean brings her head beside his ear while her body stays clear of his (posecalc-checked).
+      cam: { from: { pos: [1.25, 1.25, -1.88], look: [-1.0, 1.15, -1.88], fov: 55 } },
       set: { walkers: 'off' },
       act: {
-        // She stays half a step off him and bends from the hips, so her head comes to his ear, beside his and above it.
-        aemilia: [{ at: 0.5, over: 0.6, mark: [-0.89, 0, -1.45], pose: { lean: 0.45, head: { pitch: 0.1, yaw: 0.25 }, armL: { fwd: 0.3, bend: 0.5 }, armR: { fwd: 0.55, bend: 0.9 } } }],
+        aemilia: [
+          // At his side, upright, looking down at him; hands at rest.
+          { at: 0, mark: [-0.86, 0, -1.42], facing: Math.PI, pose: { lean: 0.06, crouch: 0, head: { pitch: 0.34, yaw: 0 }, armL: { fwd: 0.12, out: 0.06, bend: 0.3, twist: 0 }, armR: { fwd: 0.12, out: 0.06, bend: 0.3, twist: 0 } } },
+          // On "leaned in": she bends from the hips and knees, her head comes beside his, her far hand on his shoulder.
+          { at: 1.5, over: 0.8, pose: { lean: 0.38, crouch: 0.25, head: { pitch: 0.32 }, armL: { fwd: 0.1, out: 0.4, bend: 2.4, twist: 0 }, armR: { fwd: 0.3, out: 0, bend: 0.2 } } },
+          // Said. She straightens and lets go; he is left with it.
+          { at: 'l16.end+0.35', over: 0.9, pose: { lean: 0.06, crouch: 0, head: { pitch: 0.3 }, armL: { fwd: 0.12, out: 0.06, bend: 0.3 }, armR: { fwd: 0.12, out: 0.06, bend: 0.3 } } },
+        ],
         tor: [
           { at: 1.0, over: 0.5, pose: { head: { pitch: 0.12, yaw: -0.25 } } },
           { at: 'l16.end', over: 0.4, pose: { brows: { lift: -0.55, furrow: 0.5, inner: -0.2 } } },
+          // When she lets go he looks ahead again, and down a little.
+          { at: 'l16.end+0.6', over: 0.9, pose: { head: { pitch: 0.2, yaw: 0 } } },
         ],
       },
     },

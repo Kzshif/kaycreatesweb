@@ -58,8 +58,12 @@ export type Part = 'armL' | 'armR' | 'legL' | 'legR' | 'head' | 'lean';
 export type Acting = Record<string, Key[]>;
 
 export type Ease = 'linear' | 'in' | 'out' | 'inOut';
-export type CamMove = { from: Cam; to?: Cam; ease?: Ease };
-export type LensMove = { from: Lens; to?: Lens; ease?: Ease };
+/**
+ * A camera or lens move across the shot. `span` (fractions of the shot, default [0, 1]) is when it runs:
+ * it holds on `from` before span[0] and on `to` after span[1], so a shot can rest, move, then rest.
+ */
+export type CamMove = { from: Cam; to?: Cam; ease?: Ease; span?: [number, number] };
+export type LensMove = { from: Lens; to?: Lens; ease?: Ease; span?: [number, number] };
 
 /**
  * Words typed onto the footage: a broadcast slate in the corner, a record line, or a name tag, the
@@ -69,7 +73,7 @@ export type LensMove = { from: Lens; to?: Lens; ease?: Ease };
 export type Overlay = { at: At; until?: At; kind: 'slate' | 'record' | 'tag' | 'fallen'; text: string; sub?: string; who?: string; remain?: number };
 
 /**
- * The elimination card (kind 'fallen'), full frame over the shot from `at` to `until` (default 1.4 s):
+ * The elimination card (kind 'fallen'), full frame over the shot from `at` to `until` (default 1.8 s):
  * `who` is the face (a key of kit/faces FACES), `text` the small line over the circle ('23RD HUNGER
  * GAMES · DAY 1'), `remain` the tributes left once they are gone, `sub` a stamp ('ERASED'). The shot's
  * cues carry its sound (a cannon on `at`).
@@ -95,6 +99,8 @@ export type Shot = {
   lead?: number;
   /** Time held after the last line ends (default 0.45). Negative cuts away while the line runs on. */
   hold?: number;
+  /** Extra seconds this moment is let breathe, on top of the file's pace: added after everything else. */
+  breathe?: number;
   lines?: Line[];
   cues?: Cue[];
   cam?: CamMove;
@@ -151,6 +157,12 @@ export type Script = {
    * figure book does not give them is put on from that shot; `from: 'never'` keeps a kit off all file.
    */
   continuity?: { who: string; kit: string; from: string; note: string }[];
+  /**
+   * The file's rhythm. `hold`: seconds added to the end of every shot but the first (the hook stays
+   * tight) and the last (the end card keeps its own length), so each moment lands before the cut.
+   * It only ever lengthens a shot after its lines, so acting keyed to the words stays in step.
+   */
+  pace?: { hold?: number };
   shots: Shot[];
   publish?: Publish;
 };

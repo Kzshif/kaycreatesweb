@@ -97,6 +97,16 @@ export function rasterise(fig) {
 }
 
 /** Every pair of figures in one frame, with how much they overlap. */
+// Of two copies of one figure, the real one. A floor reflection hangs upside down (its head is its lowest
+// point on screen); a wall reflection stands upright but always further from the lens than the figure
+// itself, since the camera is on the figure's side of the glass.
+export function real(a, b) {
+  if (!a) return b;
+  const upright = (f) => f.head[1] < Math.max(...f.segs.flatMap((s) => [s[1], s[3]]));
+  if (upright(a) !== upright(b)) return upright(a) ? a : b;
+  return a.head[3] <= b.head[3] ? a : b;
+}
+
 export function pairs(figs) {
   const out = [];
   const rs = figs.map((f) => ({ who: f.who, head: f.head, ...rasterise(f) }));
@@ -175,7 +185,9 @@ async function main() {
         onBrowserLog: (l) => {
           if (!l.text.startsWith('UGFIG ')) return;
           const fig = JSON.parse(l.text.slice(6));
-          if (fig.f === job.frame && cast.has(fig.who)) figs.set(fig.who, fig);
+          // A mirror draws a figure twice (the corridor's polished floor, the yard's mirror face), so a
+          // name can log more than once a frame: keep the one people actually see (see real()).
+          if (fig.f === job.frame && cast.has(fig.who)) figs.set(fig.who, real(figs.get(fig.who), fig));
         },
       });
       results.push({ shot: job.shot.id, frame: job.frame, figures: [...figs.keys()], raw: [...figs.values()], pairs: pairs([...figs.values()]) });
