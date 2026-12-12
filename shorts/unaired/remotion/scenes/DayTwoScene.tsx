@@ -254,10 +254,11 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
       const backI = smooth(0.25, 0.42, t) * (1 - smooth(0.62, 0.8, t));
       fig('tally', 'tally-brenn', actAs('tally-brenn', { mark: foot(xT, -37.75), facing: Math.PI / 2, breath: 2.4, free: ALL, pose: layer(run(11.2 * t + 0.45), { head: { yaw: -1.15 * backT, pitch: -0.05 }, brows: { inner: 0.6, lift: 0.25 } }) as Pose, hold: {} }, keys.tally, ctx), { glow: 0.14 });
       fig('ivo', 'ivo-sett', actAs('ivo-sett', { mark: foot(xI, -36.9), facing: Math.PI / 2, breath: 2.4, free: ALL, pose: layer(run(11.2 * t + 0.45 + Math.PI), { head: { yaw: -1.1 * backI + 0.35 * smooth(0.7, 0.9, t), pitch: -0.05 }, brows: { inner: 0.55, lift: 0.3 } }) as Pose, hold: {} }, keys.ivo, ctx), { glow: 0.14 });
-      // The camera runs backwards ahead of them (a straight line, so the move is linear).
+      // The camera runs backwards ahead of them (a straight line, so the move is linear), aimed a touch
+      // toward Tally's lane so her swinging arm stays clear of the player's buttons at the right.
       const at0 = 9.4;
       const at1 = 9.4 + 3.1 * dur;
-      cam = camOf(ctx, { ...view, cam: { pos: [at0 + 4.4, -10.0, -36.3], look: [at0 - 0.6, -10.42, -37.35], fov: 40 }, to: { pos: [at1 + 4.4, -10.0, -36.3], look: [at1 - 0.6, -10.42, -37.35], fov: 40 }, ease: 'linear' });
+      cam = camOf(ctx, { ...view, cam: { pos: [at0 + 4.4, -10.0, -36.3], look: [at0 - 0.6, -10.42, -37.5], fov: 40 }, to: { pos: [at1 + 4.4, -10.0, -36.3], look: [at1 - 0.6, -10.42, -37.5], fov: 40 }, ease: 'linear' });
       lens = { ...lens, focus: [xT, -10.6, -37.6] };
       shadeHere = { at: [xT, -11.4, -37.2], span: 9 };
     }
