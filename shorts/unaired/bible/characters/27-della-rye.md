@@ -28,11 +28,16 @@ On record: Victor of the 66th Games (false record).
 | Scarf | None. |
 | Limp | None. |
 | Colour | Harvest amber `#E9A23B` (District 9) |
+| Skin | light `#D9A982` |
+| Hair colour | dark blond `#9F7F4A` |
+| Clothes | harvest amber top `#A27E48`, long sleeves; trousers `#3E3628`; shoes `#1E1A15` |
 | Brows | Bold and straight. |
 | Marks | None. |
 | Read at a glance by | The braid over her shoulder. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

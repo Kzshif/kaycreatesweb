@@ -6,6 +6,8 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } fr
 import type { Script, Shot } from '../files/types';
 import { atIn, type Timeline, type Word } from '../files/timing';
 import { FileCard } from '../kit/FileCard';
+import { TitleCard, ordinal, partOf } from '../kit/TitleCard';
+import { FILES } from '../files';
 import { C, SAFE, TYPE, districtHex, rgba } from '../kit/tokens';
 import { fitSize } from '../kit/measure';
 import { CanvasDraw } from '../kit/CanvasDraw';
@@ -113,26 +115,50 @@ const PhotoHook: React.FC<{ face: string; out: number; bare?: boolean }> = ({ fa
 
 /** The opening card: it lands, the bar over the name burns away, the stamp comes down. */
 /** `bare` leaves the desk out: the words-only render the button-zone check reads. */
-export const CardShot: React.FC<{ sc: Script; shot: Shot; frames: number; bare?: boolean }> = ({ sc, shot, frames, bare }) => {
+/** A card setting in frames: a number of frames, or a time ('l01.end+0.1') resolved against the shot's lines. */
+const framesOf = (v: unknown, d: number, shot: Shot, tl?: Timeline, from?: number, frames?: number): number => {
+  if (typeof v === 'number') return v;
+  if (typeof v !== 'string' || !tl || from === undefined) return d;
+  const t0 = from / tl.fps;
+  const local = tl.lines.filter((l) => l.shot === shot.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0 }));
+  return Math.round(atIn(v, local, (frames ?? 0) / tl.fps) * tl.fps);
+};
+
+export const CardShot: React.FC<{ sc: Script; shot: Shot; frames: number; bare?: boolean; tl?: Timeline; from?: number }> = ({ sc, shot, frames, bare, tl, from }) => {
+  const f = useCurrentFrame();
+  const push = interpolate(f, [0, frames], [1, 1.04]);
+  return (
+    <AbsoluteFill>
+      {bare ? null : <Desk />}
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '50% 40%' }}>
+        <TitleCard
+          game={sc.game}
+          label={sc.label}
+          title={sc.title}
+          fields={sc.card}
+          stamp={sc.stamp}
+          glow={districtHex(sc.district)}
+          code={`${sc.game}/${sc.file}`}
+          burnAt={framesOf(shot.set?.burnAt, 4, shot, tl, from, frames)}
+          burnLen={num(shot.set?.burnLen, 24)}
+          stampAt={framesOf(shot.set?.stampAt, 30, shot, tl, from, frames)}
+          bare={bare}
+        />
+        {typeof shot.set?.photo === 'string' ? <PhotoHook face={shot.set.photo} out={num(shot.set?.photoOut, 40)} bare={bare} /> : null}
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+/** Unused since the title card v2: the v1 card, kept for covers and the style board. */
+export const CardShotV1: React.FC<{ sc: Script; shot: Shot; frames: number }> = ({ sc, shot, frames }) => {
   const f = useCurrentFrame();
   const push = interpolate(f, [0, frames], [1, 1.045]);
   return (
     <AbsoluteFill>
-      {bare ? null : <Desk />}
+      <Desk />
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '50% 44%' }}>
-        <FileCard
-          file={sc.file}
-          game={sc.game}
-          label={`${sc.label} · ${sc.title}`}
-          fields={sc.card}
-          stamp={sc.stamp}
-          glow={districtHex(sc.district)}
-          enterAt={num(shot.set?.enterAt, 0)}
-          burnAt={num(shot.set?.burnAt, 12)}
-          burnLen={num(shot.set?.burnLen, 34)}
-          stampAt={num(shot.set?.stampAt, 52)}
-        />
-        {typeof shot.set?.photo === 'string' ? <PhotoHook face={shot.set.photo} out={num(shot.set?.photoOut, 40)} bare={bare} /> : null}
+        <FileCard file={sc.file} game={sc.game} label={`${sc.label} · ${sc.title}`} fields={sc.card} stamp={sc.stamp} glow={districtHex(sc.district)} enterAt={num(shot.set?.enterAt, 0)} burnAt={num(shot.set?.burnAt, 12)} burnLen={num(shot.set?.burnLen, 34)} stampAt={num(shot.set?.stampAt, 52)} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -170,8 +196,8 @@ const Caret: React.FC<{ hex: string; on: boolean }> = ({ hex, on }) => (
 );
 
 /**
- * The end card: the file card again, stamped, smaller and high; the question in the record face,
- * typed with the narrator; then where the file continues in the caption face; the channel and the
+ * The end card, v2: the title card again, settled and stamped, small and high; the question large, typed
+ * with the narrator; then NEXT: the next file's part and title in the file's colour; the channel and the
  * fan-made notice last. Every word inside SAFE.
  */
 export const EndShot: React.FC<{ sc: Script; shot: Shot; tl: Timeline; from: number; bare?: boolean }> = ({ sc, shot, tl, from, bare }) => {
@@ -188,18 +214,22 @@ export const EndShot: React.FC<{ sc: Script; shot: Shot; tl: Timeline; from: num
   const cur = counts.findIndex((k, i) => k < parts[i].length);
   const caretWord = cur === -1 ? parts.length - 1 : Math.max(0, cur - (counts[cur] === 0 ? 1 : 0));
   const blink = Math.floor((t - doneAt) * 2.2) % 2 === 0;
-  const next = interpolate(t, [doneAt + 0.3, doneAt + 0.75], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const tail = interpolate(t, [doneAt + 0.7, doneAt + 1.1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const scale = 0.58;
+  const next = interpolate(t, [doneAt + 0.15, doneAt + 0.5], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const tail = interpolate(t, [doneAt + 0.5, doneAt + 0.9], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const nextSc = FILES[sc.next.file];
+  const nextPart = partOf(sc.next.label);
+  const nextGame = /Game\s+(\d+)/i.exec(sc.next.label)?.[1];
+  const nextTitle = sc.next.title ?? nextSc?.title ?? '';
+  const qSize = fitSize([sc.question], { family: TYPE.record, weight: 700 }, (SAFE.right - SAFE.left - 40) * 2.6, 70, 0);
   return (
     <AbsoluteFill>
       {bare ? null : <Desk />}
-      {/* The card, already stamped: it slides in, small and high. */}
-      <AbsoluteFill style={{ transform: `translateY(-112px) scale(${scale})`, transformOrigin: '482px 330px' }}>
-        <FileCard file={sc.file} game={sc.game} label={`${sc.label} · ${sc.title}`} fields={sc.card} stamp={sc.stamp} glow={hex} enterAt={0} burnAt={-100} burnLen={1} stampAt={-100} seed={29} />
+      {/* The card, settled: small and high. */}
+      <AbsoluteFill style={{ transform: 'translateY(56px) scale(0.46)', transformOrigin: '540px 150px', opacity: bare ? 0 : 1 }}>
+        <TitleCard game={sc.game} label={sc.label} title={sc.title} fields={sc.card} stamp={sc.stamp} glow={hex} code={`${sc.game}/${sc.file}`} settled seed={29} />
       </AbsoluteFill>
-      <div style={{ position: 'absolute', left: SAFE.left + 20, width: SAFE.right - SAFE.left - 40, top: 880, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 34 }}>
-        <div style={{ fontFamily: TYPE.record, fontWeight: 700, fontSize: 60, lineHeight: 1.18, color: C.parchment, textAlign: 'center', textWrap: 'balance', textShadow: '0 2px 12px rgba(0,0,0,0.8)' }}>
+      <div style={{ position: 'absolute', left: SAFE.left + 10, width: SAFE.right - SAFE.left - 20, top: 800, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30 }}>
+        <div style={{ fontFamily: TYPE.record, fontWeight: 700, fontSize: qSize, lineHeight: 1.16, color: C.parchment, textAlign: 'center', textWrap: 'balance', textShadow: '0 2px 12px rgba(0,0,0,0.8)' }}>
           {parts.map((p, i) => (
             <React.Fragment key={i}>
               {i > 0 ? ' ' : ''}
@@ -214,12 +244,18 @@ export const EndShot: React.FC<{ sc: Script; shot: Shot; tl: Timeline; from: num
             </React.Fragment>
           ))}
         </div>
-        <div style={{ height: 3, width: 120 * next, background: hex, boxShadow: `0 0 14px ${rgba(hex, 0.5)}` }} />
-        <div style={{ fontFamily: TYPE.caption, fontWeight: 700, fontSize: 42, lineHeight: 1.25, color: C.parchmentDim, textAlign: 'center', textWrap: 'balance', opacity: next, transform: `translateY(${(1 - next) * 10}px)` }}>{sc.continues}</div>
+        <div style={{ height: 4, width: 160 * next, background: hex, boxShadow: `0 0 14px ${rgba(hex, 0.5)}` }} />
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, opacity: next, transform: `translateY(${(1 - next) * 12}px)` }}>
+          <div style={{ fontFamily: TYPE.caption, fontWeight: 700, fontSize: 52, letterSpacing: '0.04em', color: hex, textShadow: `0 0 18px ${rgba(hex, 0.35)}` }}>
+            NEXT: {nextGame && Number(nextGame) !== sc.game ? `THE ${ordinal(Number(nextGame))} GAMES · ` : ''}
+            {nextPart}
+          </div>
+          {nextTitle ? <div style={{ fontFamily: TYPE.title, fontStyle: 'italic', fontWeight: 600, fontSize: 50, color: C.parchment }}>{nextTitle}</div> : null}
+        </div>
       </div>
-      <div style={{ position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: SAFE.bottom - 92, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, opacity: tail }}>
-        <div style={{ fontFamily: TYPE.record, fontWeight: 700, fontSize: 28, letterSpacing: '0.08em', color: rgba(C.parchment, 0.85) }}>@TheUnairedgamescanon</div>
-        <div style={{ fontFamily: TYPE.record, fontSize: 19, letterSpacing: '0.18em', color: rgba(C.parchment, 0.55) }}>FAN-MADE · NOT AFFILIATED WITH THE BOOKS OR FILMS</div>
+      <div style={{ position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: SAFE.bottom - 96, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, opacity: tail }}>
+        <div style={{ fontFamily: TYPE.record, fontWeight: 700, fontSize: 32, letterSpacing: '0.06em', color: rgba(C.parchment, 0.9) }}>@TheUnairedgamescanon</div>
+        <div style={{ fontFamily: TYPE.record, fontWeight: 700, fontSize: 21, letterSpacing: '0.14em', color: rgba(C.parchment, 0.6) }}>FAN-MADE · NOT AFFILIATED WITH THE BOOKS OR FILMS</div>
       </div>
     </AbsoluteFill>
   );

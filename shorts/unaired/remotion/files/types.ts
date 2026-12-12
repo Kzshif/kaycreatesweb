@@ -61,8 +61,20 @@ export type Ease = 'linear' | 'in' | 'out' | 'inOut';
 export type CamMove = { from: Cam; to?: Cam; ease?: Ease };
 export type LensMove = { from: Lens; to?: Lens; ease?: Ease };
 
-/** Words typed onto the footage: a broadcast slate in the corner, or a record line. */
-export type Overlay = { at: At; until?: At; kind: 'slate' | 'record'; text: string };
+/**
+ * Words typed onto the footage: a broadcast slate in the corner, a record line, or a name tag, the
+ * broadcast's caption for a person the first time they matter: their name, big, and under it who
+ * they are (`sub`), in `who`'s district colour.
+ */
+export type Overlay = { at: At; until?: At; kind: 'slate' | 'record' | 'tag' | 'fallen'; text: string; sub?: string; who?: string; remain?: number };
+
+/**
+ * The elimination card (kind 'fallen'), full frame over the shot from `at` to `until` (default 1.4 s):
+ * `who` is the face (a key of kit/faces FACES), `text` the small line over the circle ('23RD HUNGER
+ * GAMES · DAY 1'), `remain` the tributes left once they are gone, `sub` a stamp ('ERASED'). The shot's
+ * cues carry its sound (a cannon on `at`).
+ */
+export type Enter = { kind: 'flash' | 'zoom' | 'whip' | 'redact' | 'glitch'; dir?: 1 | -1 };
 
 /** 2D-only shots, drawn by the compositor; every other scene key names a 3D scene. */
 export const FLAT_SCENES = ['card', 'end', 'record', 'index', 'static'] as const;
@@ -95,6 +107,8 @@ export type Shot = {
   glitch?: { at: At; len?: number; amount?: number }[];
   /** The Short's one emotional turn happens in this shot. */
   turn?: boolean;
+  /** How the cut into this shot is made (short/fx.tsx). A hard cut when absent. */
+  enter?: Enter;
 };
 
 /** What the publishing pack (metadata.md) is written from. Prev/next, playlist and notices are added by the meta stage. */
@@ -126,7 +140,7 @@ export type Script = {
   question: string;
   /** The end card's second line: where it continues. */
   continues: string;
-  next: { file: string; label: string };
+  next: { file: string; label: string; title?: string };
   prev?: { file: string; label: string };
   /** Fields on the opening file card. */
   card: FileField[];

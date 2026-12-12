@@ -76,11 +76,16 @@ On record: ${c.on_record}
 | Scarf | ${L.scarf} |
 | Limp | ${L.limp} |
 | Colour | ${col.name} \`${col.hex}\` (${c.look.colour === 'Capitol' ? 'the Capitol' : `District ${c.look.colour}`}) |
+| Skin | ${L.palette.skin} \`${L.palette.skin_hex}\` |
+| Hair colour | ${L.palette.hair_colour} \`${L.palette.hair_hex}\` |
+| Clothes | ${L.palette.top} top \`${L.palette.top_hex}\`, ${L.palette.sleeves} sleeves; trousers \`${L.palette.bottom_hex}\`; shoes \`${L.palette.shoes_hex}\` |
 | Brows | ${L.brows} |
 | Marks | ${L.marks} |
 | Read at a glance by | ${L.silhouette} |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 
@@ -177,7 +182,7 @@ function check() {
   // cast
   if (cast.length !== 30) bad(`cast has ${cast.length} characters, expected 30`);
   const need = ['id', 'name', 'game', 'district', 'born_ty', 'role', 'on_record', 'appears', 'trade', 'want', 'fear', 'secret', 'wound', 'object', 'habit', 'speech', 'voice', 'loves_or_owes', 'person', 'look', 'continuity'];
-  const needLook = ['height', 'height_cm', 'posture', 'hair', 'scarf', 'limp', 'colour', 'brows', 'marks', 'silhouette'];
+  const needLook = ['height', 'height_cm', 'posture', 'hair', 'scarf', 'limp', 'colour', 'brows', 'marks', 'silhouette', 'palette'];
   const seen = new Set();
   const games = new Set();
   let diedBefore75 = 0;

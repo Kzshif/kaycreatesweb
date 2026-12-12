@@ -28,11 +28,16 @@ On record: Died in the 68th Games.
 | Scarf | None. |
 | Limp | None. |
 | Colour | Signal cyan `#35C2E6` (District 3) |
+| Skin | deep brown `#6A4230` |
+| Hair colour | black `#17130F` |
+| Clothes | signal teal top `#3F7F91`, long sleeves; trousers `#2C3036`; shoes `#16171B` |
 | Brows | Raised and curious. |
 | Marks | None. |
 | Read at a glance by | The antenna tuft and the coil. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

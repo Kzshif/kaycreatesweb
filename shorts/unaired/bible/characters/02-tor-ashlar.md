@@ -28,11 +28,16 @@ On record: Died in the 23rd Games, day 5 (rockfall).
 | Scarf | A short dust rag knotted at the throat, in district colour. |
 | Limp | None. |
 | Colour | Ember red `#E5484D` (District 2) |
+| Skin | brown `#8E5C3B` |
+| Hair colour | black `#17130F` |
+| Clothes | quarry grey top `#77736E`, long sleeves; trousers `#2F2D2C`; shoes `#1B1A1A` |
 | Brows | Heavy, low and straight. They barely move, so when they do it matters. |
 | Marks | Red chalk on both cuffs. |
 | Read at a glance by | Broad square shoulders and the knotted neck rag. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

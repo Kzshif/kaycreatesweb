@@ -131,32 +131,33 @@ that no two files in a row move the same way.
 - Camera: slow lateral dolly along the reaping rows; a locked-off goodbye room; one push-in on the
   back row.
 
-### #002 · Game 23 · File 2 · Chalk · UNAIRED · 70s
+### #002 · Game 23 · File 2 · Chalk · UNAIRED · 55s
 
-- **Hook.** TALLY: "You tap the stone. Why?" TOR, knuckle against a block: "To hear if it's lying."
-- The tribute quarters under the Capitol. Training is a stone yard and an hour a day. Each tribute
-  gets one beat and a name card: Cameo straightens her collar in a polished pillar; Ansel hums over
-  his whetstone; Merle clicks her tongue to calm thirteen-year-old Davin; Wynn crouches in a corner
-  and whistles two notes; Ivo ties and unties a knot without looking.
-- HOLLIS, to Tally: "Who here knows what you don't?" Tally looks at Tor.
-- A corridor. Aemilia Quoin bends to Tor's ear. We do not hear it. His brows drop and stay down.
-  Behind them a figure in an ash coat walks past beside Aurelian Vosk, a bald Capitol man with silver
-  shears on a chain. A violet glint at the figure's wrist, for a frame.
-- Behind glass, Severa Lusk clicks a silver stylus three times over a model of stepped terraces. A
-  cloth covers half of it.
+v2, told by the narrator. Three people to follow (Tally, Tor, Ivo), each named once on screen; the
+other tributes are faces in the yard, not names.
+
+- **Hook.** The file card: THE 23RD HUNGER GAMES, File 2 of 10. NARRATOR: "The twenty-third Hunger
+  Games. Training. The Capitol never aired a minute of it."
+- The yard from high on the wall: twenty-four kids, one hour a day in a pit of stone.
+- HOLLIS, to Tally: "Who here knows what you don't?" Her eyes go to Tor.
+- Tor at his block (name tag: 18, District 2). He knocks once on the stone and listens.
+  - TALLY: "You tap the stone. Why?" TOR: "To hear if it's lying."
+- A District 1 tribute straightens her collar in a polished pillar. NARRATOR: "Some trained for the
+  arena. Some trained for the cameras."
+- Ivo on the steps (name tag: 15, District 8), tying and untying a knot, watching Tally.
 - Night. Ivo sits by Tally.
-  - IVO: "My sister won the seventeenth."
-  - TALLY: "I know."
-  - IVO: "Then she got sick. That's what the letter said."
+  - IVO: "My sister won the seventeenth." "Then she got sick. That's what the letter said."
   - He pulls one violet thread from the hank on his wrist and knots it round her left wrist.
   - IVO: "My mother's knot. Means you're with us."
   - TALLY: "Who's us?" IVO: "You, now." **(The turn.)**
-- Interview night: one light, applause, the host off screen and never heard. Tor says nothing about
-  himself. He looks once at Aemilia's box.
-- Tor alone in his room. He knocks on the wall and listens.
+- Behind glass, Severa Lusk clicks a silver stylus three times over a model of stepped terraces. A
+  cloth covers half of it.
+- A corridor. Aemilia Quoin bends to Tor's ear. We do not hear it. His brows drop and stay down.
+  Behind them a figure in an ash coat walks away beside Aurelian Vosk, a bald Capitol man with silver
+  shears on a chain. A violet glint at the figure's wrist, for a frame.
 - **End card.** "What did Tor's mentor tell him?" · "Game 23, File 2 continues in File 3. Before
   that: Game 17."
-- Camera: tracking shots down corridors; reflections in glass; a top-down on the terrace model.
+- Camera: tracking shots down corridors; reflections in stone; a top-down on the terrace model.
 
 ### #003 · Game 17 · Fragment · The Empty Year · ERASED · 55s
 
@@ -177,24 +178,31 @@ that no two files in a row move the same way.
 - **End card.** "Who was Emmer Hask to her?" · "This fragment continues in Game 23, File 3."
 - Camera: static, surveillance-style frames; one slow zoom into the gap on the shelf.
 
-### #004 · Game 23 · File 3 · The Drop · UNAIRED · 65s
+### #004 · Game 23 · File 3 · The Drop · UNAIRED · 60s
 
-- **Hook.** A cannon over black. Then the quarry, full to the brim, in morning fog.
-- 09:00. Rope ladders out of the fog. Twenty-four tributes on the rim ledge. No Cornucopia: only
-  black water, and somewhere under it, crates.
-- The drain opens with a roar. The water falls a terrace. Crates break the surface. Everyone moves.
-  At the edge of frame Ansel goes straight for the crane's ladder and climbs, alone.
-- The wet stone gives under Tally and she goes into the water. She cannot swim. The drain pulls.
-  This is the moment the broadcast cut away (the file card: `FEED · CUT AT 10:06`).
-- Tor, a crate under one arm, sees her. He drops the crate and grabs her wrist. **(The turn.)**
-  Cameo picks up his crate and walks away with it.
+v2: narrator-led. The narrator tells the story; characters speak only the lines that matter.
+
+- **Hook.** A cannon over black. The card: THE 23RD HUNGER GAMES, File 3 of 10. N: "The
+  twenty-third Hunger Games. Day one."
+- Crane down into the bowl. N: "The arena was a flooded quarry." On the ladder, tagged TALLY BRENN ·
+  16 · DISTRICT 5. N: "And Tally Brenn couldn't swim."
+- Over her shoulder at the rim. N: "No Cornucopia. Every supply crate was under the water."
+- The drain opens with a roar. N: "At ten, the Gamemakers opened the drain. The water fell a whole
+  ledge, and the crates came up." At the edge of frame Ansel goes straight for the crane's ladder.
+- N: "Everyone ran." The wet stone gives under Tally and she goes into the water. N: "This is where
+  the broadcast cut away." (slate `BROADCAST CUT · 10:06`). Under the water: green-black, no gore.
+- Tor, tagged TOR ASHLAR · 18 · DISTRICT 2. N: "Tor Ashlar, the Capitol's favourite, had his crate."
+  Side-on and whole: he lets it fall and grabs her wrist. N: "He dropped it." **(The turn.)**
+- N: "A girl from District One walked off with it." (Cameo, unnamed on screen.)
 - On the ledge Tally coughs. Then the cannons, now the scramble is over: as in the books, the opening
-  fight's cannons fire once the fighting stops. We stay on Tally, not on what causes them. She counts
-  them. TOR: "Count later. Climb."
-- Up on T1, Tally watches him go, knocking on the stone as he walks. A violet scarf comes toward her
-  through the fog: Ivo, out of breath. IVO: "District 5? You're soaked. Come on."
-- **End card.** "Why did the Capitol's favourite save her?" · "Game 23, File 3 continues in File 4."
-- Camera: crane-down into the bowl; handheld on the drop; one underwater beat, green-black, no gore.
+  fight's cannons fire once the fighting stops. She counts them: "One." "Two." "Three."
+  TOR: "Count later. Climb."
+- On the rim a violet scarf comes toward her through the fog: Ivo, out of breath. He knows her now
+  (he tied the knot on her wrist in File 2). IVO: "There you are. You're soaked. Come on."
+- **End card.** "Why did the Capitol's favourite give up his crate for her?" · "Game 23, File 3
+  continues in File 4."
+- Camera: crane-down into the bowl; hand-held on the drop; one underwater beat; the rescue side-on,
+  both figures whole and apart; nobody stands in front of anybody.
 
 ### #005 · Game 23 · File 4 · Faces in the Fog · UNAIRED · 70s
 
@@ -460,7 +468,7 @@ Every Short ends on the file card, its stamp, then two lines:
 | #001 | Who was standing in the back row? | Not in Season 1 |
 | #002 | What did Tor's mentor tell him? | #013 |
 | #003 | Who was Emmer Hask to her? | A later season |
-| #004 | Why did the Capitol's favourite save her? | #013, #014 |
+| #004 | Why did the Capitol's favourite give up his crate for her? | #013, #014 |
 | #005 | Who was watching from the hovercraft? | Not in Season 1 |
 | #006 | Who taught the figure on the balcony to count? | Not in Season 1 (#001 shows who taught Nim) |
 | #007 | Who sent the cord? | Not in Season 1 |

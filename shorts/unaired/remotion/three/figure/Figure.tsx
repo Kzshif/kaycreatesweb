@@ -2,8 +2,9 @@
 // a head with brows only (never eyes), one hair tuft, and the one object or garment that makes the
 // silhouette readable at a glance, lit in the district colour. Breathing and weight shifts come
 // from the frame number, so every render of a frame is identical.
-import React, { useContext, useMemo } from 'react';
-import { useCurrentFrame } from 'remotion';
+import React, { useContext, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { getInputProps, useCurrentFrame } from 'remotion';
 import * as THREE from 'three';
 import { C, districtHex, mix } from '../../kit/tokens';
 import { hash } from '../../kit/noise';
@@ -32,6 +33,19 @@ const AXE = (() => {
 })();
 
 const quatTo = (d: V) => new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...norm(d)));
+
+/**
+ * The staging probe (tools/stagecheck.mjs): rendered with input prop `probe`, every figure logs where
+ * its limbs and head land on screen, so overlapping figures can be found without looking at frames.
+ * Off for every real render.
+ */
+const probing = (): boolean => {
+  try {
+    return Boolean((getInputProps() as { probe?: unknown }).probe);
+  } catch {
+    return false;
+  }
+};
 
 type Mat = THREE.Material;
 
@@ -69,14 +83,33 @@ const Strand: React.FC<{ pts: V[]; r: number; mat: Mat; seg?: number; shadow?: b
   );
 };
 
-type Mats = { paper: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat; apron: Mat; violet: Mat; silver: Mat };
+type Mats = { paper: Mat; skin: Mat; top: Mat; sleeve: Mat; bottom: Mat; shoe: Mat; hair: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat; apron: Mat; violet: Mat; silver: Mat };
+
+/** Relative luminance of a hex colour (0 black .. 1 white). */
+const lum = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * ch((n >> 16) & 255) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+};
 
 const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
   useMemo(() => {
     const paper = new THREE.MeshStandardMaterial({ color: C.parchment, roughness: 0.8, metalness: 0, emissive: new THREE.Color(C.parchment), emissiveIntensity: glow });
-    const hairTone = lk.hairTone === 'ash' ? '#9C9A94' : lk.hairTone === 'dark' ? '#5E5C58' : '#D9D0BB';
-    const hair = new THREE.MeshStandardMaterial({ color: hairTone, roughness: 0.85, emissive: new THREE.Color(hairTone), emissiveIntensity: glow * 0.8 });
-    const ink = new THREE.MeshStandardMaterial({ color: '#141416', roughness: 0.95 });
+    // The person: skin on the head, neck and hands, the clothes on the body. Each keeps a little light of
+    // its own (glow) so the named cast reads against the dark world; extras stay paper (Crowd).
+    const pal = lk.palette;
+    const own = (hex: string, k: number, rough = 0.85) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0, emissive: new THREE.Color(hex), emissiveIntensity: glow * k });
+    const skin = own(pal.skin, 1.15, 0.7);
+    const top = own(pal.top, 0.9, 0.9);
+    const bottom = own(pal.bottom, 0.8, 0.9);
+    const shoe = own(pal.shoes, 0.6, 0.8);
+    const sleeve = pal.sleeves === 'short' ? skin : top;
+    const hair = own(pal.hair, 0.8, 0.85);
+    // Brows: ink on light skin; pure black on deep skin, where #141416 would sink into the face.
+    const ink = new THREE.MeshStandardMaterial({ color: lum(pal.skin) < 0.12 ? '#020203' : '#141416', roughness: 0.95 });
     const accent = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.6, emissive: new THREE.Color(accentHex), emissiveIntensity: 0.55 });
     const glint = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3, metalness: 0.3, emissive: new THREE.Color(accentHex), emissiveIntensity: 3.2, toneMapped: false });
     const cloth = new THREE.MeshStandardMaterial({ color: lk.coat?.tone ?? '#3B3B41', roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
@@ -93,7 +126,7 @@ const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
     const violet = new THREE.MeshStandardMaterial({ color: v, roughness: 0.5, emissive: new THREE.Color(v), emissiveIntensity: 1.7, toneMapped: false });
     // Polished Capitol silver: takes the room's light and keeps a little of its own.
     const silver = new THREE.MeshStandardMaterial({ color: '#C9CBD0', roughness: 0.2, metalness: 0.92, emissive: new THREE.Color('#C9CBD0'), emissiveIntensity: 0.22 });
-    return { paper, hair, ink, accent, glint, cloth, dark, wool, metal, scarf, brass, apron, violet, silver };
+    return { paper, skin, top, sleeve, bottom, shoe, hair, ink, accent, glint, cloth, dark, wool, metal, scarf, brass, apron, violet, silver };
   }, [lk, glow, accentHex]);
 
 // ------------------------------------------------------------------ the face: brows only
@@ -162,10 +195,12 @@ const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number 
     case 'fringe-flick': // short straight fringe ending in one flick to the right (the figure's right is -X)
       // Set high on the forehead so a clear band of brow-free skin separates it from the brows.
       return <Strand pts={[s([0.64, 0.7, 0.32]), s([0.32, 0.82, 0.5]), s([-0.04, 0.83, 0.56]), s([-0.42, 0.77, 0.5]), s([-0.7, 0.64, 0.34], 1.06), s([-0.92, 0.88, 0.24], 1.22)]} r={r * 0.075} mat={m} />;
-    case 'flat-crown': // shaved: a flat, slightly squared crown
+    case 'flat-crown': // shaved close: a thin cap over the crown, receding at the front
+      // A shell just outside the skull, tilted back so the forehead stays bare. (v1 was a flat disc the
+      // crown poked through: from above it showed skin in a dark ring, which read as an eye.)
       return (
-        <mesh position={[0, r * 0.86, -r * 0.05]} material={mats.dark} castShadow>
-          <cylinderGeometry args={[r * 0.66, r * 0.74, r * 0.1, 8]} />
+        <mesh rotation={[-0.22, 0, 0]} material={mats.hair} castShadow>
+          <sphereGeometry args={[r * 1.04, 32, 10, 0, Math.PI * 2, 0, Math.PI * 0.26]} />
         </mesh>
       );
     case 'spikes3': {
@@ -216,7 +251,7 @@ const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number 
       );
     case 'bowl': // bowl cut: a cap over the crown, cut straight just above the brows
       return (
-        <mesh rotation={[0.5, 0, 0]} scale={[1, 1.06, 1]} material={mats.dark} castShadow>
+        <mesh rotation={[0.5, 0, 0]} scale={[1, 1.06, 1]} material={mats.hair} castShadow>
           <sphereGeometry args={[r * 1.1, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.4]} />
         </mesh>
       );
@@ -460,21 +495,50 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
   const isLimb = (part: string) => part.startsWith('arm') || part.startsWith('leg');
   const coat = lk.kit.includes('coat');
 
+  // The staging probe: where this figure falls on screen, as capsules in fractions of the frame
+  // (x of its width, y and radius of its height), with each one's distance from the lens.
+  const root = useRef<THREE.Group>(null);
+  const probe = useMemo(probing, []);
+  useFrame(({ camera }) => {
+    if (!probe || !root.current) return;
+    const cam = camera as THREE.PerspectiveCamera;
+    root.current.updateWorldMatrix(true, false);
+    cam.updateMatrixWorld();
+    const m = root.current.matrixWorld;
+    const k = m.getMaxScaleOnAxis() / (2 * Math.tan((cam.fov * Math.PI) / 360));
+    const fwd = new THREE.Vector3();
+    cam.getWorldDirection(fwd);
+    const P = (p: V, rad: number) => {
+      const w = new THREE.Vector3(...p).applyMatrix4(m);
+      const depth = w.clone().sub(cam.position).dot(fwd);
+      const n = w.clone().project(cam);
+      return [(n.x + 1) / 2, (1 - n.y) / 2, depth > 0.02 ? (rad * k) / depth : 0, depth];
+    };
+    const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
+    const segs = sk.segments.map((sg) => {
+      const a = P(sg.a, sg.r * line);
+      const b = P(sg.b, sg.r * line);
+      return [a[0], a[1], b[0], b[1], (a[2] + b[2]) / 2, Math.min(a[3], b[3])].map(r4);
+    });
+    const head = P(sk.head.c, hr * 1.04).map(r4);
+    console.log(`UGFIG ${JSON.stringify({ f: frame, who, head, segs })}`);
+  });
+
   return (
-    <group position={at} rotation={[0, facing, 0]}>
+    <group ref={root} position={at} rotation={[0, facing, 0]}>
       {sk.segments.map((sg, i) => (
-        <Tube key={i} a={sg.a} b={sg.b} r={sg.r * line} mat={mats.paper} shadow={shadows} />
+        <Tube key={i} a={sg.a} b={sg.b} r={sg.r * line} mat={mats[sg.cloth]} shadow={shadows} />
       ))}
       {/* hands */}
-      <mesh geometry={BALL} material={lk.kit.includes('glove-right') ? mats.accent : mats.paper} position={sk.j.handR} scale={r * (lk.kit.includes('glove-right') ? 2.1 : 1.55)} castShadow={shadows} receiveShadow />
-      <mesh geometry={BALL} material={mats.paper} position={sk.j.handL} scale={r * 1.55} castShadow={shadows} receiveShadow />
+      <mesh geometry={BALL} material={lk.kit.includes('glove-right') ? mats.accent : mats.skin} position={sk.j.handR} scale={r * (lk.kit.includes('glove-right') ? 2.1 : 1.55)} castShadow={shadows} receiveShadow />
+      <mesh geometry={BALL} material={mats.skin} position={sk.j.handL} scale={r * 1.55} castShadow={shadows} receiveShadow />
       {hold?.R ? <HeldProp what={hold.R} at={sk.j.handR} H={H} r={r} mats={mats} frame={frame} side={-1} yaw={holdYaw} brass={brass} /> : null}
       {hold?.L ? <HeldProp what={hold.L} at={sk.j.handL} H={H} r={r} mats={mats} frame={frame} side={1} yaw={holdYaw} brass={brass} /> : null}
 
       {/* head, brows and hair, in head space */}
       <group position={sk.head.c} quaternion={headQ}>
-        <mesh geometry={HEAD} material={mats.paper} scale={[hr, hr * (lk.hair === 'flat-crown' ? 1.0 : 1.06), hr]} castShadow={shadows} receiveShadow />
-        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow} arch={lk.arch ?? 1} split={!!lk.split} mat={mats.ink} pitch={p.head?.pitch ?? 0} base={browBase} />
+        <mesh geometry={HEAD} material={mats.skin} scale={[hr, hr * (lk.hair === 'flat-crown' ? 1.0 : 1.06), hr]} castShadow={shadows} receiveShadow />
+        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow * (lum(lk.palette.skin) < 0.12 ? 1.25 : 1)} arch={lk.arch ?? 1} split={!!lk.split} mat={mats.ink} pitch={p.head?.pitch ?? 0} base={browBase} />
         {lk.kit.includes('hood') ? null : <Hair kind={lk.hair} r={hr} mats={mats} frame={frame} />}
         {lk.kit.includes('coal-cheeks') ? (
           // Coal dust: two flat smears low on one cheek only, lying on the skin. Never round dots and

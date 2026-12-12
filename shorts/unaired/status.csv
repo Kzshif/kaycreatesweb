@@ -1,6 +1,6 @@
 file,title,stage,updated,seconds,problems
-001,The Count,meta,2026-12-09T17:42:16Z,58.7,
-002,Chalk,covers,2026-12-10T17:46:26Z,61.7,
-003,The Empty Year,meta,2026-12-10T07:25:16Z,49.3,
-004,The Drop,meta,2026-12-10T18:33:28Z,63.2,
+001,The Count,lint,2026-12-12T03:20:48Z,65.4,
+002,Chalk,lint,2026-12-12T03:20:48Z,53.3,
+003,The Empty Year,lint,2026-12-12T03:20:48Z,46.7,
+004,The Drop,stage,2026-12-12T03:19:28Z,64.2,
 005,Faces in the Fog,time,2026-12-10T18:34:47Z,76.3,

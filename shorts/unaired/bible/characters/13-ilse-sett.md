@@ -28,11 +28,16 @@ On record: Victor of the 17th Games. Struck from the Hall of Victors. Died of il
 | Scarf | None. |
 | Limp | None. |
 | Colour | Dye violet `#9D6CF0` (District 8) |
+| Skin | fair `#E8BF9F` |
+| Hair colour | chestnut `#74391F` |
+| Clothes | violet-grey top `#6C6188`, long sleeves; trousers `#2E2C36`; shoes `#1B1A20` |
 | Brows | Straight, with a small split in the left brow. |
 | Marks | The split in the left brow, a scar from the mill fire. |
 | Read at a glance by | The split left brow and the tucked lock. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

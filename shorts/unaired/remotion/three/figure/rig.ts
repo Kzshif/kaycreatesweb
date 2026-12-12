@@ -57,7 +57,8 @@ export type Build = {
   legs?: number; // leg length multiplier
 };
 
-export type Segment = { a: V; b: V; r: number; part: string };
+/** `cloth` says what covers the segment: the figure colours it with the skin or that part of the clothes. */
+export type Segment = { a: V; b: V; r: number; part: string; cloth: 'skin' | 'top' | 'sleeve' | 'bottom' | 'shoe' };
 
 export type Skeleton = {
   j: Record<string, V>;
@@ -222,21 +223,21 @@ export function solve(build: Build, pose: Pose = {}): Skeleton {
 
   const r = limbR;
   const segments: Segment[] = [
-    { a: j.pelvis, b: j.chest, r: r * 1.15, part: 'spine' },
-    { a: j.neck, b: j.neckTop, r: r * 0.95, part: 'neck' },
-    { a: j.neck, b: j.shoulderL, r, part: 'shoulders' },
-    { a: j.neck, b: j.shoulderR, r, part: 'shoulders' },
-    { a: j.hipL, b: j.hipR, r, part: 'hips' },
-    { a: j.shoulderL, b: j.elbowL, r, part: 'armL' },
-    { a: j.elbowL, b: j.handL, r: r * 0.92, part: 'armL' },
-    { a: j.shoulderR, b: j.elbowR, r, part: 'armR' },
-    { a: j.elbowR, b: j.handR, r: r * 0.92, part: 'armR' },
-    { a: j.hipL, b: j.kneeL, r: r * 1.05, part: 'legL' },
-    { a: j.kneeL, b: j.ankleL, r, part: 'legL' },
-    { a: j.ankleL, b: j.toeL, r: r * 0.95, part: 'legL' },
-    { a: j.hipR, b: j.kneeR, r: r * 1.05, part: 'legR' },
-    { a: j.kneeR, b: j.ankleR, r, part: 'legR' },
-    { a: j.ankleR, b: j.toeR, r: r * 0.95, part: 'legR' },
+    { a: j.pelvis, b: j.chest, r: r * 1.15, part: 'spine', cloth: 'top' },
+    { a: j.neck, b: j.neckTop, r: r * 0.95, part: 'neck', cloth: 'skin' },
+    { a: j.neck, b: j.shoulderL, r, part: 'shoulders', cloth: 'top' },
+    { a: j.neck, b: j.shoulderR, r, part: 'shoulders', cloth: 'top' },
+    { a: j.hipL, b: j.hipR, r, part: 'hips', cloth: 'bottom' },
+    { a: j.shoulderL, b: j.elbowL, r, part: 'armL', cloth: 'top' },
+    { a: j.elbowL, b: j.handL, r: r * 0.92, part: 'armL', cloth: 'sleeve' },
+    { a: j.shoulderR, b: j.elbowR, r, part: 'armR', cloth: 'top' },
+    { a: j.elbowR, b: j.handR, r: r * 0.92, part: 'armR', cloth: 'sleeve' },
+    { a: j.hipL, b: j.kneeL, r: r * 1.05, part: 'legL', cloth: 'bottom' },
+    { a: j.kneeL, b: j.ankleL, r, part: 'legL', cloth: 'bottom' },
+    { a: j.ankleL, b: j.toeL, r: r * 0.95, part: 'legL', cloth: 'shoe' },
+    { a: j.hipR, b: j.kneeR, r: r * 1.05, part: 'legR', cloth: 'bottom' },
+    { a: j.kneeR, b: j.ankleR, r, part: 'legR', cloth: 'bottom' },
+    { a: j.ankleR, b: j.toeR, r: r * 0.95, part: 'legR', cloth: 'shoe' },
   ];
   return { j, segments, head, chestQ, pelvisQ, limbR, height: Hm, ground: 0 };
 }

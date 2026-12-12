@@ -28,11 +28,16 @@ On record: Victor of the 59th Games. Struck from the Hall of Victors. Died of il
 | Scarf | None. |
 | Limp | None. |
 | Colour | Clay rose `#E87A90` (District 10) |
+| Skin | olive `#C49A6C` |
+| Hair colour | dark brown `#3A281C` |
+| Clothes | saddle brown top `#8A5A4A`, long sleeves; trousers `#3A302A`; shoes `#1E1915` |
 | Brows | Soft, slanting down at the outer ends. |
 | Marks | None. |
 | Read at a glance by | Low open hands and the swept fringe. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

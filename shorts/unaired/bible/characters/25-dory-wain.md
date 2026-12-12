@@ -28,11 +28,16 @@ On record: Died in the 59th Games.
 | Scarf | None. |
 | Limp | None. |
 | Colour | Rail blue `#4C7CF0` (District 6) |
+| Skin | fair `#E8BF9F` |
+| Hair colour | auburn `#8E3B1E` |
+| Clothes | rail blue top `#4F6390`, long sleeves; trousers `#2C2E36`; shoes `#17171C` |
 | Brows | Sharp and angled. |
 | Marks | Grease on her hands. |
 | Read at a glance by | The brimmed cap and the hand-wiping. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

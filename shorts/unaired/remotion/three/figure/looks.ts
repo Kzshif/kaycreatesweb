@@ -54,6 +54,9 @@ export type Kit =
   | 'shears' // Aurelian: silver shears on a chain
   | 'knot-left'; // Tally, from File 2: one violet thread from Ivo's hank, knotted round her left wrist
 
+/** How a character is coloured: skin on the head, neck and hands; the clothes on the body tubes. */
+export type Palette = { skin: string; hair: string; top: string; bottom: string; shoes: string; sleeves: 'long' | 'short' };
+
 export type Look = {
   id: string;
   name: string;
@@ -61,7 +64,8 @@ export type Look = {
   heightCm: number;
   build: Omit<Build, 'height'>;
   hair: Hair;
-  hairTone?: 'paper' | 'ash' | 'dark';
+  /** Skin, hair colour and clothes (cast.json look.palette for the thirty; inline for the roster). */
+  palette: Palette;
   kit: Kit[];
   /** Resting posture from the sheet, before acting and breathing. */
   posture: Pose;
@@ -77,16 +81,22 @@ export type Look = {
   breath?: number;
 };
 
-type Sheet = { id: string; name: string; district: string; look: { height_cm: number; colour: string } };
+type SheetPalette = { skin_hex: string; hair_hex: string; top_hex: string; bottom_hex: string; shoes_hex: string; sleeves: 'long' | 'short' };
+type Sheet = { id: string; name: string; district: string; look: { height_cm: number; colour: string; palette: SheetPalette } };
 const sheets: Sheet[] = (castFile as { cast: Sheet[] }).cast;
 const sheet = (id: string) => {
   const s = sheets.find((c) => c.id === id);
   if (!s) throw new Error(`No sheet for ${id}`);
   return s;
 };
-const fromSheet = (id: string, rest: Omit<Look, 'id' | 'name' | 'district' | 'heightCm'>): Look => {
+/** A sheet's palette as the figure draws it. */
+export const paletteOf = (id: string): Palette => {
+  const p = sheet(id).look.palette;
+  return { skin: p.skin_hex, hair: p.hair_hex, top: p.top_hex, bottom: p.bottom_hex, shoes: p.shoes_hex, sleeves: p.sleeves };
+};
+const fromSheet = (id: string, rest: Omit<Look, 'id' | 'name' | 'district' | 'heightCm' | 'palette'>): Look => {
   const s = sheet(id);
-  return { id, name: s.name, district: s.look.colour, heightCm: s.look.height_cm, ...rest };
+  return { id, name: s.name, district: s.look.colour, heightCm: s.look.height_cm, palette: paletteOf(id), ...rest };
 };
 
 // Poses that recur.
@@ -180,7 +190,6 @@ export const BOOK: Record<string, Look> = {
     // Leans on walls and doorframes. Slight left-leg limp. One glove, right hand.
     build: { shoulder: 0.104, limb: 0.0105 },
     hair: 'swept',
-    hairTone: 'ash',
     kit: ['glove-right'],
     posture: { side: -0.07, sway: -0.02, lean: 0.02, head: { roll: 0.08 }, legL: { bend: 0.22, fwd: 0.1 }, armR: { fwd: 0.2, out: 0.2, bend: 0.4 } },
     brow: 1.0,
@@ -200,7 +209,6 @@ export const BOOK: Record<string, Look> = {
     // thin, angular brows. A silver stylus she clicks three times before an order.
     build: { shoulder: 0.094, limb: 0.0098 },
     hair: 'crest',
-    hairTone: 'paper',
     kit: ['ruff'],
     coat: { tone: '#55545A', to: 0.6 },
     posture: { lean: -0.02, head: { roll: 0.12, pitch: -0.04 }, armL: { fwd: 0.12, out: 0.05, bend: 0.3 }, armR: { fwd: 0.45, out: 0.12, bend: 1.5, twist: 0.5 } },
@@ -224,7 +232,6 @@ export const BOOK: Record<string, Look> = {
     // Relaxed, big hands hanging easy. Strong from the threshing floor.
     build: { shoulder: 0.112, hip: 0.056, limb: 0.0118 },
     hair: 'straw',
-    hairTone: 'paper',
     kit: [],
     posture: { lean: 0.03, head: { pitch: 0.06 }, armL: { out: 0.08, bend: 0.25 }, armR: { out: 0.08, bend: 0.25 } },
     brow: 1.35,
@@ -235,7 +242,6 @@ export const BOOK: Record<string, Look> = {
     // Parade rest: hands clasped behind her back. A high collar. Level, composed brows.
     build: { shoulder: 0.1, limb: 0.0104 },
     hair: 'crop',
-    hairTone: 'dark',
     kit: ['collar-high'],
     posture: { lean: -0.03, head: { pitch: -0.02 }, armL: { fwd: -0.38, out: 0.12, bend: 1.15, twist: -1.3 }, armR: { fwd: -0.38, out: 0.12, bend: 1.15, twist: -1.3 } },
     brow: 1.05,
@@ -247,7 +253,6 @@ export const BOOK: Record<string, Look> = {
     // scarf wound high; silver shears on a chain.
     build: { shoulder: 0.1, limb: 0.0102 },
     hair: 'bald-ring',
-    hairTone: 'ash',
     kit: ['scarf-long', 'shears'],
     posture: { lean: 0.08, head: { pitch: 0.04 }, armL: { fwd: 0.72, out: 0.06, bend: 1.85, twist: 1.25 }, armR: { fwd: 0.72, out: 0.06, bend: 1.85, twist: 1.25 } },
     brow: 0.6,
@@ -257,6 +262,7 @@ export const BOOK: Record<string, Look> = {
   // Nim at eight (TY23): 0.62 on the cast scale, half Tally's height, a child's head.
   'nim-brenn@8': {
     id: 'nim-brenn',
+    palette: paletteOf('nim-brenn'),
     name: 'Nim Brenn',
     district: '5',
     heightCm: 127, // eight years old
@@ -270,6 +276,7 @@ export const BOOK: Record<string, Look> = {
   // Davin Strake, 13, District 5: roster23.csv ("Bowl cut; his father's coat, sleeves rolled four times").
   'davin-strake': {
     id: 'davin-strake',
+    palette: { skin: '#B27E55', hair: '#3A281C', top: '#5B5A52', bottom: '#3A3830', shoes: '#1B1A18', sleeves: 'long' },
     name: 'Davin Strake',
     district: '5',
     heightCm: 150,
@@ -285,6 +292,7 @@ export const BOOK: Record<string, Look> = {
   // Petra Holm, 17, District 2: "Tight bun; stone dust on her sleeves". A quarrier: square and planted.
   'petra-holm': {
     id: 'petra-holm',
+    palette: { skin: '#F2D7C2', hair: '#8E3B1E', top: '#8C8680', bottom: '#34312E', shoes: '#1B1A1A', sleeves: 'short' },
     name: 'Petra Holm',
     district: '2',
     heightCm: 170,
@@ -298,6 +306,7 @@ export const BOOK: Record<string, Look> = {
   // Orrin Lune, 16, District 1: "Slicked side parting; a ring on a chain round his neck". Easy, hands loose.
   'orrin-lune': {
     id: 'orrin-lune',
+    palette: { skin: '#8E5C3B', hair: '#17130F', top: '#CFC3A8', bottom: '#2E2A33', shoes: '#16141A', sleeves: 'long' },
     name: 'Orrin Lune',
     district: '1',
     heightCm: 174,
@@ -311,12 +320,12 @@ export const BOOK: Record<string, Look> = {
   // Skerry Dunn, 17, District 4: "Salt-stiff crop; a knitted cap". Tall, rolling, a fisher's stance.
   'skerry-dunn': {
     id: 'skerry-dunn',
+    palette: { skin: '#B27E55', hair: '#3A281C', top: '#2F6F6A', bottom: '#2C3034', shoes: '#16181A', sleeves: 'long' },
     name: 'Skerry Dunn',
     district: '4',
     heightCm: 180,
     build: { shoulder: 0.106, limb: 0.0112 },
     hair: 'crop',
-    hairTone: 'dark',
     kit: [],
     posture: { lean: 0.06, legL: { out: 0.12 }, legR: { out: 0.12, bend: 0.05 }, armL: { out: 0.12, bend: 0.35 }, armR: { out: 0.12, bend: 0.35 } },
     brow: 1.1,
@@ -325,6 +334,7 @@ export const BOOK: Record<string, Look> = {
   // Ada Rook, 15, District 3: "Two short bunches; a copper-wire bracelet". Quick, watchful.
   'ada-rook': {
     id: 'ada-rook',
+    palette: { skin: '#D9A982', hair: '#17130F', top: '#3E7F8F', bottom: '#2C3036', shoes: '#16171B', sleeves: 'long' },
     name: 'Ada Rook',
     district: '3',
     heightCm: 160,
@@ -338,6 +348,7 @@ export const BOOK: Record<string, Look> = {
   // Lina Spur, 15, District 6: "Short bob; a signal whistle on a string". Light on her feet.
   'lina-spur': {
     id: 'lina-spur',
+    palette: { skin: '#6A4230', hair: '#17130F', top: '#4D63A0', bottom: '#2C2E36', shoes: '#17171C', sleeves: 'long' },
     name: 'Lina Spur',
     district: '6',
     heightCm: 159,
@@ -351,6 +362,8 @@ export const BOOK: Record<string, Look> = {
   // The Archivist: not one of the thirty. Height is set per sighting (seasons.md); 0.97 in TY23.
   archivist: {
     id: 'archivist',
+    // The face stays in the hood's shadow and the hands are gloved: nothing of the person shows.
+    palette: { skin: '#2B2A2E', hair: '#17130F', top: '#4C4C53', bottom: '#3A3A40', shoes: '#141416', sleeves: 'long' },
     name: 'The Archivist',
     district: 'Capitol',
     heightCm: Math.round(0.97 * 170),

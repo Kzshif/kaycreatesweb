@@ -71,6 +71,15 @@ export function resolve(sc: Script, seconds: Record<string, number>): Timeline {
     lines.push(...mine);
     const local = mine.map((l) => ({ id: l.id, start: l.start - start, end: l.end - start }));
     for (const c of sh.cues ?? []) cues.push({ sound: c.sound, t: start + atIn(c.at, local, end - start), gain: c.gain ?? 0, pan: c.pan ?? 0, shot: sh.id });
+    // A named transition brings its own sound, timed to the cut (a flash rides the cue that caused it).
+    if (sh.enter && index > 0) {
+      const k = sh.enter.kind;
+      const dir = sh.enter.dir ?? 1;
+      if (k === 'whip') cues.push({ sound: 'whoosh', t: Math.max(0, start - 0.2), gain: -11, pan: 0.35 * dir, shot: sh.id });
+      if (k === 'redact') cues.push({ sound: 'whoosh', t: Math.max(0, start - 0.24), gain: -18, pan: 0.2, shot: sh.id });
+      if (k === 'zoom') cues.push({ sound: 'punch', t: Math.max(0, start - 0.03), gain: -10, pan: 0, shot: sh.id });
+      if (k === 'glitch') cues.push({ sound: 'static', t: Math.max(0, start - 0.12), gain: -19, pan: 0, shot: sh.id });
+    }
     t = end;
   });
   return { file: sc.file, fps: FPS, seconds: t, frames: Math.round(t * FPS), shots, lines, cues };

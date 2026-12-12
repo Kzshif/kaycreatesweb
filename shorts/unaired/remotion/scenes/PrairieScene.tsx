@@ -27,7 +27,7 @@ const VIEWS: Record<string, { cam: Cam; lens: Lens }> = {
   },
   // The same mast camera on its longest lens, on the two of them.
   'feed-close': {
-    cam: { pos: [8.5, 8.0, 30], look: [0.02, 0.5, 0], fov: 5.5 },
+    cam: { pos: [8.5, 8.0, 30], look: [0.02, 0.5, 0], fov: 7.5 },
     lens: { bloom: 0.8, bloomThreshold: 0.75, vignette: 0.8 },
   },
 };
@@ -50,7 +50,8 @@ export const PrairieScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
   const lens = lensAt(shot.lens, t / dur, view.lens);
   const keys = shot.act ?? {};
 
-  // Ilse: knees drawn up, arms round them, head a little down. Very still.
+  // Ilse: knees drawn up, arms round them, her head bowed to her knees. Very still. Their backs are
+  // close and their heads well apart (v1's heads touched, and on a phone it read as a kiss).
   const ix = SEAT.x - 0.21;
   const ilse = actAs(
     'ilse-sett',
@@ -60,8 +61,8 @@ export const PrairieScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
       breath: 0.6,
       free: ['armL', 'armR', 'legL', 'legR'],
       pose: {
-        lean: -0.2,
-        head: { pitch: 0.05, yaw: -0.08 },
+        lean: -0.06,
+        head: { pitch: 0.42, yaw: -0.08 },
         legL: { fwd: 2.35, out: 0.1, bend: 2.05 },
         legR: { fwd: 2.4, out: 0.08, bend: 2.1 },
         armL: { fwd: 0.65, out: 0.1, bend: 0.7, twist: 1.0 },
@@ -74,7 +75,7 @@ export const PrairieScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
     ctx,
   );
   // Emmer: one leg out, one knee up with his forearm over it, his other hand in the grass, his head
-  // tipped back against hers.
+  // up and turned a little toward the last of the light.
   const ex = SEAT.x + 0.247;
   const emmer = actAs(
     'emmer-hask',
@@ -84,8 +85,8 @@ export const PrairieScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
       breath: 0.7,
       free: ['armL', 'armR', 'legL', 'legR'],
       pose: {
-        lean: -0.2,
-        head: { pitch: -0.1, yaw: 0.12 },
+        lean: -0.08,
+        head: { pitch: -0.08, yaw: 0.3 },
         legL: { fwd: 1.5, out: 0.14, bend: 0.08 },
         legR: { fwd: 2.3, out: 0.18, bend: 2.0 },
         armL: { fwd: 0.1, out: 0.6, bend: 0.15 },

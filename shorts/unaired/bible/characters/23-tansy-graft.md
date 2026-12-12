@@ -28,11 +28,16 @@ On record: Victor of the 54th Games.
 | Scarf | A head wrap. |
 | Limp | None. |
 | Colour | Shoot lime `#9BCB3C` (District 11) |
+| Skin | deep brown `#6A4230` |
+| Hair colour | black `#17130F` |
+| Clothes | orchard green top `#7C8A44`, short sleeves; trousers `#3B3428`; shoes `#1C1915` |
 | Brows | Expressive, turned up. |
 | Marks | None. |
 | Read at a glance by | The round crown and the clay cup. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

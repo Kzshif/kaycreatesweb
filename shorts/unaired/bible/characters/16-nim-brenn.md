@@ -28,11 +28,16 @@ On record: Victor of the 31st Games. Struck from the Hall of Victors. Died of il
 | Scarf | None. |
 | Limp | None. |
 | Colour | Arc yellow `#F4D03F` (District 5) |
+| Skin | light `#D9A982` |
+| Hair colour | dark brown `#3A281C` |
+| Clothes | washed rose top `#B0695F`, short sleeves; trousers `#5E5B50`; shoes `#1E1D1B` |
 | Brows | Arched and lively. |
 | Marks | None. |
 | Read at a glance by | The pigtail dots and the bounce. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

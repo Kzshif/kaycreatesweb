@@ -28,11 +28,16 @@ On record: Died in the 31st Games.
 | Scarf | None. |
 | Limp | None. |
 | Colour | Shoot lime `#9BCB3C` (District 11) |
+| Skin | ebony `#4B2F22` |
+| Hair colour | black `#17130F` |
+| Clothes | field green top `#6B7F3E`, short sleeves; trousers `#3A3528`; shoes `#1C1915` |
 | Brows | Gentle curves. |
 | Marks | None. |
 | Read at a glance by | The row-of-dots hair and the loose climber's arms. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

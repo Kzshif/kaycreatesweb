@@ -28,11 +28,16 @@ On record: Died in the 23rd Games, day 5.
 | Scarf | Her father's grey wool scarf, far too big for her. |
 | Limp | None. |
 | Colour | Coal-fire orange `#F07A2A` (District 12) |
+| Skin | olive `#C49A6C` |
+| Hair colour | black `#17130F` |
+| Clothes | coal charcoal top `#4C4B50`, long sleeves; trousers `#29292C`; shoes `#161618` |
 | Brows | Thick, straight, frowning. |
 | Marks | Coal dust on her cheeks. |
 | Read at a glance by | The oversized scarf and the crouch. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

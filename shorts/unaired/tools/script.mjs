@@ -113,6 +113,20 @@ export async function lint(sc, ctx) {
     }
     for (const c of sh.cues ?? []) if (!ctx.sounds.has(c.sound)) E.push(where(`${sh.id}: no sound called "${c.sound}" in the library`));
     for (const o of sh.overlays ?? []) if (o.kind === 'slate' && o.text.length > 34) W.push(where(`${sh.id}: overlay "${o.text}" is long for a slate`));
+    for (const o of sh.overlays ?? []) {
+      if (o.kind !== 'tag') continue;
+      if (o.text.length > 20) E.push(where(`${sh.id}: name tag "${o.text}" is too long to read at a glance (20 letters at most)`));
+      if ((o.sub ?? '').length > 34) E.push(where(`${sh.id}: name tag line "${o.sub}" is too long (34 at most)`));
+      if (o.who && !sc.cast.some((k) => k.split('@')[0] === o.who)) E.push(where(`${sh.id}: name tag for ${o.who}, who is not in the cast`));
+    }
+    for (const o of sh.overlays ?? []) {
+      if (o.kind !== 'fallen') continue;
+      if (!ctx.faces?.has(o.who)) E.push(where(`${sh.id}: elimination card for "${o.who}", who has no face in kit/faces.ts`));
+      if ((o.text ?? '').length > 34) E.push(where(`${sh.id}: elimination card line "${o.text}" is too long (34 at most)`));
+      if (o.sub && !['ERASED', 'UNAIRED', 'FALSE RECORD'].includes(o.sub)) E.push(where(`${sh.id}: elimination card stamp "${o.sub}" is not a stamp`));
+    }
+    if (sh.enter && !['flash', 'zoom', 'whip', 'redact', 'glitch'].includes(sh.enter.kind)) E.push(where(`${sh.id}: no transition called "${sh.enter.kind}"`));
+    if (sh.enter && sh === sc.shots[0]) W.push(where(`${sh.id}: the first shot has nothing to transition from`));
     for (const slot of Object.keys(sh.act ?? {})) if (!flat && ctx.slots[sh.scene] && !ctx.slots[sh.scene].includes(slot)) E.push(where(`${sh.id}: scene "${sh.scene}" has no one called "${slot}"`));
   }
   const dupes = lineIds.filter((id, i) => lineIds.indexOf(id) !== i);
@@ -173,6 +187,10 @@ export async function context() {
     slots = m.SLOTS;
     scenes = new Set(Object.keys(m.SLOTS));
   }
+  // The faces an elimination card can show (kit/faces.ts).
+  let faces = new Set();
+  const facesTs = path.join(UNAIRED, 'remotion/kit/faces.ts');
+  if (fs.existsSync(facesTs)) faces = new Set(Object.keys((await loadTs(facesTs)).FACES));
   const soundDir = path.join(UNAIRED, 'sound');
   const sounds = new Set(fs.existsSync(path.join(soundDir, 'library.json')) ? Object.keys(JSON.parse(fs.readFileSync(path.join(soundDir, 'library.json'), 'utf8')).sounds) : []);
   return {
@@ -185,6 +203,7 @@ export async function context() {
     scenes,
     slots,
     sounds,
+    faces,
   };
 }
 

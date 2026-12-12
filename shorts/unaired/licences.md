@@ -113,6 +113,14 @@ git.
 | `tap` | Two fingers tapping a thigh through wet cloth. |
 | `amb-quarry` | Ambience: a flooded stone quarry at morning, wind, water lapping, a machine hum. Loops. |
 | `amb-under` | Ambience: under the water, a low rumble, bubbles, a heartbeat. Loops. |
+| `face` | A face struck onto the fog: a projector's shutter, then a low hollow bloom of two open notes. Also the elimination card's strike. |
+| `craft` | A hovercraft crossing high overhead: turbines and a whine, the pitch falling as it passes. |
+| `clank` | A boot on an iron ladder rung: a dull tonk and a short metal ring. |
+| `knuckle` | Knuckles cracked slowly, one hand: three small dry pops. |
+| `amb-tunnel` | Ambience: inside a stone tunnel, dead air, drips near and far, a wick fluttering. Loops. |
+| `amb-night` | Ambience: the quarry at night, a breath of wind, water far below, the fog's faint hum. Loops. |
+| `whoosh` | A whip pan: air torn past the lens, a band of noise swept up and back down. Rides every whip cut. |
+| `punch` | A zoom cut's hit: a short low thump and a breath of air. Rides every zoom cut. |
 
 - **The drone bed** under each file is synthesised at mix time by [tools/mix.py](tools/mix.py) (held
   chords from `sound.drone`, turning when the story turns). Also original, also no samples.

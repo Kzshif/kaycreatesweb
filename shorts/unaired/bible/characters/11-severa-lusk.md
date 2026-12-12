@@ -28,11 +28,16 @@ On record: Gamemaker, 23rd Games.
 | Scarf | A high, stiff ruff collar. |
 | Limp | None. |
 | Colour | Parchment (no saturated colour) `#E9E1CF` (the Capitol) |
+| Skin | porcelain `#F2D7C2` |
+| Hair colour | steel-blue dye `#7E9FB8` |
+| Clothes | Capitol pale top `#D8D2C4`, long sleeves; trousers `#3A3A40`; shoes `#151518` |
 | Brows | Painted, thin and angular. |
 | Marks | None. |
 | Read at a glance by | The tall crest and the ruff. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

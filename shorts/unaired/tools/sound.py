@@ -317,6 +317,35 @@ def cannon():
     return norm(reverb(x + echo, 3.8, 0.35, 112, 1400))
 
 
+def whoosh():
+    """A whip pan: air torn past the lens, a band of noise swept up and back down (a state-variable filter)."""
+    r = rng(131)
+    n = int(0.55 * SR)
+    u = np.arange(n) / (n - 1)
+    x = r.standard_normal(n)
+    fc = 260 + 3100 * np.sin(np.pi * u) ** 2
+    q = 1.7
+    lp = bp = 0.0
+    y = np.zeros(n)
+    for i in range(n):
+        f = 2 * np.sin(np.pi * fc[i] / SR)
+        hp = x[i] - lp - bp / q
+        bp += f * hp
+        lp += f * bp
+        y[i] = bp
+    return norm(reverb(y * np.sin(np.pi * u) ** 1.6, 0.5, 0.15, 132, 7000))
+
+
+def punch():
+    """A zoom cut's hit: a short low thump with a breath of air on top. No tune."""
+    r = rng(141)
+    t = t_(0.7)
+    f = 90 * np.exp(-t / 0.06) + 42
+    thump = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.18)
+    air = filt(r.standard_normal(len(t)), "high", 2500, 2) * np.exp(-t / 0.04) * 0.35
+    return norm(reverb(thump + air, 0.8, 0.2, 142, 3000))
+
+
 def step(kind):
     r = rng(121 if kind == "stone" else 122)
     k = t_(0.28)
@@ -910,6 +939,8 @@ LIBRARY = {
     "knuckle": (knuckle, "Knuckles cracked slowly, one hand: three small dry pops."),
     "amb-tunnel": (amb_tunnel, "Ambience: inside a stone tunnel, dead air, drips near and far, a wick fluttering. Loops."),
     "amb-night": (amb_night, "Ambience: the quarry at night, a breath of wind, water far below, the fog's faint hum. Loops."),
+    "whoosh": (whoosh, "A whip pan: air torn past the lens, swept up and back down."),
+    "punch": (punch, "A zoom cut's hit: a short low thump and a breath of air."),
 }
 
 

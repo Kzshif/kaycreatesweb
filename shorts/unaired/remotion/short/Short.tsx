@@ -9,15 +9,19 @@ import { FILES } from '../files';
 import { atIn, type TimedShot, type Timeline } from '../files/timing';
 import type { Script, Shot } from '../files/types';
 import { CaptionLine } from '../kit/Caption';
-import { chunkAt, chunkWords, type Chunk } from '../kit/captions';
+import { chunkAt, chunkWords, speakerColour, type Chunk } from '../kit/captions';
 import { facesAt } from '../kit/faces';
 import { Finish, glitchAt } from '../kit/finish';
 import { Type } from '../kit/fonts';
+import { NameTag } from '../kit/NameTag';
 import { RecordText, recordSize } from '../kit/RecordText';
 import { C, SAFE, TYPE, districtHex, rgba } from '../kit/tokens';
 import { SCENES } from '../scenes';
 import { isPlated } from '../scenes/plated';
 import { CardShot, EndShot, RecordShot, StaticShot } from './flat';
+import { FxLayer, fxAt } from './fx';
+import { Fallen } from '../kit/Fallen';
+import type { Stamp } from '../kit/FileCard';
 import { shotAt } from './locate';
 
 export type ShortProps = {
@@ -40,8 +44,20 @@ export const bursts = (sc: Script, tl: Timeline): Burst[] => {
     const t0 = ts.from / tl.fps;
     const local = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0 }));
     for (const g of shot.glitch ?? []) out.push({ at: ts.from + Math.round(atIn(g.at, local, ts.frames / tl.fps) * tl.fps), len: Math.max(2, Math.round((g.len ?? 0.3) * tl.fps)), amount: g.amount ?? 0.8 });
+    // The elimination cards: a catch as each cuts in, a harder tear as it goes.
+    for (const o of shot.overlays ?? []) {
+      if (o.kind !== 'fallen') continue;
+      const s = atIn(o.at, local, ts.frames / tl.fps);
+      const e = o.until !== undefined ? atIn(o.until, local, ts.frames / tl.fps) : s + 1.4;
+      out.push({ at: ts.from + Math.round(s * tl.fps), len: 4, amount: 0.5 });
+      out.push({ at: ts.from + Math.round(e * tl.fps) - 4, len: 5, amount: 0.75 });
+    }
     const prev = tl.shots[i - 1];
-    if (prev && prev.scene !== ts.scene) {
+    if (prev && shot.enter) {
+      // A named transition makes the cut; 'glitch' is a heavier tear across it, the others a small catch.
+      if (shot.enter.kind === 'glitch') out.push({ at: ts.from - 4, len: 10, amount: 0.9 });
+      else if (shot.enter.kind !== 'redact') out.push({ at: ts.from, len: 3, amount: 0.28 });
+    } else if (prev && prev.scene !== ts.scene) {
       // Harder going into and out of the archive's own cards than between two places.
       const edge = !isPlated(prev.scene) || !isPlated(ts.scene);
       out.push({ at: ts.from, len: edge ? 8 : 5, amount: edge ? 0.6 : 0.32 });
@@ -51,7 +67,7 @@ export const bursts = (sc: Script, tl: Timeline): Burst[] => {
 };
 
 /** Where captions sit in a shot: below the card on the opening card, else at the usual height. */
-const captionY = (shot: Shot) => (typeof shot.set?.captionY === 'number' ? (shot.set.captionY as number) : shot.scene === 'card' ? 1468 : 1330);
+const captionY = (shot: Shot) => (typeof shot.set?.captionY === 'number' ? (shot.set.captionY as number) : shot.scene === 'card' ? 1412 : 1330);
 
 /** The words the captions show: every spoken word except the end card's (it types its own) and silent lines'. */
 export const captionChunks = (sc: Script, tl: Timeline): Chunk[] => {
@@ -126,6 +142,25 @@ const TapeMarks: React.FC<{ sc: Script; shot: Shot; ts: TimedShot; tl: Timeline;
   );
 };
 
+/** Name tags in a shot: each up from its `at` for 2.8 s (or to its `until`). */
+const Tags: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: number }> = ({ shot, ts, tl, frame }) => {
+  const tags = (shot.overlays ?? []).filter((o) => o.kind === 'tag');
+  if (!tags.length) return null;
+  const t = (frame - ts.from) / tl.fps;
+  const dur = ts.frames / tl.fps;
+  const t0 = ts.from / tl.fps;
+  const local = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0 }));
+  return (
+    <>
+      {tags.map((o, i) => {
+        const s = atIn(o.at, local, dur);
+        const e = o.until !== undefined ? atIn(o.until, local, dur) : Math.min(dur, s + 2.8);
+        return <NameTag key={i} name={o.text} sub={o.sub} colour={speakerColour(o.who)} t={t - s} until={e - s} />;
+      })}
+    </>
+  );
+};
+
 /**
  * Night shots: the record line typed under the newest face on the fog. The faces are the shot's
  * set.faces, one per 'face' cue (the same times the scene strikes them); set.facesOff puts the last out;
@@ -148,7 +183,28 @@ const FaceRecords: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: nu
   return <RecordText face={last.key} since={last.since} y={y} size={recordSize(keys)} alpha={last.alpha * 1.15} />;
 };
 
-const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; plates: string | null; damage: Burst[]; words: boolean }> = ({ sc, tl, ts, plates, damage, words }) => {
+/** The elimination cards in a shot: each full frame from its `at` to its `until` (default 1.4 s). */
+const Cards: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: number; bare?: boolean }> = ({ shot, ts, tl, frame, bare }) => {
+  const cards = (shot.overlays ?? []).filter((o) => o.kind === 'fallen');
+  if (!cards.length) return null;
+  const t = (frame - ts.from) / tl.fps;
+  const dur = ts.frames / tl.fps;
+  const t0 = ts.from / tl.fps;
+  const local = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0 }));
+  return (
+    <>
+      {cards.map((o, i) => {
+        const s = atIn(o.at, local, dur);
+        const e = o.until !== undefined ? atIn(o.until, local, dur) : s + 1.4;
+        if (t < s || t > e) return null;
+        const stamp = o.sub === 'ERASED' || o.sub === 'UNAIRED' || o.sub === 'FALSE RECORD' ? (o.sub as Stamp) : undefined;
+        return <Fallen key={i} face={o.who ?? ''} label={o.text || undefined} remain={o.remain} stamp={stamp} t={t - s} dur={e - s} bare={bare} />;
+      })}
+    </>
+  );
+};
+
+const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; next?: Shot; plates: string | null; damage: Burst[]; words: boolean }> = ({ sc, tl, ts, next, plates, damage, words }) => {
   const local = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const frame = ts.from + local;
@@ -157,9 +213,11 @@ const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; plates: stri
   if (words)
     return (
       <AbsoluteFill>
-        {shot.scene === 'card' ? <CardShot sc={sc} shot={shot} frames={ts.frames} bare /> : shot.scene === 'end' ? <EndShot sc={sc} shot={shot} tl={tl} from={ts.from} bare /> : shot.scene === 'record' ? <RecordShot sc={sc} shot={shot} tl={tl} from={ts.from} frames={ts.frames} bare /> : null}
+        {shot.scene === 'card' ? <CardShot sc={sc} shot={shot} frames={ts.frames} tl={tl} from={ts.from} bare /> : shot.scene === 'end' ? <EndShot sc={sc} shot={shot} tl={tl} from={ts.from} bare /> : shot.scene === 'record' ? <RecordShot sc={sc} shot={shot} tl={tl} from={ts.from} frames={ts.frames} bare /> : null}
         {isPlated(shot.scene) ? <TapeMarks sc={sc} shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
         {isPlated(shot.scene) ? <FaceRecords shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+        {isPlated(shot.scene) ? <Tags shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+        <Cards shot={shot} ts={ts} tl={tl} frame={frame} bare />
       </AbsoluteFill>
     );
   let picture: React.ReactNode = null;
@@ -170,15 +228,20 @@ const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; plates: stri
       const Scene = SCENES[shot.scene];
       picture = <Scene ctx={shotAt(sc, tl, freeze ? ts.from : frame)} width={width} height={height} />;
     }
-  } else if (shot.scene === 'card') picture = <CardShot sc={sc} shot={shot} frames={ts.frames} />;
+  } else if (shot.scene === 'card') picture = <CardShot sc={sc} shot={shot} frames={ts.frames} tl={tl} from={ts.from} />;
   else if (shot.scene === 'end') picture = <EndShot sc={sc} shot={shot} tl={tl} from={ts.from} />;
   else if (shot.scene === 'record') picture = <RecordShot sc={sc} shot={shot} tl={tl} from={ts.from} frames={ts.frames} />;
   else if (shot.scene === 'static') picture = <StaticShot />;
+  const fx = fxAt(local, ts.frames, shot.enter, next?.enter);
   return (
     <Finish glitch={g}>
-      {picture}
-      {isPlated(shot.scene) ? <TapeMarks sc={sc} shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
-      {isPlated(shot.scene) ? <FaceRecords shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+      <FxLayer fx={fx} hex={districtHex(sc.district)} id={ts.id} width={width}>
+        {picture}
+        {isPlated(shot.scene) ? <TapeMarks sc={sc} shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+        {isPlated(shot.scene) ? <FaceRecords shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+        {isPlated(shot.scene) ? <Tags shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+      </FxLayer>
+      <Cards shot={shot} ts={ts} tl={tl} frame={frame} />
     </Finish>
   );
 };
@@ -205,9 +268,9 @@ export const Short: React.FC<ShortProps> = ({ file, timeline, plates, layer = 'a
   return (
     <AbsoluteFill style={{ background: C.black }}>
       <Type>
-        {tl.shots.map((ts) => (
+        {tl.shots.map((ts, i) => (
           <Sequence key={ts.id} from={ts.from} durationInFrames={ts.frames} layout="none">
-            <ShotView sc={sc} tl={tl} ts={ts} plates={plates} damage={damage} words={layer === 'words'} />
+            <ShotView sc={sc} tl={tl} ts={ts} next={tl.shots[i + 1] ? sc.shots[tl.shots[i + 1].index] : undefined} plates={plates} damage={damage} words={layer === 'words'} />
           </Sequence>
         ))}
         <Words sc={sc} tl={tl} chunks={chunks} />

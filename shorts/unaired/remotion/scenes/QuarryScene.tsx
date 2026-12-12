@@ -187,6 +187,8 @@ type View = {
   under?: boolean;
   /** How the camera gets from cam to to ('linear' keeps a tracking shot level with a runner). */
   ease?: Ease;
+  /** A soft lamp out over the water, for a wall face the sun leaves black (a void on a phone). */
+  fill?: { at: V3; intensity: number; distance: number };
 };
 
 const VIEWS: Record<string, View> = {
@@ -227,6 +229,8 @@ const VIEWS: Record<string, View> = {
     fog: 0.0135,
     water: [WATER.full, WATER.act],
     shade: { at: [25, -2, 46], span: 10 },
+    // The wall the water leaves is in the sun's shadow: lit from the water so it reads as wet rock.
+    fill: { at: [24.6, -0.6, 40.2], intensity: 26, distance: 16 },
   },
   // Along T2 from its east end: everyone going for the crates.
   crates: {
@@ -279,29 +283,39 @@ const VIEWS: Record<string, View> = {
     water: [WATER.act, WATER.act],
     shade: { at: [24, -3.6, 44.3], span: 4 },
   },
-  // Just above the water, looking up at the lip: his hand, her wrist.
+  // v2: side-on along T2 from +x, low and medium-wide, so the turn reads whole: the stone and Tor on the
+  // left, the water and Tally on the right, his hand on her wrist between them; the crate lands behind him.
+  // (v1 looked up from the water and stacked her in front of him.)
   grab: {
-    cam: { pos: [22.95, -3.82, 41.6], look: [22.42, -3.42, 43.1], fov: 44 },
-    to: { pos: [22.9, -3.8, 41.68], look: [22.42, -3.32, 43.15], fov: 43 },
-    lens: { focus: [22.5, -3.6, 42.95], range: 1.0, bokeh: 3.2, bloom: 0.6, vignette: 0.7 },
+    cam: { pos: [GX + 3.7, -2.72, LIP2 - 0.1], look: [GX + 0.1, -3.62, LIP2 + 0.05], fov: 50 },
+    to: { pos: [GX + 3.45, -2.74, LIP2 - 0.1], look: [GX + 0.1, -3.6, LIP2 + 0.05], fov: 48 },
+    lens: { focus: [GX + 0.1, -3.4, LIP2 + 0.05], range: 1.8, bokeh: 2.2, bloom: 0.55, vignette: 0.68 },
     fog: 0.017,
     water: [WATER.act, WATER.act],
-    shade: { at: [22.4, -3.8, 43.2], span: 4 },
-    shake: 0.7,
+    shade: { at: [22.6, -3.6, 43.4], span: 4 },
+    shake: 0.6,
   },
-  // Low on T2 by the dropped crate: Cameo takes it; behind her, Tor hauls.
+  // v2: from out over the water, low, back at the wall: Tor hauling her out, his face to us, on the right;
+  // behind him on the left, clear of them both, a girl from District 1 walks off with his crate.
   cameo: {
-    cam: { pos: [28.2, -3.05, 46.3], look: [22.6, -3.2, 43.9], fov: 40 },
-    to: { pos: [28.1, -3.05, 46.25], look: [22.4, -3.2, 44.0], fov: 40 },
-    lens: { focus: [24.0, -2.9, 44.5], range: 2.6, bokeh: 2.2, bloom: 0.55, vignette: 0.66 },
+    // Panned 5 degrees toward the haul so Tor and Tally are whole on the right of the frame and Cameo
+    // takes the crate left of centre; a lamp over the water lifts the wall out of black.
+    cam: { pos: [26.3, -3.3, 39.6], look: [22.6, -3.05, 43.45], fov: 52 },
+    to: { pos: [26.25, -3.3, 39.7], look: [22.6, -3.05, 43.45], fov: 51 },
+    lens: { focus: [22.7, -3.0, 43.6], range: 3.2, bokeh: 1.4, bloom: 0.55, vignette: 0.66 },
     fog: 0.017,
     water: [WATER.act, WATER.act],
     shade: { at: [23, -3.6, 44], span: 5 },
+    // From far behind the camera, so it falls evenly on the wall, the haul and Cameo alike.
+    fill: { at: [27.5, 0.5, 35.5], intensity: 100, distance: 0 },
   },
-  // From the wall side, low: Tally on hands and knees toward us, Tor standing behind her, the water beyond.
+  // v2: three-quarter from the wall side, east of them, low: Tally on hands and knees on the left, her face
+  // to us; Tor standing at the lip on the right, clear of her; the water beyond. (v1 stood him behind her.)
   ledge: {
-    cam: { pos: [22.55, -3.25, 46.45], look: [22.42, -2.8, 43.6], fov: 40 },
-    to: { pos: [22.55, -3.24, 46.3], look: [22.42, -2.8, 43.6], fov: 39 },
+    // Wide and looking down a little, so she is whole in the frame above the caption (v2 had her
+    // off the bottom edge) and his head stays in at the top.
+    cam: { pos: [24.2, -2.62, 45.9], look: [22.28, -2.85, 43.8], fov: 58 },
+    to: { pos: [24.12, -2.62, 45.8], look: [22.28, -2.85, 43.8], fov: 57 },
     lens: { focus: [22.3, -3.1, 44.1], range: 1.6, bokeh: 2.6, bloom: 0.55, vignette: 0.68 },
     fog: 0.018,
     water: [WATER.act, WATER.low],
@@ -325,11 +339,12 @@ const VIEWS: Record<string, View> = {
     water: [WATER.low, WATER.low],
     shade: { at: [25, -3.6, 47], span: 6 },
   },
-  // On the rim, looking away from the bowl: Ivo coming out of the fog toward her.
+  // v2: on the rim, side-on from +x: Ivo out of the fog from the left, Tally on the right, both turned a
+  // little to us. (v1 looked past her back at him, so she stood in front of him.)
   ivo: {
-    cam: { pos: [24.2, 1.5, 46.9], look: [23.23, 1.2, 50.78], fov: 44 },
-    to: { pos: [24.2, 1.5, 46.95], look: [23.25, 1.2, 50.8], fov: 43 },
-    lens: { focus: [23.7, 1.0, 50.2], range: 1.8, bokeh: 2.2, bloom: 0.55, vignette: 0.68 },
+    cam: { pos: [27.1, 1.5, 49.2], look: [23.6, 1.05, 49.05], fov: 44 },
+    to: { pos: [26.95, 1.5, 49.2], look: [23.6, 1.06, 49.05], fov: 43 },
+    lens: { focus: [23.62, 1.1, 49.05], range: 1.8, bokeh: 1.6, bloom: 0.55, vignette: 0.68 },
     fog: 0.06,
     water: [WATER.low, WATER.low],
     shade: { at: [24.4, 0, 49.5], span: 5 },
@@ -624,12 +639,13 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
       const reach = smooth(0.95, 1.35, t);
       const lift = smooth(1.45, 1.95, t);
       const away = smooth(2.0, dur, t);
-      const p0: V3 = on(25.6, 44.85);
-      const p1: V3 = on(dropAt[0] + 0.5, dropAt[2] + 0.3);
-      const p2: V3 = on(19.6, 44.75);
+      // v2: in from the east and back the same way with it, so she never crosses behind them.
+      const p0: V3 = on(25.3, 45.05);
+      const p1: V3 = on(dropAt[0] + 0.45, dropAt[2] + 0.25);
+      const p2: V3 = on(26.2, 45.6);
       const arrive = smooth(0, 0.95, t);
       const mark = away > 0 ? lerpV(p1, p2, away) : lerpV(p0, p1, arrive);
-      const facing = away > 0 ? lerp(-2.05, -Math.PI / 2 - 0.05, smooth(0, 0.25, away)) : lerp(-1.75, -2.05, arrive);
+      const facing = away > 0 ? lerp(-2.05, -2.05 - 2.85, smooth(0, 0.3, away)) : lerp(-1.75, -2.05, arrive);
       const gait = away > 0 ? walk(t * 6.4, 0.2) : walk(t * 6.4, 1);
       const moving = Math.max(1 - arrive, away > 0.02 ? 1 : 0);
       const carry: Pose = { armL: { fwd: 0.62, out: 0.32, bend: 0.75, twist: 0.5 }, armR: { fwd: 0.62, out: 0.32, bend: 0.75, twist: 0.5 }, head: { pitch: -0.08, yaw: 0.25 * (1 - away) }, lean: -0.04 };
@@ -733,7 +749,9 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
   if (viewKey === 'ivo') {
     // Ivo out of the fog, his scarf trailing: hands on his knees to get his breath, then straight.
     const arrive = smooth(0, 1.5, t);
-    const mark = lerpV(on(23.75, 55.0), on(23.7, 49.9), arrive);
+    const mark = lerpV(on(23.75, 54.6), on(23.7, 49.5), arrive);
+    // Facing her as he walks, then turned a little to us once he stops (v2).
+    const settle = smooth(1.3, 2.2, t);
     const blown = smooth(1.35, 1.6, t) * (1 - smooth(2.15, 2.55, t));
     const gait = scalePose(walk(t * 7.4, 1, 0.42), 1 - smooth(1.2, 1.5, t));
     fig(
@@ -743,7 +761,7 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
         'ivo-sett',
         {
           mark,
-          facing: Math.PI + 0.06,
+          facing: lerp(Math.PI + 0.06, Math.PI - 0.5, settle),
           breath: 2.4,
           free: ALL,
           pose: layer(gait, { lean: 0.1 + blown * 0.55, head: { pitch: 0.1 - blown * 0.2, yaw: 0.1 }, armL: { fwd: 0.2 + blown * 0.75, out: 0.1, bend: 0.3 + blown * 0.2 }, armR: { fwd: 0.2 + blown * 0.75, out: 0.1, bend: 0.3 + blown * 0.2 }, legL: { bend: blown * 0.25 }, legR: { bend: blown * 0.25 }, brows: { lift: 0.25, inner: 0.35 } }) as Pose,
@@ -753,7 +771,7 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
         ctx,
       ),
     );
-    fig('tally', 'tally-brenn', actAs('tally-brenn', { mark: [23.55, RIM, 48.45], facing: 0.1, breath: 1.6, free: ['head'], pose: { head: { pitch: 0.15, yaw: 0.05 }, shoulders: { raise: 0.014 }, brows: { inner: 0.5 } }, hold: {} }, keys.tally, ctx));
+    fig('tally', 'tally-brenn', actAs('tally-brenn', { mark: on(23.55, 48.6), facing: 0.6, breath: 1.6, free: ['head'], pose: { head: { pitch: 0.15, yaw: -0.2 }, shoulders: { raise: 0.014 }, brows: { inner: 0.5 } }, hold: {} }, keys.tally, ctx));
   }
 
   // ---------------------------------------------------------------- the world
@@ -764,6 +782,7 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
       <Sky horizon="#76787C" zenith="#2A2B2F" ground="#1C1D20" glow="#8C877B" glowDir={SUN} glowSize={0.45} env={0.9} />
       <hemisphereLight args={['#9EA0A3', '#25262A', 0.62]} />
       <SunLight at={shade.at} span={shade.span} intensity={1.55} />
+      {view.fill ? <pointLight position={view.fill.at} intensity={view.fill.intensity} distance={view.fill.distance} decay={2} color="#C8CBD1" /> : null}
       <Quarry waterBelow={2} frame={f} waterAt={waterY} />
       {/* Morning fog: a ceiling over the bowl, and banks lying on the water. */}
       {/* The ceiling is two sheets, one facing down for the views under it, one up for the crane above it. */}

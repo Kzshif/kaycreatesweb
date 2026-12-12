@@ -28,11 +28,16 @@ On record: Died in the 43rd Games.
 | Scarf | None. |
 | Limp | None. |
 | Colour | Moss green `#3FB56B` (District 7) |
+| Skin | porcelain `#F2D7C2` |
+| Hair colour | copper `#B25F2C` |
+| Clothes | pine green top `#5A6E4C`, long sleeves; trousers `#3A352E`; shoes `#1E1B18` |
 | Brows | Hidden by the fringe until the moment he decides. |
 | Marks | None. |
 | Read at a glance by | The shaggy fringe and the top in his hand. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

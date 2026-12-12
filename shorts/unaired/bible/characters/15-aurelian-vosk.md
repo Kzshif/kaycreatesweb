@@ -28,11 +28,16 @@ On record: Gamemaker, 17th Games. Keeper of the Archive from TY18. Died TY52.
 | Scarf | A long dark scarf wound high. |
 | Limp | None. |
 | Colour | Parchment (no saturated colour) `#E9E1CF` (the Capitol) |
+| Skin | light `#D9A982` |
+| Hair colour | silver `#BFC2C8` |
+| Clothes | Capitol black top `#34323C`, long sleeves; trousers `#22212A`; shoes `#121216` |
 | Brows | Thin, straight, slightly raised: always attentive. |
 | Marks | None. |
 | Read at a glance by | The bald dome, steepled hands and the glint of the shears. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

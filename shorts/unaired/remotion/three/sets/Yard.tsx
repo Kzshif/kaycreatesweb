@@ -107,17 +107,21 @@ const box = (key: string, pos: V3, size: V3, mat: THREE.Material, cast = true, y
   </mesh>
 );
 
-/** The yard. `mirror` is drawn behind the pillar's polished face, mirrored across it. */
-export const Yard: React.FC<{ mirror?: React.ReactNode }> = ({ mirror }) => {
+/**
+ * The yard. `mirror` is drawn behind the pillar's polished face, mirrored across it. `flyFront` leaves
+ * out the front wall (+z), the way a set wall is flown for a camera that needs to stand further back
+ * than the room allows: the light comes in from the back of the yard, so nothing it lights changes.
+ */
+export const Yard: React.FC<{ mirror?: React.ReactNode; flyFront?: boolean }> = ({ mirror, flyFront = false }) => {
   const { halfX: X, halfZ: Z, height: H } = YARD;
   const walls = useMemo(
     () => [
       ...wallBricks([-X, -Z], [X, -Z], [0, 1], 1),
-      ...wallBricks([-X, Z], [X, Z], [0, -1], 2),
+      ...(flyFront ? [] : wallBricks([-X, Z], [X, Z], [0, -1], 2)),
       ...wallBricks([-X, -Z], [-X, Z], [1, 0], 3),
       ...wallBricks([X, -Z], [X, Z], [-1, 0], 4),
     ],
-    [],
+    [flyFront],
   );
   // Flagstones, a metre square or so, each its own tone.
   const flags = useMemo(() => {
@@ -141,7 +145,7 @@ export const Yard: React.FC<{ mirror?: React.ReactNode }> = ({ mirror }) => {
     <group>
       {/* Mortar behind the blocks, and the sub-floor under the flags. */}
       {box('mb', [0, H / 2, -Z - 0.05], [2 * X + 1, H + 0.6, 0.1], mats.mortar, false)}
-      {box('mf', [0, H / 2, Z + 0.05], [2 * X + 1, H + 0.6, 0.1], mats.mortar, false)}
+      {flyFront ? null : box('mf', [0, H / 2, Z + 0.05], [2 * X + 1, H + 0.6, 0.1], mats.mortar, false)}
       {box('ml', [-X - 0.05, H / 2, 0], [0.1, H + 0.6, 2 * Z + 1], mats.mortar, false)}
       {box('mr', [X + 0.05, H / 2, 0], [0.1, H + 0.6, 2 * Z + 1], mats.mortar, false)}
       {box('sub', [0, -0.1, 0], [2 * X + 1, 0.1, 2 * Z + 1], mats.mortar, false)}

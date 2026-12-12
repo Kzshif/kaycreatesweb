@@ -56,12 +56,11 @@ export const GoodbyeScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
     keys.margit,
     ctx,
   );
-  // Nim holds a fold of her mother's apron while Margit stands beside her; once Margit steps back,
-  // her hand comes down.
-  const nimArmL = margitMode === 'offer' ? { fwd: 0.55, out: 0.3, bend: 0.55 } : { fwd: 0, out: 0.05, bend: 0 };
+  // Nim stands back by the right-hand wall, a clear step away from her mother, watching her sister:
+  // in the wide shot the three of them read as three separate shapes (stagecheck).
   const nim = actAs(
     'nim-brenn@8',
-    { mark: [1.08, 0, -0.22], facing: -2.14, breath: 1.3, pose: { head: { pitch: -0.18 }, armL: nimArmL, brows: { inner: 0.9, lift: 0.25 } }, hold: {} },
+    { mark: [1.62, 0, -0.95], facing: -2.2, breath: 1.3, pose: { head: { pitch: -0.12 }, armL: { fwd: 0.08, out: 0.06, bend: 0.25 }, armR: { fwd: 0.08, out: 0.06, bend: 0.25 }, brows: { inner: 0.9, lift: 0.25 } }, hold: {} },
     keys.nim,
     ctx,
   );

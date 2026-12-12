@@ -28,11 +28,16 @@ On record: District 5 resident.
 | Scarf | A headscarf. |
 | Limp | None. |
 | Colour | Arc yellow `#F4D03F` (District 5) |
+| Skin | light `#D9A982` |
+| Hair colour | dark brown `#3A281C` |
+| Clothes | faded sage top `#7A7A62`, long sleeves; trousers `#4A4740`; shoes `#1E1D1B` |
 | Brows | Level and tired, outer ends turned down. |
 | Marks | None. |
 | Read at a glance by | Headscarf and folded arms. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

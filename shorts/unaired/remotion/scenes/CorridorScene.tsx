@@ -4,7 +4,7 @@
 // moment something violet catches the light at that figure's wrist.
 //
 // Slots: tor, aemilia, aurelian, archivist. shot.set.glint: the shot second the wrist catches the
-// light (one plate, two frames).
+// light (one plate, two frames). shot.set.aemilia / shot.set.walkers: 'off' leaves them out.
 import React from 'react';
 import * as THREE from 'three';
 import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
@@ -16,7 +16,9 @@ import { actAs, camAt, kitFor, lensAt, pulses, setting, type ShotCtx } from './a
 
 const B = HALL.bench;
 const TOR: V3 = [B.x + 0.08, 0, B.z];
-const AEMILIA: V3 = [B.x + 0.62, 0, B.z + 0.4];
+// Beside him on his right, a little in front: from the hall's far end she is never between him and the
+// lens, and from across the hall (the whisper) the two of them sit side by side.
+const AEMILIA: V3 = [B.x + 0.36, 0, B.z + 0.42];
 
 const VIEW: { cam: Cam; to: Cam; lens: Lens } = {
   cam: { pos: [0.62, 1.42, 2.7], look: [-0.62, 1.02, -2.3], fov: 36 },
@@ -106,9 +108,13 @@ export const CorridorScene: React.FC<{ ctx: ShotCtx; width: number; height: numb
   const people = (
     <>
       {fig('tor-ashlar', tor.mark, tor.facing, tor.pose, { breath: tor.breath, free: tor.free })}
-      {fig('aemilia-quoin', aemilia.mark, aemilia.facing, aemilia.pose, { breath: aemilia.breath, free: aemilia.free })}
-      {fig('aurelian-vosk', [0.42, 0, zNow], Math.PI, aurelianPose, { free: ['armL', 'armR', 'legL', 'legR', 'lean'] })}
-      {fig('archivist', [0.98, 0, zNow - 0.25], Math.PI, archPose, { free: ['armL', 'armR', 'legL', 'legR'], cord: { district: '8', knots: 1 }, without: glint ? [] : ['cord-left'] })}
+      {setting<string>(shot, 'aemilia', 'on') !== 'off' ? fig('aemilia-quoin', aemilia.mark, aemilia.facing, aemilia.pose, { breath: aemilia.breath, free: aemilia.free }) : null}
+      {setting<string>(shot, 'walkers', 'on') !== 'off' ? (
+        <>
+          {fig('aurelian-vosk', [0.42, 0, zNow], Math.PI, aurelianPose, { free: ['armL', 'armR', 'legL', 'legR', 'lean'] })}
+          {fig('archivist', [0.98, 0, zNow - 0.25], Math.PI, archPose, { free: ['armL', 'armR', 'legL', 'legR'], cord: { district: '8', knots: 1 }, without: glint ? [] : ['cord-left'] })}
+        </>
+      ) : null}
     </>
   );
 
@@ -121,6 +127,8 @@ export const CorridorScene: React.FC<{ ctx: ShotCtx; width: number; height: numb
       ))}
       {/* A down-light over the bench: the one shadow-casting light, so the two of them sit on the floor. */}
       <DownLight at={[-0.6, 2.9, -1.6]} target={[TOR[0] + 0.3, 0, TOR[2]]} />
+      {/* A low fill from across the corridor, so the two faces read on a phone and not only the tops of heads. */}
+      <pointLight position={[0.5, 1.6, -2.3]} intensity={1.4} distance={3.6} decay={2} color="#E6DCCB" />
       <HallBody />
       {people}
       <HallFloor

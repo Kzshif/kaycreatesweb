@@ -10,6 +10,7 @@ import { Sky } from '../three/env';
 import { Motes } from '../three/fx';
 import { Figure } from '../three/figure/Figure';
 import { CapitolRoom, modelTop, ROOM } from '../three/sets/Capitol';
+import { atIn } from '../files/timing';
 import { MODEL_MARGIN, STAIR } from '../three/sets/Quarry';
 import { hash } from '../kit/noise';
 import { actAs, camAt, kitFor, lensAt, pulses, setting, type ShotCtx } from './acting';
@@ -70,7 +71,7 @@ export const GlassScene: React.FC<{ ctx: ShotCtx; width: number; height: number 
   const view = VIEWS[setting<string>(shot, 'view', 'top')] ?? VIEWS.top;
   const cam = camAt(shot.cam ?? (view.to ? { from: view.cam, to: view.to } : undefined), t / dur, view.cam);
   const lens = lensAt(shot.lens, t / dur, view.lens);
-  const clicks = (shot.cues ?? []).filter((c) => c.sound === 'stylus').map((c) => (typeof c.at === 'number' ? c.at : 0));
+  const clicks = (shot.cues ?? []).filter((c) => c.sound === 'stylus').map((c) => atIn(c.at, ctx.lines, dur));
   const click = pulses(t, clicks, 0.05);
   // She reaches in over the table from the near side, the stylus raised over the bare terraces.
   const reach = Math.min(1, Math.max(0, (t - 0.1) / 0.45));

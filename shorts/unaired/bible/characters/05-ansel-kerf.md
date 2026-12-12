@@ -28,11 +28,16 @@ On record: Died in the 23rd Games, day 5 (crane collapse).
 | Scarf | None. |
 | Limp | None. |
 | Colour | Moss green `#3FB56B` (District 7) |
+| Skin | olive `#C49A6C` |
+| Hair colour | brown `#5E3F2A` |
+| Clothes | moss flannel top `#55704A`, short sleeves; trousers `#3B352E`; shoes `#1E1B18` |
 | Brows | Low, level and calm. |
 | Marks | None. |
 | Read at a glance by | Long arms and the axe slung across his back. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

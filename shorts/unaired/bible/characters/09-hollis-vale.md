@@ -28,11 +28,16 @@ On record: Victor of the 16th Games.
 | Scarf | None. |
 | Limp | Slight left-leg limp from a fall off a pylon. |
 | Colour | Arc yellow `#F4D03F` (District 5) |
+| Skin | tan `#B27E55` |
+| Hair colour | ash grey `#9C9A94` |
+| Clothes | lineman's canvas top `#6B5B45`, long sleeves; trousers `#2F2E2C`; shoes `#1B1A19` |
 | Brows | One higher than the other: permanently sardonic. |
 | Marks | None. |
 | Read at a glance by | The single glove and the lean. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

@@ -28,11 +28,16 @@ On record: District 5 resident, Victors' Village.
 | Scarf | A nurse's headscarf. |
 | Limp | None. |
 | Colour | Arc yellow `#F4D03F` (District 5) |
+| Skin | light `#D9A982` |
+| Hair colour | brown `#5E3F2A` |
+| Clothes | nurse's grey top `#C8C6BE`, long sleeves; trousers `#4A4842`; shoes `#1E1D1B` |
 | Brows | Worried, inner ends raised. |
 | Marks | None. |
 | Read at a glance by | The half-raised arms and the bun. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

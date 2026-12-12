@@ -28,11 +28,16 @@ On record: Died in the 23rd Games, day 4 (ledge collapse).
 | Scarf | None. A brooch glint at the collar. |
 | Limp | None. |
 | Colour | Orchid `#E05BC9` (District 1) |
+| Skin | tan `#B27E55` |
+| Hair colour | platinum `#E6D9B8` |
+| Clothes | plum velvet top `#6E3F69`, long sleeves; trousers `#2A2430`; shoes `#18151A` |
 | Brows | Thin high arches; one is often raised. |
 | Marks | None. |
 | Read at a glance by | The loop of hair and the posed stance. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

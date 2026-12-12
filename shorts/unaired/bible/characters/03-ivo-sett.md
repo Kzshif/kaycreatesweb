@@ -28,11 +28,16 @@ On record: Died in the 23rd Games, night 3.
 | Scarf | A long thin violet scarf that trails behind him. |
 | Limp | None. |
 | Colour | Dye violet `#9D6CF0` (District 8) |
+| Skin | fair `#E8BF9F` |
+| Hair colour | chestnut `#74391F` |
+| Clothes | loom indigo top `#56698A`, long sleeves; trousers `#2E323D`; shoes `#1C1C22` |
 | Brows | High, quick and expressive. |
 | Marks | None. |
 | Read at a glance by | The trailing violet scarf and the busy hands. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

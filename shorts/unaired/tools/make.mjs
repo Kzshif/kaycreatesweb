@@ -16,7 +16,7 @@ import { context, lint, loadScripts, loadTs, shotList } from './script.mjs';
 const UNAIRED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SHORTS = path.dirname(UNAIRED);
 const PY = path.join(SHORTS, '.venv/bin/python');
-export const STAGES = ['lint', 'voice', 'time', 'align', 'md', 'plates', 'mix', 'video', 'covers', 'check', 'meta'];
+export const STAGES = ['lint', 'voice', 'time', 'align', 'md', 'stage', 'plates', 'mix', 'video', 'covers', 'check', 'meta'];
 
 // ------------------------------------------------------------------ status.csv
 
@@ -143,7 +143,7 @@ export const stages = {
   },
 
   async time(sc) {
-    const { resolve } = await loadTs(path.join(UNAIRED, 'remotion/files/timing.ts'));
+    const { resolve, atIn } = await loadTs(path.join(UNAIRED, 'remotion/files/timing.ts'));
     const lines = readJson(out(sc.file, 'lines.json'));
     const tl = resolve(sc, Object.fromEntries(Object.entries(lines).map(([id, v]) => [id, v.seconds])));
     const old = fs.existsSync(out(sc.file, 'timeline.json')) ? readJson(out(sc.file, 'timeline.json')) : null;
@@ -157,9 +157,33 @@ export const stages = {
     const first = sc.shots[0];
     if (!['card', 'record', 'index'].includes(first.scene) && !(firstLine && firstLine.start <= 2) && !tl.cues.some((c) => c.sound === 'cannon' && c.t <= 2))
       problems.push('nothing hooks in the first 2 seconds');
-    for (const s of tl.shots) if (s.end - s.start > 6.5 && !sc.shots[s.index].turn && !sc.shots[s.index].cam?.to) problems.push(`${s.id} holds ${(s.end - s.start).toFixed(1)}s: cut or move the camera`);
+    // A long shot is fine if the camera moves, it is the turn, or elimination cards cut it into short stretches.
+    for (const s of tl.shots) {
+      const shot = sc.shots[s.index];
+      if (shot.turn || shot.cam?.to) continue;
+      const local = tl.lines.filter((l) => l.shot === s.id).map((l) => ({ id: l.id, start: l.start - s.start, end: l.end - s.start }));
+      const dur = s.end - s.start;
+      const cuts = (shot.overlays ?? []).filter((o) => o.kind === 'fallen').flatMap((o) => {
+        const a = atIn(o.at, local, dur);
+        return [a, o.until !== undefined ? atIn(o.until, local, dur) : a + 1.4];
+      });
+      const marks = [0, ...cuts, dur].sort((x, y) => x - y);
+      let longest = 0;
+      for (let k = 0; k + 1 < marks.length; k += 2) longest = Math.max(longest, marks[k + 1] - marks[k]);
+      if (longest > 6.5) problems.push(`${s.id} holds ${longest.toFixed(1)}s: cut or move the camera`);
+    }
     for (const p of problems) console.log(`  warn  ${p}`);
     return { seconds: tl.seconds.toFixed(1), problems: problems.join('; ') };
+  },
+
+  /** No two people tangled on screen: tools/stagecheck.mjs, in its own process and bundle. */
+  async stage(sc) {
+    const r = spawnSync(process.execPath, [path.join(UNAIRED, 'tools/stagecheck.mjs'), sc.file], { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
+    process.stdout.write(r.stdout ?? '');
+    const bad = /TANGLED: (.*)/.exec(r.stdout ?? '');
+    if (r.status !== 0) throw new Error(bad ? `figures tangle in ${bad[1]}` : `stagecheck failed (${r.status})`);
+    const mild = (r.stdout ?? '').split('\n').filter((l) => / mild @/.test(l)).map((l) => l.split(' ')[0]);
+    return mild.length ? `figures close in ${mild.join(', ')}` : '';
   },
 
   async align(sc) {

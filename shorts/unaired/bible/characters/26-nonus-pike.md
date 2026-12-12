@@ -28,11 +28,16 @@ On record: Retrieval crew, Capitol hovercraft fleet.
 | Scarf | None. A crew collar. |
 | Limp | None. |
 | Colour | Parchment (no saturated colour) `#E9E1CF` (the Capitol) |
+| Skin | tan `#B27E55` |
+| Hair colour | dark brown `#3A281C` |
+| Clothes | crew grey top `#5E6068`, long sleeves; trousers `#33343A`; shoes `#151518` |
 | Brows | Worried, slanting up in the middle. |
 | Marks | None. |
 | Read at a glance by | The cap held in both hands. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

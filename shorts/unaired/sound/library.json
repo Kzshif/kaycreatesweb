@@ -313,6 +313,18 @@
       "seconds": 20.0,
       "loop": true,
       "what": "Ambience: the quarry at night, a breath of wind, water far below, the fog's faint hum. Loops."
+    },
+    "whoosh": {
+      "file": "whoosh.wav",
+      "seconds": 1.05,
+      "loop": false,
+      "what": "A whip pan: air torn past the lens, swept up and back down."
+    },
+    "punch": {
+      "file": "punch.wav",
+      "seconds": 1.5,
+      "loop": false,
+      "what": "A zoom cut's hit: a short low thump and a breath of air."
     }
   }
 }

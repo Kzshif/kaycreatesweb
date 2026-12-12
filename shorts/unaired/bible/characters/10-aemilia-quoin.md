@@ -28,11 +28,16 @@ On record: Victor of the 19th Games.
 | Scarf | None. A high collar. |
 | Limp | None. |
 | Colour | Ember red `#E5484D` (District 2) |
+| Skin | ebony `#4B2F22` |
+| Hair colour | black `#17130F` |
+| Clothes | oxblood top `#6A2E31`, long sleeves; trousers `#24232A`; shoes `#141418` |
 | Brows | Straight, level, composed. |
 | Marks | None. |
 | Read at a glance by | Hands behind the back and the high collar. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

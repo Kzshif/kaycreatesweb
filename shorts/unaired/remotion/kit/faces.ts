@@ -6,7 +6,7 @@
 // One drawing, on a 2D canvas, so it can go anywhere: onto a plane in the fog (NightScene), or into a
 // print clipped to a file card (the opening of File 005).
 
-export type Hair = 'bowl' | 'cowlick' | 'braid' | 'shaved' | 'bun-pencil' | 'curls' | 'braids2' | 'fringe-side' | 'bun' | 'headscarf' | 'hat' | 'crop';
+export type Hair = 'bowl' | 'cowlick' | 'straw' | 'braid' | 'shaved' | 'bun-pencil' | 'curls' | 'braids2' | 'fringe-side' | 'bun' | 'headscarf' | 'hat' | 'crop';
 
 export type FaceSpec = {
   id: string;
@@ -18,22 +18,28 @@ export type FaceSpec = {
   brows: { inner: number; outer: number; arch?: number; weight?: number };
   /** A fringe hides one brow ('L' is the viewer's left). */
   hide?: 'L' | 'R';
+  /** Skin and hair as the cast sheets give them (cast.json scales): the elimination card draws the
+   * person, not the projection, so it uses them; the faces on the fog stay paper in district light. */
+  skin?: string;
+  hairHex?: string;
 };
 
 /** The dead of the 23rd, by night (bible/seasons.md, roster23.csv). In district order within a night. */
 export const FACES: Record<string, FaceSpec> = {
-  fenn: { id: 'fenn-ohlin', name: 'FENN OHLIN', district: '3', age: 13, hair: 'cowlick', brows: { inner: 0.42, outer: -0.06 } },
-  maren: { id: 'maren-holt', name: 'MAREN HOLT', district: '4', age: 16, hair: 'braid', brows: { inner: 0.22, outer: 0.06, arch: 1.1 } },
-  davin: { id: 'davin-strake', name: 'DAVIN STRAKE', district: '5', age: 13, hair: 'bowl', brows: { inner: 0.14, outer: -0.05 } },
-  rollo: { id: 'rollo-brask', name: 'ROLLO BRASK', district: '6', age: 14, hair: 'shaved', brows: { inner: -0.12, outer: 0.12, weight: 1.2 } },
-  briony: { id: 'briony-fell', name: 'BRIONY FELL', district: '7', age: 14, hair: 'bun-pencil', brows: { inner: 0.3, outer: 0.1 } },
-  hob: { id: 'hob-tiller', name: 'HOB TILLER', district: '9', age: 12, hair: 'curls', brows: { inner: 0.36, outer: 0.26, arch: 1.4 } },
-  lettie: { id: 'lettie-marsh', name: 'LETTIE MARSH', district: '11', age: 14, hair: 'braids2', brows: { inner: 0.2, outer: 0.0 } },
-  cole: { id: 'cole-pritchard', name: 'COLE PRITCHARD', district: '12', age: 16, hair: 'fringe-side', brows: { inner: -0.05, outer: 0.14, weight: 1.15 }, hide: 'L' },
-  petra: { id: 'petra-holm', name: 'PETRA HOLM', district: '2', age: 17, hair: 'bun', brows: { inner: -0.16, outer: 0.06, weight: 1.1 } },
-  odile: { id: 'odile-mire', name: 'ODILE MIRE', district: '8', age: 16, hair: 'headscarf', brows: { inner: 0.2, outer: -0.04 } },
-  abe: { id: 'abe-crowe', name: 'ABE CROWE', district: '10', age: 15, hair: 'hat', brows: { inner: 0.06, outer: 0.04, weight: 1.1 } },
-  rufus: { id: 'rufus-hale', name: 'RUFUS HALE', district: '11', age: 17, hair: 'crop', brows: { inner: -0.1, outer: 0.02, weight: 1.3 } },
+  fenn: { id: 'fenn-ohlin', name: 'FENN OHLIN', district: '3', age: 13, hair: 'cowlick', brows: { inner: 0.42, outer: -0.06 }, skin: '#E8BF9F', hairHex: '#17130F' },
+  maren: { id: 'maren-holt', name: 'MAREN HOLT', district: '4', age: 16, hair: 'braid', brows: { inner: 0.22, outer: 0.06, arch: 1.1 }, skin: '#B27E55', hairHex: '#9F7F4A' },
+  davin: { id: 'davin-strake', name: 'DAVIN STRAKE', district: '5', age: 13, hair: 'bowl', brows: { inner: 0.14, outer: -0.05 }, skin: '#D9A982', hairHex: '#5E3F2A' },
+  rollo: { id: 'rollo-brask', name: 'ROLLO BRASK', district: '6', age: 14, hair: 'shaved', brows: { inner: -0.12, outer: 0.12, weight: 1.2 }, skin: '#8E5C3B', hairHex: '#17130F' },
+  briony: { id: 'briony-fell', name: 'BRIONY FELL', district: '7', age: 14, hair: 'bun-pencil', brows: { inner: 0.3, outer: 0.1 }, skin: '#F2D7C2', hairHex: '#8E3B1E' },
+  hob: { id: 'hob-tiller', name: 'HOB TILLER', district: '9', age: 12, hair: 'curls', brows: { inner: 0.36, outer: 0.26, arch: 1.4 }, skin: '#C49A6C', hairHex: '#3A281C' },
+  lettie: { id: 'lettie-marsh', name: 'LETTIE MARSH', district: '11', age: 14, hair: 'braids2', brows: { inner: 0.2, outer: 0.0 }, skin: '#6A4230', hairHex: '#17130F' },
+  cole: { id: 'cole-pritchard', name: 'COLE PRITCHARD', district: '12', age: 16, hair: 'fringe-side', brows: { inner: -0.05, outer: 0.14, weight: 1.15 }, hide: 'L', skin: '#C49A6C', hairHex: '#17130F' },
+  petra: { id: 'petra-holm', name: 'PETRA HOLM', district: '2', age: 17, hair: 'bun', brows: { inner: -0.16, outer: 0.06, weight: 1.1 }, skin: '#E8BF9F', hairHex: '#9F7F4A' },
+  odile: { id: 'odile-mire', name: 'ODILE MIRE', district: '8', age: 16, hair: 'headscarf', brows: { inner: 0.2, outer: -0.04 }, skin: '#8E5C3B', hairHex: '#17130F' },
+  abe: { id: 'abe-crowe', name: 'ABE CROWE', district: '10', age: 15, hair: 'hat', brows: { inner: 0.06, outer: 0.04, weight: 1.1 }, skin: '#B27E55', hairHex: '#3A281C' },
+  rufus: { id: 'rufus-hale', name: 'RUFUS HALE', district: '11', age: 17, hair: 'crop', brows: { inner: -0.1, outer: 0.02, weight: 1.3 }, skin: '#4B2F22', hairHex: '#17130F' },
+  // The 17th (File 003): Ilse's District 9 partner in the grass (sheet 14): brown skin, a wild straw tuft.
+  emmer: { id: 'emmer-hask', name: 'EMMER HASK', district: '9', age: 17, hair: 'straw', brows: { inner: 0.18, outer: 0.08, arch: 1.15, weight: 1.35 }, skin: '#8E5C3B', hairHex: '#D2B06A' },
 };
 export const NIGHT1 = ['fenn', 'maren', 'davin', 'rollo', 'briony', 'hob', 'lettie', 'cole'];
 export const NIGHT2 = ['petra', 'odile', 'abe', 'rufus'];
@@ -92,6 +98,21 @@ export type DrawOpts = {
   glow?: boolean;
   /** Scanlines and the rolling bar (the broadcast's damage). */
   damage?: boolean;
+  /** Draw the person in their own skin and hair (the spec's skin/hairHex), lit by a key light and a
+   * touch of the district's colour, instead of paper cast in it. */
+  person?: boolean;
+};
+
+/** The ink the hair is drawn in: INK for the projections, the cast sheet's colour for a person. */
+let HAIR_INK = '#1C1D22';
+/** A person's hair is solid; a projection's lets the light through (stubble stays thin either way). */
+let HAIR_SOLID = false;
+const lum = (hex: string) => {
+  const [r, g, b] = hexRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
 /**
@@ -101,7 +122,9 @@ export type DrawOpts = {
 export function drawFace(ctx: CanvasRenderingContext2D, f: FaceSpec, cx: number, cy: number, r: number, o: DrawOpts) {
   const a = o.alpha ?? 1;
   if (a <= 0.001) return;
-  const flicker = 0.9 + 0.1 * hash(Math.floor(o.frame / 2), 31);
+  const person = Boolean(o.person && f.skin);
+  // A projection flickers and lets the dark through; a person is solid.
+  const flicker = person ? 1 : 0.9 + 0.1 * hash(Math.floor(o.frame / 2), 31);
   ctx.save();
   ctx.globalAlpha = a * flicker;
 
@@ -119,17 +142,33 @@ export function drawFace(ctx: CanvasRenderingContext2D, f: FaceSpec, cx: number,
   // Everything that belongs to the picture is blurred a touch: it is projected, not printed.
   ctx.filter = `blur(${Math.max(0.6, r * 0.012)}px)`;
 
-  // The head: paper lit in the district's colour.
   const hg = ctx.createRadialGradient(cx - r * 0.1, cy - r * 0.3, r * 0.1, cx, cy, r * 1.02);
-  hg.addColorStop(0, css(mixRgb(PAPER, o.hex, 0.16), 0.97));
-  hg.addColorStop(0.7, css(mixRgb(PAPER_DIM, o.hex, 0.3), 0.8));
-  hg.addColorStop(1, css(mixRgb(PAPER_EDGE, o.hex, 0.42), 0.4));
+  if (person) {
+    // The head in their own skin: a key light high on the left lifts the brow line (dark brows stay
+    // readable on deep skin), the edge falls into shadow, a breath of district light on the rim.
+    const skin = f.skin!;
+    const lift = lum(skin) < 0.12 ? 0.34 : 0.22;
+    hg.addColorStop(0, css(mixRgb(skin, PAPER, lift), 1));
+    hg.addColorStop(0.62, css(hexRgb(skin), 1));
+    const shade = mixRgb(skin, '#000000', 0.38);
+    const rim = hexRgb(o.hex);
+    hg.addColorStop(1, css(shade.map((v, i) => Math.round(v + (rim[i] - v) * 0.25)) as [number, number, number], 1));
+  } else {
+    // The head: paper lit in the district's colour.
+    hg.addColorStop(0, css(mixRgb(PAPER, o.hex, 0.16), 0.97));
+    hg.addColorStop(0.7, css(mixRgb(PAPER_DIM, o.hex, 0.3), 0.8));
+    hg.addColorStop(1, css(mixRgb(PAPER_EDGE, o.hex, 0.42), 0.4));
+  }
   ctx.fillStyle = hg;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
 
+  HAIR_INK = person && f.hairHex ? f.hairHex : INK;
+  HAIR_SOLID = person;
   drawHair(ctx, f.hair, cx, cy, r);
+  HAIR_INK = INK;
+  HAIR_SOLID = false;
   drawBrows(ctx, f, cx, cy, r);
   ctx.filter = 'none';
 
@@ -184,8 +223,8 @@ function cap(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t
   ctx.beginPath();
   ctx.arc(cx, cy, r * 1.01, 0, Math.PI * 2);
   ctx.clip();
-  ctx.fillStyle = INK;
-  ctx.globalAlpha *= alpha;
+  ctx.fillStyle = HAIR_INK;
+  ctx.globalAlpha *= HAIR_SOLID && alpha > 0.9 ? 1 : alpha;
   ctx.beginPath();
   ctx.moveTo(cx - r * 1.1, cy + top * r);
   ctx.quadraticCurveTo(cx, cy + (top + sag) * r, cx + r * 1.1, cy + top * r);
@@ -196,7 +235,7 @@ function cap(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, t
   ctx.restore();
 }
 function braidChain(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, w: number, n: number) {
-  ctx.fillStyle = INK;
+  ctx.fillStyle = HAIR_INK;
   for (let i = 0; i < n; i++) {
     const u = i / (n - 1);
     const x = x0 + (x1 - x0) * u;
@@ -211,8 +250,8 @@ function braidChain(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: n
 }
 function drawHair(ctx: CanvasRenderingContext2D, hair: Hair, cx: number, cy: number, r: number) {
   ctx.save();
-  ctx.fillStyle = INK;
-  ctx.strokeStyle = INK;
+  ctx.fillStyle = HAIR_INK;
+  ctx.strokeStyle = HAIR_INK;
   ctx.lineCap = 'round';
   switch (hair) {
     case 'bowl':
@@ -226,6 +265,25 @@ function drawHair(ctx: CanvasRenderingContext2D, hair: Hair, cx: number, cy: num
       ctx.moveTo(cx + r * 0.08, cy - r * 0.92);
       ctx.quadraticCurveTo(cx + r * 0.1, cy - r * 1.3, cx + r * 0.36, cy - r * 1.24);
       ctx.stroke();
+      break;
+    }
+    case 'straw': {
+      // Emmer: a wild tuft from the crown, every stalk a different length and lean (as in 3D).
+      cap(ctx, cx, cy, r, -0.5, 0.08);
+      ctx.lineWidth = r * 0.075;
+      const stalks: [number, number][] = [[-52, 0.24], [-30, 0.38], [-9, 0.5], [12, 0.44], [33, 0.34], [55, 0.24]];
+      for (const [deg, len] of stalks) {
+        const a0 = (deg * Math.PI) / 180;
+        const a1 = a0 * 1.35 + 0.12;
+        const rx = cx + Math.sin(a0) * r * 0.96;
+        const ry = cy - Math.cos(a0) * r * 0.96;
+        const tx = rx + Math.sin(a1) * r * len;
+        const ty = ry - Math.cos(a1) * r * len;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.quadraticCurveTo(rx + Math.sin(a0) * r * len * 0.6, ry - Math.cos(a0) * r * len * 0.6, tx, ty);
+        ctx.stroke();
+      }
       break;
     }
     case 'braid': {

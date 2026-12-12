@@ -28,11 +28,16 @@ On record: Escort, District 5.
 | Scarf | An enormous bow at the neck. |
 | Limp | None. A cane in later years. |
 | Colour | Parchment (no saturated colour) `#E9E1CF` (the Capitol) |
+| Skin | fair `#E8BF9F` |
+| Hair colour | teal dye `#2F8F8A` |
+| Clothes | lilac suit top `#9C82B8`, long sleeves; trousers `#5B4A6E`; shoes `#1A161E` |
 | Brows | High, delicate arches. |
 | Marks | None. |
 | Read at a glance by | The topknot circle and the bow. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

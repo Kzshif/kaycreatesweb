@@ -28,11 +28,16 @@ On record: Died in the 23rd Games, day 4.
 | Scarf | A bandana tied at the throat. |
 | Limp | Slight right-leg limp from an old kick. |
 | Colour | Clay rose `#E87A90` (District 10) |
+| Skin | deep brown `#6A4230` |
+| Hair colour | black `#17130F` |
+| Clothes | hide tan top `#9A7650`, short sleeves; trousers `#3A3129`; shoes `#1E1915` |
 | Brows | Soft, rounded, friendly. |
 | Marks | None. |
 | Read at a glance by | Two braid lines, the wide stance and the bandana. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

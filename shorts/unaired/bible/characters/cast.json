@@ -111,7 +111,18 @@
         "colour": "5",
         "brows": "Straight and close together, inner ends tilted up (worried).",
         "marks": "None.",
-        "silhouette": "The small yellow glint of the key at her chest and the forward listening tilt of the head."
+        "silhouette": "The small yellow glint of the key at her chest and the forward listening tilt of the head.",
+        "palette": {
+          "skin": "light",
+          "skin_hex": "#D9A982",
+          "hair_colour": "dark brown",
+          "hair_hex": "#3A281C",
+          "top": "pump-crew ochre",
+          "top_hex": "#B39A4A",
+          "bottom_hex": "#34363C",
+          "shoes_hex": "#1D1D21",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "The key is always on her. Merle takes it on night 3 and returns it on day 4.",
@@ -159,7 +170,18 @@
         "colour": "2",
         "brows": "Heavy, low and straight. They barely move, so when they do it matters.",
         "marks": "Red chalk on both cuffs.",
-        "silhouette": "Broad square shoulders and the knotted neck rag."
+        "silhouette": "Broad square shoulders and the knotted neck rag.",
+        "palette": {
+          "skin": "brown",
+          "skin_hex": "#8E5C3B",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "quarry grey",
+          "top_hex": "#77736E",
+          "bottom_hex": "#2F2D2C",
+          "shoes_hex": "#1B1A1A",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Red chalk on his cuffs in every shot.",
@@ -204,7 +226,18 @@
         "colour": "8",
         "brows": "High, quick and expressive.",
         "marks": "None.",
-        "silhouette": "The trailing violet scarf and the busy hands."
+        "silhouette": "The trailing violet scarf and the busy hands.",
+        "palette": {
+          "skin": "fair",
+          "skin_hex": "#E8BF9F",
+          "hair_colour": "chestnut",
+          "hair_hex": "#74391F",
+          "top": "loom indigo",
+          "top_hex": "#56698A",
+          "bottom_hex": "#2E323D",
+          "shoes_hex": "#1C1C22",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "The violet cord from the gift (File 5) is coiled over his shoulder from then on."
@@ -248,7 +281,18 @@
         "colour": "1",
         "brows": "Thin high arches; one is often raised.",
         "marks": "None.",
-        "silhouette": "The loop of hair and the posed stance."
+        "silhouette": "The loop of hair and the posed stance.",
+        "palette": {
+          "skin": "tan",
+          "skin_hex": "#B27E55",
+          "hair_colour": "platinum",
+          "hair_hex": "#E6D9B8",
+          "top": "plum velvet",
+          "top_hex": "#6E3F69",
+          "bottom_hex": "#2A2430",
+          "shoes_hex": "#18151A",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Brooch on her left collar in every shot."
@@ -290,7 +334,18 @@
         "colour": "7",
         "brows": "Low, level and calm.",
         "marks": "None.",
-        "silhouette": "Long arms and the axe slung across his back."
+        "silhouette": "Long arms and the axe slung across his back.",
+        "palette": {
+          "skin": "olive",
+          "skin_hex": "#C49A6C",
+          "hair_colour": "brown",
+          "hair_hex": "#5E3F2A",
+          "top": "moss flannel",
+          "top_hex": "#55704A",
+          "bottom_hex": "#3B352E",
+          "shoes_hex": "#1E1B18",
+          "sleeves": "short"
+        }
       },
       "continuity": [
         "Lives on the gantry crane from day 2."
@@ -333,7 +388,18 @@
         "colour": "10",
         "brows": "Soft, rounded, friendly.",
         "marks": "None.",
-        "silhouette": "Two braid lines, the wide stance and the bandana."
+        "silhouette": "Two braid lines, the wide stance and the bandana.",
+        "palette": {
+          "skin": "deep brown",
+          "skin_hex": "#6A4230",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "hide tan",
+          "top_hex": "#9A7650",
+          "bottom_hex": "#3A3129",
+          "shoes_hex": "#1E1915",
+          "sleeves": "short"
+        }
       },
       "continuity": [
         "The silent cowbell hangs from her belt.",
@@ -379,7 +445,18 @@
         "colour": "12",
         "brows": "Thick, straight, frowning.",
         "marks": "Coal dust on her cheeks.",
-        "silhouette": "The oversized scarf and the crouch."
+        "silhouette": "The oversized scarf and the crouch.",
+        "palette": {
+          "skin": "olive",
+          "skin_hex": "#C49A6C",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "coal charcoal",
+          "top_hex": "#4C4B50",
+          "bottom_hex": "#29292C",
+          "shoes_hex": "#161618",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "The lamp-wick tin glows orange in the tunnels; it is her colour light."
@@ -419,7 +496,18 @@
         "colour": "5",
         "brows": "Level and tired, outer ends turned down.",
         "marks": "None.",
-        "silhouette": "Headscarf and folded arms."
+        "silhouette": "Headscarf and folded arms.",
+        "palette": {
+          "skin": "light",
+          "skin_hex": "#D9A982",
+          "hair_colour": "dark brown",
+          "hair_hex": "#3A281C",
+          "top": "faded sage",
+          "top_hex": "#7A7A62",
+          "bottom_hex": "#4A4740",
+          "shoes_hex": "#1E1D1B",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Gloves in her apron pocket in both appearances."
@@ -460,7 +548,18 @@
         "colour": "5",
         "brows": "One higher than the other: permanently sardonic.",
         "marks": "None.",
-        "silhouette": "The single glove and the lean."
+        "silhouette": "The single glove and the lean.",
+        "palette": {
+          "skin": "tan",
+          "skin_hex": "#B27E55",
+          "hair_colour": "ash grey",
+          "hair_hex": "#9C9A94",
+          "top": "lineman's canvas",
+          "top_hex": "#6B5B45",
+          "bottom_hex": "#2F2E2C",
+          "shoes_hex": "#1B1A19",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Glove on his right hand only."
@@ -499,7 +598,18 @@
         "colour": "2",
         "brows": "Straight, level, composed.",
         "marks": "None.",
-        "silhouette": "Hands behind the back and the high collar."
+        "silhouette": "Hands behind the back and the high collar.",
+        "palette": {
+          "skin": "ebony",
+          "skin_hex": "#4B2F22",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "oxblood",
+          "top_hex": "#6A2E31",
+          "bottom_hex": "#24232A",
+          "shoes_hex": "#141418",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Whistle on a chain at her chest."
@@ -542,7 +652,18 @@
         "colour": "Capitol",
         "brows": "Painted, thin and angular.",
         "marks": "None.",
-        "silhouette": "The tall crest and the ruff."
+        "silhouette": "The tall crest and the ruff.",
+        "palette": {
+          "skin": "porcelain",
+          "skin_hex": "#F2D7C2",
+          "hair_colour": "steel-blue dye",
+          "hair_hex": "#7E9FB8",
+          "top": "Capitol pale",
+          "top_hex": "#D8D2C4",
+          "bottom_hex": "#3A3A40",
+          "shoes_hex": "#151518",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Always shot in the control room or behind glass."
@@ -582,7 +703,18 @@
         "colour": "Capitol",
         "brows": "High, delicate arches.",
         "marks": "None.",
-        "silhouette": "The topknot circle and the bow."
+        "silhouette": "The topknot circle and the bow.",
+        "palette": {
+          "skin": "fair",
+          "skin_hex": "#E8BF9F",
+          "hair_colour": "teal dye",
+          "hair_hex": "#2F8F8A",
+          "top": "lilac suit",
+          "top_hex": "#9C82B8",
+          "bottom_hex": "#5B4A6E",
+          "shoes_hex": "#1A161E",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "The card case is always in his left hand at reapings."
@@ -621,7 +753,18 @@
         "colour": "8",
         "brows": "Straight, with a small split in the left brow.",
         "marks": "The split in the left brow, a scar from the mill fire.",
-        "silhouette": "The split left brow and the tucked lock."
+        "silhouette": "The split left brow and the tucked lock.",
+        "palette": {
+          "skin": "fair",
+          "skin_hex": "#E8BF9F",
+          "hair_colour": "chestnut",
+          "hair_hex": "#74391F",
+          "top": "violet-grey",
+          "top_hex": "#6C6188",
+          "bottom_hex": "#2E2C36",
+          "shoes_hex": "#1B1A20",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "The split is in the LEFT brow (her left). Never mirror it."
@@ -660,7 +803,18 @@
         "colour": "9",
         "brows": "Bushy and soft.",
         "marks": "None.",
-        "silhouette": "The wild straw tuft and the big hands."
+        "silhouette": "The wild straw tuft and the big hands.",
+        "palette": {
+          "skin": "brown",
+          "skin_hex": "#8E5C3B",
+          "hair_colour": "straw",
+          "hair_hex": "#D2B06A",
+          "top": "threshing amber",
+          "top_hex": "#9E7A45",
+          "bottom_hex": "#3E3628",
+          "shoes_hex": "#1E1A15",
+          "sleeves": "short"
+        }
       },
       "continuity": [
         "Seen only in the 17th's cut footage and as a name."
@@ -700,7 +854,18 @@
         "colour": "Capitol",
         "brows": "Thin, straight, slightly raised: always attentive.",
         "marks": "None.",
-        "silhouette": "The bald dome, steepled hands and the glint of the shears."
+        "silhouette": "The bald dome, steepled hands and the glint of the shears.",
+        "palette": {
+          "skin": "light",
+          "skin_hex": "#D9A982",
+          "hair_colour": "silver",
+          "hair_hex": "#BFC2C8",
+          "top": "Capitol black",
+          "top_hex": "#34323C",
+          "bottom_hex": "#22212A",
+          "shoes_hex": "#121216",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "The shears are always on his chest."
@@ -741,7 +906,18 @@
         "colour": "5",
         "brows": "Arched and lively.",
         "marks": "None.",
-        "silhouette": "The pigtail dots and the bounce."
+        "silhouette": "The pigtail dots and the bounce.",
+        "palette": {
+          "skin": "light",
+          "skin_hex": "#D9A982",
+          "hair_colour": "dark brown",
+          "hair_hex": "#3A281C",
+          "top": "washed rose",
+          "top_hex": "#B0695F",
+          "bottom_hex": "#5E5B50",
+          "shoes_hex": "#1E1D1B",
+          "sleeves": "short"
+        }
       },
       "continuity": [
         "The slip is folded small and kept in her left pocket."
@@ -780,7 +956,18 @@
         "colour": "11",
         "brows": "Gentle curves.",
         "marks": "None.",
-        "silhouette": "The row-of-dots hair and the loose climber's arms."
+        "silhouette": "The row-of-dots hair and the loose climber's arms.",
+        "palette": {
+          "skin": "ebony",
+          "skin_hex": "#4B2F22",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "field green",
+          "top_hex": "#6B7F3E",
+          "bottom_hex": "#3A3528",
+          "shoes_hex": "#1C1915",
+          "sleeves": "short"
+        }
       },
       "continuity": [
         "Raffia ties at his wrist."
@@ -817,7 +1004,18 @@
         "colour": "9",
         "brows": "A heavy frown.",
         "marks": "None.",
-        "silhouette": "The tin cup, always in his hands."
+        "silhouette": "The tin cup, always in his hands.",
+        "palette": {
+          "skin": "fair",
+          "skin_hex": "#E8BF9F",
+          "hair_colour": "straw",
+          "hair_hex": "#D2B06A",
+          "top": "grain brown",
+          "top_hex": "#8C6F40",
+          "bottom_hex": "#3A342B",
+          "shoes_hex": "#1C1915",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Alive at the 75th; not reaped."
@@ -854,7 +1052,18 @@
         "colour": "6",
         "brows": "Straight and tight.",
         "marks": "None.",
-        "silhouette": "The neckerchief and the pocket-watch gesture."
+        "silhouette": "The neckerchief and the pocket-watch gesture.",
+        "palette": {
+          "skin": "tan",
+          "skin_hex": "#B27E55",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "rail blue",
+          "top_hex": "#4E648F",
+          "bottom_hex": "#2C2E36",
+          "shoes_hex": "#17171C",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Alive at the 75th; not reaped."
@@ -893,7 +1102,18 @@
         "colour": "2",
         "brows": "Heavy, low and straight: Tor's brows.",
         "marks": "None.",
-        "silhouette": "The helmet, the armband and the knuckle knock."
+        "silhouette": "The helmet, the armband and the knuckle knock.",
+        "palette": {
+          "skin": "brown",
+          "skin_hex": "#8E5C3B",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "Peacekeeper white",
+          "top_hex": "#D9D9D6",
+          "bottom_hex": "#D0D0CC",
+          "shoes_hex": "#18181A",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Gives Tor's reel to Vesta at the reaping."
@@ -932,7 +1152,18 @@
         "colour": "2",
         "brows": "Low and straight like Tor's, turned up at the ends.",
         "marks": "Red chalk on her cuffs, like Tor's.",
-        "silhouette": "The ponytail arc and the chalk reel."
+        "silhouette": "The ponytail arc and the chalk reel.",
+        "palette": {
+          "skin": "brown",
+          "skin_hex": "#8E5C3B",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "quarry grey",
+          "top_hex": "#7A706A",
+          "bottom_hex": "#2F2D2C",
+          "shoes_hex": "#1B1A1A",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Red chalk on her cuffs."
@@ -969,7 +1200,18 @@
         "colour": "7",
         "brows": "Hidden by the fringe until the moment he decides.",
         "marks": "None.",
-        "silhouette": "The shaggy fringe and the top in his hand."
+        "silhouette": "The shaggy fringe and the top in his hand.",
+        "palette": {
+          "skin": "porcelain",
+          "skin_hex": "#F2D7C2",
+          "hair_colour": "copper",
+          "hair_hex": "#B25F2C",
+          "top": "pine green",
+          "top_hex": "#5A6E4C",
+          "bottom_hex": "#3A352E",
+          "shoes_hex": "#1E1B18",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Never a romance with Vesta: they are comrades."
@@ -1006,7 +1248,18 @@
         "colour": "11",
         "brows": "Expressive, turned up.",
         "marks": "None.",
-        "silhouette": "The round crown and the clay cup."
+        "silhouette": "The round crown and the clay cup.",
+        "palette": {
+          "skin": "deep brown",
+          "skin_hex": "#6A4230",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "orchard green",
+          "top_hex": "#7C8A44",
+          "bottom_hex": "#3B3428",
+          "shoes_hex": "#1C1915",
+          "sleeves": "short"
+        }
       },
       "continuity": [
         "Alive at the 75th; not reaped."
@@ -1045,7 +1298,18 @@
         "colour": "10",
         "brows": "Soft, slanting down at the outer ends.",
         "marks": "None.",
-        "silhouette": "Low open hands and the swept fringe."
+        "silhouette": "Low open hands and the swept fringe.",
+        "palette": {
+          "skin": "olive",
+          "skin_hex": "#C49A6C",
+          "hair_colour": "dark brown",
+          "hair_hex": "#3A281C",
+          "top": "saddle brown",
+          "top_hex": "#8A5A4A",
+          "bottom_hex": "#3A302A",
+          "shoes_hex": "#1E1915",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "The horsehair bracelet is on his right wrist."
@@ -1084,7 +1348,18 @@
         "colour": "6",
         "brows": "Sharp and angled.",
         "marks": "Grease on her hands.",
-        "silhouette": "The brimmed cap and the hand-wiping."
+        "silhouette": "The brimmed cap and the hand-wiping.",
+        "palette": {
+          "skin": "fair",
+          "skin_hex": "#E8BF9F",
+          "hair_colour": "auburn",
+          "hair_hex": "#8E3B1E",
+          "top": "rail blue",
+          "top_hex": "#4F6390",
+          "bottom_hex": "#2C2E36",
+          "shoes_hex": "#17171C",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Seen in Season 1 only as a face in the sky."
@@ -1124,7 +1399,18 @@
         "colour": "Capitol",
         "brows": "Worried, slanting up in the middle.",
         "marks": "None.",
-        "silhouette": "The cap held in both hands."
+        "silhouette": "The cap held in both hands.",
+        "palette": {
+          "skin": "tan",
+          "skin_hex": "#B27E55",
+          "hair_colour": "dark brown",
+          "hair_hex": "#3A281C",
+          "top": "crew grey",
+          "top_hex": "#5E6068",
+          "bottom_hex": "#33343A",
+          "shoes_hex": "#151518",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Crew grey uniform; the tin box in his breast pocket."
@@ -1161,7 +1447,18 @@
         "colour": "9",
         "brows": "Bold and straight.",
         "marks": "None.",
-        "silhouette": "The braid over her shoulder."
+        "silhouette": "The braid over her shoulder.",
+        "palette": {
+          "skin": "light",
+          "skin_hex": "#D9A982",
+          "hair_colour": "dark blond",
+          "hair_hex": "#9F7F4A",
+          "top": "harvest amber",
+          "top_hex": "#A27E48",
+          "bottom_hex": "#3E3628",
+          "shoes_hex": "#1E1A15",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Alive at the 75th; not reaped."
@@ -1200,7 +1497,18 @@
         "colour": "5",
         "brows": "Straight and close together: Tally's brows.",
         "marks": "Pencil marks on the back of her left hand.",
-        "silhouette": "Young Tally's silhouette, with a pencil behind her ear."
+        "silhouette": "Young Tally's silhouette, with a pencil behind her ear.",
+        "palette": {
+          "skin": "light",
+          "skin_hex": "#D9A982",
+          "hair_colour": "dark brown",
+          "hair_hex": "#3A281C",
+          "top": "pump-crew ochre",
+          "top_hex": "#A8924E",
+          "bottom_hex": "#34363C",
+          "shoes_hex": "#1D1D21",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Her look deliberately echoes young Tally's."
@@ -1239,7 +1547,18 @@
         "colour": "3",
         "brows": "Raised and curious.",
         "marks": "None.",
-        "silhouette": "The antenna tuft and the coil."
+        "silhouette": "The antenna tuft and the coil.",
+        "palette": {
+          "skin": "deep brown",
+          "skin_hex": "#6A4230",
+          "hair_colour": "black",
+          "hair_hex": "#17130F",
+          "top": "signal teal",
+          "top_hex": "#3F7F91",
+          "bottom_hex": "#2C3036",
+          "shoes_hex": "#16171B",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "District 3's mentors in the 68th are canon victors and are never shown."
@@ -1276,11 +1595,49 @@
         "colour": "5",
         "brows": "Worried, inner ends raised.",
         "marks": "None.",
-        "silhouette": "The half-raised arms and the bun."
+        "silhouette": "The half-raised arms and the bun.",
+        "palette": {
+          "skin": "light",
+          "skin_hex": "#D9A982",
+          "hair_colour": "brown",
+          "hair_hex": "#5E3F2A",
+          "top": "nurse's grey",
+          "top_hex": "#C8C6BE",
+          "bottom_hex": "#4A4842",
+          "shoes_hex": "#1E1D1B",
+          "sleeves": "long"
+        }
       },
       "continuity": [
         "Born in TY33, the year after Nim's death on record."
       ]
     }
-  ]
+  ],
+  "skin_tones": {
+    "porcelain": "#F2D7C2",
+    "fair": "#E8BF9F",
+    "light": "#D9A982",
+    "olive": "#C49A6C",
+    "tan": "#B27E55",
+    "brown": "#8E5C3B",
+    "deep brown": "#6A4230",
+    "ebony": "#4B2F22",
+    "in shadow": "#2B2A2E"
+  },
+  "hair_colours": {
+    "black": "#17130F",
+    "dark brown": "#3A281C",
+    "brown": "#5E3F2A",
+    "chestnut": "#74391F",
+    "auburn": "#8E3B1E",
+    "copper": "#B25F2C",
+    "dark blond": "#9F7F4A",
+    "straw": "#D2B06A",
+    "platinum": "#E6D9B8",
+    "ash grey": "#9C9A94",
+    "silver": "#BFC2C8",
+    "teal dye": "#2F8F8A",
+    "steel-blue dye": "#7E9FB8",
+    "none": "#17130F"
+  }
 }

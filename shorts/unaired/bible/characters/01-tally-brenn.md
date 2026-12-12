@@ -28,11 +28,16 @@ On record: Victor of the 23rd Games.
 | Scarf | None. The key cord crosses her collarbone. |
 | Limp | None in Season 1. From the 31st on: a stiff left knee from the rockfall. |
 | Colour | Arc yellow `#F4D03F` (District 5) |
+| Skin | light `#D9A982` |
+| Hair colour | dark brown `#3A281C` |
+| Clothes | pump-crew ochre top `#B39A4A`, long sleeves; trousers `#34363C`; shoes `#1D1D21` |
 | Brows | Straight and close together, inner ends tilted up (worried). |
 | Marks | None. |
 | Read at a glance by | The small yellow glint of the key at her chest and the forward listening tilt of the head. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

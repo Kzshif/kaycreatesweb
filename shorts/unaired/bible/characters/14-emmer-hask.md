@@ -28,11 +28,16 @@ On record: Died in the 17th Games.
 | Scarf | None. |
 | Limp | None. |
 | Colour | Harvest amber `#E9A23B` (District 9) |
+| Skin | brown `#8E5C3B` |
+| Hair colour | straw `#D2B06A` |
+| Clothes | threshing amber top `#9E7A45`, short sleeves; trousers `#3E3628`; shoes `#1E1A15` |
 | Brows | Bushy and soft. |
 | Marks | None. |
 | Read at a glance by | The wild straw tuft and the big hands. |
 
-Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture.
+Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
+hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the
+named cast is always the colour in the frame.
 
 ## Voice
 

@@ -3,7 +3,7 @@
 // of them on the long block in the middle.
 //
 // Slots: tally, tor, ivo, cameo, ansel, merle, davin, wynn, hollis. Views (shot.set.view): 'block',
-// 'high', 'pillar', 'bench', 'merle', 'corner', 'steps', 'hollis' (day); 'night', 'knot', 'night2'
+// 'across', 'high', 'pillar', 'bench', 'merle', 'corner', 'steps', 'hollis' (day); 'night', 'knot', 'night2'
 // (night). shot.set.time: 'day' (default) or 'night'.
 import React from 'react';
 import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
@@ -15,6 +15,7 @@ import { ARMS_FOLDED } from '../three/figure/looks';
 import type { Pose } from '../three/figure/rig';
 import { BENCH, BLOCKS, PILLAR, mirrorX, stepAt, Yard, YARD } from '../three/sets/Yard';
 import { actAs, camAt, kitFor, lensAt, pulses, setting, type Actor, type ShotCtx } from './acting';
+import { atIn } from '../files/timing';
 
 const b1 = BLOCKS.b1.at;
 const b2 = BLOCKS.b2.at;
@@ -31,8 +32,10 @@ const IVO_STEPS: V3 = (() => {
   const s = stepAt(2);
   return [s[0] + 0.1, 0.3, s[2]];
 })();
-const HOLLIS: V3 = [-4.75, 0, 2.05];
 const TALLY_EDGE: V3 = [-4.22, 0, 1.52];
+// Beside her and half a step back, both looking out over the yard (v1 had him over her shoulder, and
+// on a phone his face was a blur behind hers).
+const HOLLIS: V3 = [TALLY_EDGE[0] - 0.3, 0, TALLY_EDGE[2] + 0.34];
 // By night, on the long block: Tally at its left end, Ivo a little apart from her.
 const SEAT_T: V3 = [b2[0] - 0.42, 0, b2[2] + 0.46];
 const SEAT_I: V3 = [b2[0] + 0.36, 0, b2[2] + 0.48];
@@ -56,6 +59,15 @@ const VIEWS: Record<string, View> = {
     to: { pos: [b1[0] - 1.58, 1.03, b1[2] + 0.89], look: [TOR[0], 0.95, TOR[2] + 0.25], fov: 28 },
     lens: { focus: [TOR[0] + 0.02, 1.08, TOR[2] + 0.18], range: 0.8, bokeh: 3.5, bloom: 0.7, vignette: 0.7 },
     who: ['tor', 'tally', 'cameo', 'ansel'],
+    extras: true,
+  },
+  // The reverse: Tally crouched across the block from him, from her front-right, the block's top edge
+  // low in the frame. Tor is well out of it, some seventy degrees off the lens's axis.
+  across: {
+    cam: { pos: [TALLY_BLOCK[0] + 0.54, 1.02, TALLY_BLOCK[2] - 1.49], look: [TALLY_BLOCK[0] - 0.02, 0.98, TALLY_BLOCK[2] - 0.1], fov: 30 },
+    to: { pos: [TALLY_BLOCK[0] + 0.5, 1.01, TALLY_BLOCK[2] - 1.36], look: [TALLY_BLOCK[0] - 0.02, 0.98, TALLY_BLOCK[2] - 0.1], fov: 29 },
+    lens: { focus: [TALLY_BLOCK[0], 1.0, TALLY_BLOCK[2] - 0.1], range: 0.6, bokeh: 3.5, bloom: 0.7, vignette: 0.7 },
+    who: ['tally'],
     extras: true,
   },
   // High on the wall in the front corner, tracking slowly along it: the whole pit.
@@ -100,31 +112,36 @@ const VIEWS: Record<string, View> = {
     lens: { focus: [IVO_STEPS[0] + 0.06, 1.1, IVO_STEPS[2]], range: 0.8, bokeh: 3.5, bloom: 0.7, vignette: 0.7 },
     who: ['ivo'],
   },
-  // From the yard, two faces stacked: Tally sharp in front, Hollis soft over her right shoulder, speaking.
+  // From the yard, three-quarter front on the two of them side by side: Hollis speaking, Tally beside
+  // him, both faces whole and apart. The lens sits square to the line between them.
   hollis: {
-    cam: { pos: [TALLY_EDGE[0] + 1.82, 1.45, TALLY_EDGE[2] - 0.32], look: [TALLY_EDGE[0] - 0.319, 1.42, TALLY_EDGE[2] + 0.193], fov: 34 },
-    lens: { focus: [TALLY_EDGE[0], 1.45, TALLY_EDGE[2]], range: 0.6, bokeh: 3.5, bloom: 0.7, vignette: 0.7 },
+    cam: { pos: [-2.12, 1.45, 3.67], look: [-4.37, 1.32, 1.69], fov: 36 },
+    to: { pos: [-2.3, 1.45, 3.5], look: [-4.37, 1.33, 1.69], fov: 35 },
+    lens: { focus: [-4.37, 1.4, 1.69], range: 1.0, bokeh: 3, bloom: 0.7, vignette: 0.7 },
     who: ['hollis', 'tally', 'tor'],
-    extras: true,
   },
-  // Night: from Ivo's end of the block, 60 degrees off their front, so he is near and she is just beyond
-  // him. s12 sets its own push in; this is the view's resting place.
+  // Night: three-quarter front from Ivo's end of the block, some 33 degrees off their front, so the two
+  // of them sit side by side in the frame with the dark between them (v1 was 60 degrees off, and he hid
+  // half of her).
   night: {
-    cam: { pos: [b2[0] + 2.74, 1.12, b2[2] + 2.07], look: [b2[0] - 0.03, 0.85, b2[2] + 0.47], fov: 36 },
+    cam: { pos: [b2[0] + 1.77, 1.1, b2[2] + 3.24], look: [b2[0] - 0.19, 0.9, b2[2] + 0.47], fov: 40 },
+    to: { pos: [b2[0] + 1.74, 1.095, b2[2] + 3.19], look: [b2[0] - 0.19, 0.9, b2[2] + 0.47], fov: 38.5 },
     lens: { focus: [b2[0] + 0.2, 0.95, b2[2] + 0.5], range: 1.0, bokeh: 3, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
     who: ['tally', 'ivo'],
   },
   // Close on the hands: her offered wrist, his two hands at it, the knot pulled tight in the frame's middle.
   knot: {
-    cam: { pos: [KNOT[0] - 0.444, KNOT[1] + 0.431, KNOT[2] + 1.199], look: KNOT, fov: 30 },
+    // Close and from above the knee line, so the frame holds hands, wrists and thread and no head is cut.
+    cam: { pos: [KNOT[0] - 0.16, KNOT[1] + 0.52, KNOT[2] + 0.55], look: [KNOT[0], KNOT[1] + 0.02, KNOT[2]], fov: 32 },
     lens: { focus: KNOT, range: 0.25, bokeh: 5, bloom: 1.0, bloomThreshold: 0.7, vignette: 0.8 },
     who: ['tally', 'ivo'],
   },
-  // The reverse: from her end of the block, 60 degrees off their front, so she is near and he is beyond.
+  // After the knot: straight on, the two of them turned toward each other across the gap, her on the
+  // left and him on the right, both faces in three-quarter. Nobody in front of anybody.
   night2: {
-    cam: { pos: [b2[0] - 2.28, 1.08, b2[2] + 1.77], look: [b2[0] - 0.03, 0.85, b2[2] + 0.47], fov: 34 },
-    to: { pos: [b2[0] - 1.95, 1.05, b2[2] + 1.58], look: [b2[0] - 0.05, 0.86, b2[2] + 0.47], fov: 32 },
-    lens: { focus: [SEAT_T[0] + 0.02, 1.0, SEAT_T[2] + 0.1], range: 1.0, bokeh: 3.5, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
+    cam: { pos: [b2[0] - 0.03, 1.1, b2[2] + 4.37], look: [b2[0] - 0.03, 0.86, b2[2] + 0.47], fov: 38 },
+    to: { pos: [b2[0] - 0.03, 1.08, b2[2] + 4.0], look: [b2[0] - 0.03, 0.86, b2[2] + 0.47], fov: 37 },
+    lens: { focus: [b2[0] - 0.03, 1.0, b2[2] + 0.5], range: 1.2, bokeh: 3, bloom: 0.9, bloomThreshold: 0.7, vignette: 0.8 },
     who: ['tally', 'ivo'],
   },
 };
@@ -175,7 +192,8 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
   const cam = camAt(shot.cam ?? (view.to ? { from: view.cam, to: view.to } : undefined), t / dur, view.cam);
   const lens = lensAt(shot.lens, t / dur, view.lens);
   const keys = shot.act ?? {};
-  const cues = (shot.cues ?? []).map((c) => (typeof c.at === 'number' ? c.at : 0));
+  // Cue times may be keyed to a line ('l05.end+0.15'): read them the way the mixer does.
+  const cues = (shot.cues ?? []).map((c) => atIn(c.at, ctx.lines, dur));
 
   // ---------------------------------------------------------------- the cast, by day and by night
   const actors: Record<string, { who: string; a: Actor; extra?: Partial<FigureProps> }> = {};
@@ -575,7 +593,8 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
       />
       {/* A lamp over the door at the top of the steps: the only other light in the pit. */}
       <pointLight position={[-YARD.halfX + 0.7, 3.95, 3.2]} intensity={night ? 1.6 : 0.8} distance={7} decay={2} color="#D9C7A4" />
-      <Yard mirror={shown.includes('cameo') && viewKey === 'pillar' ? fig('cameo') : null} />
+      {/* A lens further back than the front wall's inner face (4.6 m) flies that wall. */}
+      <Yard mirror={shown.includes('cameo') && viewKey === 'pillar' ? fig('cameo') : null} flyFront={cam.pos[2] > YARD.halfZ - 0.45} />
       {shown.map((s) => fig(s))}
       {view.extras && !night ? <Crowd people={EXTRAS} glow={0.1} seed={23} /> : null}
       <Motes box={[-6, 0.3, -4.5, 6, 5.5, 4.5]} count={night ? 90 : 220} frame={f} seed={night ? 52 : 51} size={0.012} opacity={night ? 0.35 : 0.5} fall={0.0003} color={night ? '#B9C6DA' : '#EAE3D2'} />
