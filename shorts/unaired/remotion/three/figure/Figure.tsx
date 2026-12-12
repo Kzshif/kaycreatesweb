@@ -350,9 +350,11 @@ const Hair: React.FC<{ kind: Look['hair']; r: number; mats: Mats; frame: number 
           <Tube a={[0, r * 0.92, -r * 0.05]} b={[0, r * 1.12, -r * 0.07]} r={r * 0.14} mat={m} />
         </>
       );
-    case 'bowl': // bowl cut: a cap over the crown, cut straight just above the brows
+    case 'bowl': // bowl cut: a cap over the crown, cut straight just above the brows and low at the back
+      // (tipped back, not forward: tipped forward its front edge fell below the middle of the face, over
+      // the brows, and left a blank face under a helmet)
       return (
-        <mesh rotation={[0.5, 0, 0]} scale={[1, 1.06, 1]} material={mats.hair} castShadow>
+        <mesh rotation={[-0.5, 0, 0]} scale={[1, 1.06, 1]} material={mats.hair} castShadow>
           <sphereGeometry args={[r * 1.1, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.4]} />
         </mesh>
       );
@@ -553,7 +555,7 @@ const BROW_ELEVATION = 0.5;
  * styles tip back over the crown by as far as the brows rise past the height (radians, the brows'
  * elevation on the head) at which they still clear them. Hair on the crown or behind it never meets them.
  */
-const HAIR_CLEARS: Partial<Record<Look['hair'], number>> = { 'fringe-flick': 0.6, swept: 0.6, crop: 0.66, 'flat-crown': 0.7 };
+const HAIR_CLEARS: Partial<Record<Look['hair'], number>> = { 'fringe-flick': 0.6, swept: 0.6, crop: 0.66, 'flat-crown': 0.7, bowl: 0.66 };
 
 /** Props a hand can hold. */
 export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus' | 'blade' | 'whet';
