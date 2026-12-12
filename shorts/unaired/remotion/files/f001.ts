@@ -95,14 +95,18 @@ export const F001: Script = {
         { id: 'l04', who: 'narrator', text: 'Tally Brenn was sixteen.' },
         { id: 'l05', who: 'narrator', text: 'When she was scared, she counted.', after: 0.3 },
       ],
+      // The dolly passes the row in the first half of the shot and finds Tally on 'sixteen'; it holds on
+      // her for the rest, and her name tag goes up once she is there. (Over the whole shot she only came
+      // into the frame at its very end, and her tag sat over a stranger's face.)
       cam: {
-        from: { pos: [-6.6, 1.42, -8.25], look: [-5.6, 1.32, -7.3], fov: 36 },
-        to: { pos: [-3.2, 1.42, -8.4], look: [-2.45, 1.32, -7.3], fov: 34 },
+        from: { pos: [-5.0, 1.42, -8.3], look: [-4.1, 1.32, -7.3], fov: 36 },
+        to: { pos: [-3.2, 1.42, -8.4], look: [-2.45, 1.36, -7.3], fov: 34 },
         ease: 'out',
+        span: [0, 0.5],
       },
-      lens: { from: { focus: [-5.4, 1.35, -7.3], range: 1.2, bokeh: 2.2 }, to: { focus: [-2.45, 1.35, -7.3], range: 1.0, bokeh: 2.2 }, ease: 'out' },
+      lens: { from: { focus: [-4.1, 1.35, -7.3], range: 1.2, bokeh: 2.2 }, to: { focus: [-2.45, 1.35, -7.3], range: 1.0, bokeh: 2.2 }, ease: 'out', span: [0, 0.5] },
       act: { tally: [{ at: 0, pose: { head: { pitch: 0.12 } }, breath: 1.4 }] },
-      overlays: [{ at: 'l04', kind: 'tag', who: 'tally-brenn', text: 'TALLY BRENN', sub: '16 · DISTRICT 5', until: 'end' }],
+      overlays: [{ at: 'l05', kind: 'tag', who: 'tally-brenn', text: 'TALLY BRENN', sub: '16 · DISTRICT 5', until: 'end' }],
     },
     {
       id: 's04',

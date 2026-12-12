@@ -262,12 +262,16 @@ export const F004: Script = {
       id: 's12',
       scene: 'quarry',
       what: 'Low by the dropped crate. A tribute from District 1 walks up, glances at Tor hauling Tally out of the water, picks up his crate and walks off with it.',
-      camera: 'Low and still at crate height; she crosses the frame.',
+      camera: 'Low and still at crate height, out over the water: she comes in from the left, takes it left of centre and goes back out the way she came.',
       sound: 'Her steps. Water streaming off Tally behind.',
       dur: 3.2,
       lead: 0.4,
       lines: [{ id: 'l11', who: 'narrator', text: 'A girl from District One walked off with it.', note: 'Dry.' }],
       cues: [...steps([...strikes(6.4, 0, 0, 0.95), ...strikes(6.4, 0, 2.05, 3.2)], -14), { at: 0.2, sound: 'splash', gain: -22, pan: -0.3 }],
+      // From low over the water, south of the crate: she walks in from the left, takes it left of centre
+      // and goes back the way she came, while Tor hauls Tally out on the right. (From the view's angle
+      // she took it at the left edge, out of the frame.)
+      cam: { from: { pos: [25.0, -3.1, 37.5], look: [23.0, -3.15, 43.0], fov: 48 }, to: { pos: [24.95, -3.1, 37.6], look: [23.0, -3.15, 43.0], fov: 47 } },
       set: { view: 'cameo' },
     },
     {
