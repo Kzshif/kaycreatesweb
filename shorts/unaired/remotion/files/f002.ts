@@ -254,19 +254,21 @@ export const F002: Script = {
       lines: [{ id: 'l16', who: 'narrator', text: 'In the corridor, Tor’s mentor leaned in and whispered.' }],
       // Square to the bench from the far wall, wide enough for both: she stands a long step off him, so
       // her lean brings her head beside his ear while her body stays clear of his (posecalc-checked).
+      // v2: 5 cm further off and his head turns less, so the heads keep a clear gap at the deepest lean
+      // (at -1.42 and yaw -0.25 they came within the stage check's touch distance).
       cam: { from: { pos: [1.25, 1.25, -1.88], look: [-1.0, 1.15, -1.88], fov: 55 } },
       set: { walkers: 'off' },
       act: {
         aemilia: [
           // At his side, upright, looking down at him; hands at rest.
-          { at: 0, mark: [-0.86, 0, -1.42], facing: Math.PI, pose: { lean: 0.06, crouch: 0, head: { pitch: 0.34, yaw: 0 }, armL: { fwd: 0.12, out: 0.06, bend: 0.3, twist: 0 }, armR: { fwd: 0.12, out: 0.06, bend: 0.3, twist: 0 } } },
+          { at: 0, mark: [-0.86, 0, -1.37], facing: Math.PI, pose: { lean: 0.06, crouch: 0, head: { pitch: 0.34, yaw: 0 }, armL: { fwd: 0.12, out: 0.06, bend: 0.3, twist: 0 }, armR: { fwd: 0.12, out: 0.06, bend: 0.3, twist: 0 } } },
           // On "leaned in": she bends from the hips and knees, her head comes beside his, her far hand on his shoulder.
           { at: 1.5, over: 0.8, pose: { lean: 0.38, crouch: 0.25, head: { pitch: 0.32 }, armL: { fwd: 0.1, out: 0.4, bend: 2.4, twist: 0 }, armR: { fwd: 0.3, out: 0, bend: 0.2 } } },
           // Said. She straightens and lets go; he is left with it.
           { at: 'l16.end+0.35', over: 0.9, pose: { lean: 0.06, crouch: 0, head: { pitch: 0.3 }, armL: { fwd: 0.12, out: 0.06, bend: 0.3 }, armR: { fwd: 0.12, out: 0.06, bend: 0.3 } } },
         ],
         tor: [
-          { at: 1.0, over: 0.5, pose: { head: { pitch: 0.12, yaw: -0.25 } } },
+          { at: 1.0, over: 0.5, pose: { head: { pitch: 0.12, yaw: -0.15 } } },
           { at: 'l16.end', over: 0.4, pose: { brows: { lift: -0.55, furrow: 0.5, inner: -0.2 } } },
           // When she lets go he looks ahead again, and down a little.
           { at: 'l16.end+0.6', over: 0.9, pose: { head: { pitch: 0.2, yaw: 0 } } },

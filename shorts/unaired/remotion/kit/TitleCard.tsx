@@ -112,8 +112,12 @@ export const TitleCard: React.FC<TitleCardProps> = ({ game, label, title, fields
   const scale = 1.035 - 0.035 * ease;
   const p = settled ? 2 : interpolate(f, [burnAt, burnAt + burnLen], [0, 1.12], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const st = settled ? 99 : f - stampAt;
-  const stampScale = st < 0 ? 0 : st < 4 ? 1.5 - (st / 4) * 0.5 : 1;
-  const thud = st >= 0 && st < 7 ? Math.sin(st * 2.3) * (1 - st / 7) * 6 : 0;
+  // The stamp comes down from 1.15x in 4 frames, growing about a point 70% along it, so even at its
+  // largest it stays inside the frame and its right end stays left of YouTube's buttons (x < 918 px).
+  const stampScale = st < 0 ? 0 : st < 4 ? 1.15 - (st / 4) * 0.15 : 1;
+  // The card jolts when the stamp hits it (st 4), not while it falls.
+  const hit = st - 4;
+  const thud = hit >= 0 && hit < 7 ? Math.cos(hit * 2.3) * (1 - hit / 7) * 7 : 0;
 
   const head1 = `THE ${ordinal(game)}`;
   const head2 = 'HUNGER GAMES';
@@ -164,7 +168,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({ game, label, title, fields
         <span>CAT. {code}</span>
       </div>
       {stampScale > 0 ? (
-        <div style={{ position: 'absolute', left: PAD + 40 + stampDX, top: 860, transform: `rotate(-7deg) scale(${stampScale})`, transformOrigin: '30% 50%', opacity: Math.min(1, (st + 1) / 2) }}>
+        <div style={{ position: 'absolute', left: PAD + 40 + stampDX, top: 860, transform: `rotate(-7deg) scale(${stampScale})`, transformOrigin: '70% 50%', opacity: Math.min(1, (st + 1) / 2) }}>
           <StampMark text={stamp} size={stamp.length > 8 ? 112 : 118} seed={seed + 7} ink={bare ? C.parchment : undefined} />
         </div>
       ) : null}
