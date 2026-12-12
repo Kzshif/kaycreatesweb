@@ -5,6 +5,8 @@
 //
 // Slots: tor, aemilia, aurelian, archivist. shot.set.glint: the shot second the wrist catches the
 // light (one plate, two frames). shot.set.aemilia / shot.set.walkers: 'off' leaves them out.
+// shot.set.rack: [from, to] in shot seconds: the focus pulls off Tor onto the two walkers, and stays
+// on them as they go.
 import React from 'react';
 import * as THREE from 'three';
 import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
@@ -41,6 +43,12 @@ const walk = (phase: number, arms = 1): Pose => {
   };
 };
 
+const smooth01 = (x: number) => {
+  const u = Math.min(1, Math.max(0, x));
+  return u * u * (3 - 2 * u);
+};
+const mixV = (a: V3, b: V3, w: number): V3 => [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w];
+
 const DownLight: React.FC<{ at: V3; target: V3 }> = ({ at, target }) => {
   const ref = React.useRef<THREE.SpotLight>(null);
   React.useLayoutEffect(() => {
@@ -50,11 +58,34 @@ const DownLight: React.FC<{ at: V3; target: V3 }> = ({ at, target }) => {
   return <spotLight ref={ref} position={at} angle={0.6} penumbra={0.9} intensity={9} distance={6} decay={2} color="#E9ECEE" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005} />;
 };
 
+const BackLight: React.FC<{ at: V3; target: V3 }> = ({ at, target }) => {
+  const ref = React.useRef<THREE.SpotLight>(null);
+  React.useLayoutEffect(() => {
+    ref.current!.target.position.set(...target);
+    ref.current!.target.updateMatrixWorld();
+  });
+  return <spotLight ref={ref} position={at} angle={0.2} penumbra={1} intensity={60} distance={16} decay={2} color="#E6E2DA" />;
+};
+
 export const CorridorScene: React.FC<{ ctx: ShotCtx; width: number; height: number }> = ({ ctx, width, height }) => {
   const { shot, t, dur, frame: f } = ctx;
   const cam = camAt(shot.cam ?? { from: VIEW.cam, to: VIEW.to }, t / dur, VIEW.cam);
-  const lens = lensAt(shot.lens, t / dur, VIEW.lens);
   const keys = shot.act ?? {};
+
+  // The two walking away: in the corridor from the first frame to the last, never arriving or leaving.
+  const walkers = setting<string>(shot, 'walkers', 'on') !== 'off';
+  const speed = 1.02;
+  const z0 = -4.6;
+  const zNow = z0 - speed * t;
+  const AUR: V3 = [0.42, 0, zNow];
+  const ARCH: V3 = [0.98, 0, zNow - 0.25];
+
+  // The focus pull: off Tor, onto the pair, then it rides with them down the hall.
+  const rack = setting<[number, number] | null>(shot, 'rack', null);
+  const base = lensAt(shot.lens, t / dur, VIEW.lens);
+  const pull = rack && walkers ? smooth01((t - rack[0]) / Math.max(0.01, rack[1] - rack[0])) : 0;
+  const pair: V3 = [(AUR[0] + ARCH[0]) / 2, 1.2, (AUR[2] + ARCH[2]) / 2];
+  const lens: Lens = pull > 0 ? { ...base, focus: mixV(base.focus ?? VIEW.lens.focus!, pair, pull), range: (base.range ?? 1.2) + (2.0 - (base.range ?? 1.2)) * pull } : base;
 
   // Tor on the bench, facing across the corridor. His brows come down when she has spoken, and stay.
   const tor = actAs(
@@ -91,16 +122,12 @@ export const CorridorScene: React.FC<{ ctx: ShotCtx; width: number; height: numb
     ],
     ctx,
   );
-  // The two walking away: in the corridor from the first frame to the last, never arriving or leaving.
-  const speed = 1.02;
-  const z0 = -4.6;
-  const zNow = z0 - speed * t;
   const phase = 2 * Math.PI * 0.74 * (f / 30);
   const tick = pulses(t, [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0], 0.06);
   const aurelianPose: Pose = { ...walk(phase, 0), armL: { fwd: 0.72, out: 0.06, bend: 1.85 + tick * 0.12, twist: 1.25 }, armR: { fwd: 0.72, out: 0.06, bend: 1.85, twist: 1.25 } };
   const archPose: Pose = walk(phase + 0.6, 0.7);
   const glintAt = setting<number>(shot, 'glint', 2.6);
-  const glint = Math.abs(t - glintAt) < 1 / 30 + 1e-6;
+  const glint = walkers && Math.abs(t - glintAt) < 1 / 30 + 1e-6;
 
   const fig = (who: string, mark: V3, facing: number, pose: Pose, extra: Partial<FigureProps> = {}) => (
     <Figure key={who + mark.join()} who={who} at={mark} facing={facing} pose={pose} {...kitFor(ctx, who)} glow={0.16} {...extra} />
@@ -109,10 +136,10 @@ export const CorridorScene: React.FC<{ ctx: ShotCtx; width: number; height: numb
     <>
       {fig('tor-ashlar', tor.mark, tor.facing, tor.pose, { breath: tor.breath, free: tor.free })}
       {setting<string>(shot, 'aemilia', 'on') !== 'off' ? fig('aemilia-quoin', aemilia.mark, aemilia.facing, aemilia.pose, { breath: aemilia.breath, free: aemilia.free }) : null}
-      {setting<string>(shot, 'walkers', 'on') !== 'off' ? (
+      {walkers ? (
         <>
-          {fig('aurelian-vosk', [0.42, 0, zNow], Math.PI, aurelianPose, { free: ['armL', 'armR', 'legL', 'legR', 'lean'] })}
-          {fig('archivist', [0.98, 0, zNow - 0.25], Math.PI, archPose, { free: ['armL', 'armR', 'legL', 'legR'], cord: { district: '8', knots: 1 }, without: glint ? [] : ['cord-left'] })}
+          {fig('aurelian-vosk', AUR, Math.PI, aurelianPose, { free: ['armL', 'armR', 'legL', 'legR', 'lean'] })}
+          {fig('archivist', ARCH, Math.PI, archPose, { free: ['armL', 'armR', 'legL', 'legR'], cord: { district: '8', knots: 1 }, without: glint ? [] : ['cord-left'] })}
         </>
       ) : null}
     </>
@@ -122,13 +149,18 @@ export const CorridorScene: React.FC<{ ctx: ShotCtx; width: number; height: numb
     <Stage width={width} height={height} background="#0B0B0D" fog={{ color: '#16171A', density: 0.045 }} exposure={1.1} cam={cam} lens={lens}>
       <Sky horizon="#2A2B30" zenith="#121316" ground="#0A0A0C" env={0.45} />
       <hemisphereLight args={['#5A5D66', '#0C0C0E', 0.3]} />
+      {/* The hall's fixtures, every 6 m. Down the hall they burn brighter: the walls there are lit, so
+          anyone walking away reads as a dark figure against them. */}
       {[4, -2, -8, -14, -20, -26].map((z) => (
-        <pointLight key={z} position={[0, 2.75, z]} intensity={4.5} distance={7.5} decay={2} color="#E4EAEE" />
+        <pointLight key={z} position={[0, 2.75, z]} intensity={z <= -8 ? 11 : 4.5} distance={z <= -8 ? 9 : 7.5} decay={2} color="#E4EAEE" />
       ))}
       {/* A down-light over the bench: the one shadow-casting light, so the two of them sit on the floor. */}
       <DownLight at={[-0.6, 2.9, -1.6]} target={[TOR[0] + 0.3, 0, TOR[2]]} />
       {/* A low fill from across the corridor, so the two faces read on a phone and not only the tops of heads. */}
       <pointLight position={[0.5, 1.6, -2.3]} intensity={1.4} distance={3.6} decay={2} color="#E6DCCB" />
+      {/* From the bench end of the hall, high on the right and out of frame: a narrow light down the hall
+          on the two walking away, so their backs and legs read against the floor and not only their heads. */}
+      {walkers ? <BackLight at={[0.85, 2.4, 1.0]} target={[0.7, 0.8, -6.4]} /> : null}
       <HallBody />
       {people}
       <HallFloor

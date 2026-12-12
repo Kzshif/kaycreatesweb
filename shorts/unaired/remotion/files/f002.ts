@@ -241,7 +241,7 @@ export const F002: Script = {
       id: 's14',
       scene: 'corridor',
       what: 'The corridor from its far end. Tor alone on the bench now, brows down, then his head goes down. Behind him, down the corridor, a figure in an ash coat walks away beside a bald man with silver shears on a chain. For a frame, a violet glint at the figure’s wrist.',
-      camera: 'Down the corridor, a slow track in; the two walking figures recede on the right of the frame, off centre, in it from the first frame to the last.',
+      camera: 'Down the corridor, a slow track in; the focus pulls off Tor onto the two walking figures, who recede on the right of the frame, off centre, in it from the first frame to the last.',
       sound: 'Capitol hum, steps on polished stone, going away.',
       lead: 0.3,
       hold: 1.3,
@@ -254,12 +254,14 @@ export const F002: Script = {
         { at: 'end-0.4', sound: 'static', gain: -10 },
       ],
       cam: {
-        // Far down the hall's axis, so Tor sits left of centre and the two walkers recede on the right,
-        // the ash coat near the right edge, never in the middle.
-        from: { pos: [0.0, 1.5, 4.6], look: [-0.55, 1.2, -4.0], fov: 34 },
-        to: { pos: [0.0, 1.48, 3.9], look: [-0.5, 1.2, -4.0], fov: 32 },
+        // From the bench side of the hall's far end, panning a touch left as it pushes in: Tor holds the
+        // left quarter, Aurelian about two-thirds across, the ash coat about three-quarters, never in the
+        // middle and never under the buttons on the right edge.
+        from: { pos: [-0.7, 1.5, 4.6], look: [-0.1, 1.2, -4.0], fov: 40 },
+        to: { pos: [-0.7, 1.48, 3.9], look: [-0.4, 1.2, -4.0], fov: 38 },
       },
-      set: { glint: 1.9, aemilia: 'off' },
+      // The focus leaves Tor as his head goes down and finds the pair just before the glint.
+      set: { glint: 1.9, aemilia: 'off', rack: [0.8, 1.7] },
       act: {
         tor: [
           { at: 0, pose: { head: { pitch: 0.12, yaw: -0.18 }, brows: { lift: -0.55, furrow: 0.5, inner: -0.2 } } },
