@@ -1,9 +1,9 @@
 // A corridor in the tribute quarters: grey panelled walls, a strip of light down each side of the
 // ceiling, a bench, doors at intervals, and a floor of black stone polished until the corridor
 // stands in it upside down. Built along z (the far end is -z), the floor at y = 0.
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import * as THREE from 'three';
-import type { V3 } from '../Stage';
+import { CameraPos, type V3 } from '../Stage';
 
 export const HALL = { halfW: 1.5, h: 3.0, near: 7, far: -40, bench: { x: -1.22, z: -2.0, len: 1.5, seat: 0.45, depth: 0.42 } };
 
@@ -52,12 +52,16 @@ export const HallBody: React.FC = () => {
 export const HallFloor: React.FC<{ mirror: React.ReactNode; opacity?: number }> = ({ mirror, opacity = 0.8 }) => {
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#09090B', roughness: 0.18, metalness: 0.1, transparent: true, opacity, depthWrite: false }), [opacity]);
   const { halfW: W, near, far } = HALL;
+  const lens = useContext(CameraPos);
   return (
     <group>
       <mesh position={[0, 0, (near + far) / 2]} rotation={[-Math.PI / 2, 0, 0]} material={mat} renderOrder={5} receiveShadow>
         <planeGeometry args={[2 * W, near - far]} />
       </mesh>
-      <group scale={[1, -1, 1]}>{mirror}</group>
+      {/* The reflection is seen from the lens mirrored in the floor, so figures in it place their brows for that lens. */}
+      <CameraPos.Provider value={lens ? [lens[0], -lens[1], lens[2]] : null}>
+        <group scale={[1, -1, 1]}>{mirror}</group>
+      </CameraPos.Provider>
     </group>
   );
 };

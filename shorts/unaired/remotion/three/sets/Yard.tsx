@@ -3,9 +3,9 @@
 // black pillar, a bench along the back wall, steps up to the only door, and cut blocks lying about
 // for the tributes to lift, climb or ignore. Built round the origin: x across, z toward the camera
 // side, the floor at y = 0.
-import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useContext, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import type { V3 } from '../Stage';
+import { CameraPos, type V3 } from '../Stage';
 import { hash } from '../../kit/noise';
 
 export const YARD = {
@@ -114,6 +114,7 @@ const box = (key: string, pos: V3, size: V3, mat: THREE.Material, cast = true, y
  */
 export const Yard: React.FC<{ mirror?: React.ReactNode; flyFront?: boolean }> = ({ mirror, flyFront = false }) => {
   const { halfX: X, halfZ: Z, height: H } = YARD;
+  const lens = useContext(CameraPos);
   const walls = useMemo(
     () => [
       ...wallBricks([-X, -Z], [X, -Z], [0, 1], 1),
@@ -177,7 +178,10 @@ export const Yard: React.FC<{ mirror?: React.ReactNode; flyFront?: boolean }> = 
       </mesh>
       {mirror ? (
         <group position={[mirrorX, 0, 0]} scale={[-1, 1, 1]}>
-          <group position={[-mirrorX, 0, 0]}>{mirror}</group>
+          {/* A reflection is seen from the lens mirrored in the glass, so figures in it place their brows for that lens. */}
+          <CameraPos.Provider value={lens ? [2 * mirrorX - lens[0], lens[1], lens[2]] : null}>
+            <group position={[-mirrorX, 0, 0]}>{mirror}</group>
+          </CameraPos.Provider>
         </group>
       ) : null}
     </group>

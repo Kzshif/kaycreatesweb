@@ -83,7 +83,8 @@ export const F003: Script = {
       lead: 0.4,
       hold: 0.3,
       lines: [{ id: 'l04', who: 'narrator', text: 'In the Hunger Games, you never turn your back on anyone.', note: 'Plain, a rule everyone knows.' }],
-      set: { view: 'feed' },
+      // The two of them are small and low in the frame: the caption goes under them, not against their feet.
+      set: { view: 'feed', captionY: 1480 },
       overlays: [{ at: 0.2, kind: 'slate', text: 'TY17 · FEED 3 · NOT FOR AIR' }],
     },
     {

@@ -136,11 +136,29 @@ const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
  * They sit high on the face, and ride a little higher still when the head bows, so that they stay
  * in the upper part of the face the camera sees. A flat dark bar in the middle of a round face is an
  * eye; a tapered arch near its top is a brow.
+ *
+ * Nor may a brow ever reach the outline of the head as the lens sees it. A brow sits just proud of the
+ * skull, so near the outline its round end stands out past the edge as a dark knob, and a dark knob on
+ * the front edge of a head in profile is how an eye is drawn. So each part of a brow fades out as the
+ * face turns it away from the lens, thick parts sooner than thin ones. Head-on nothing changes; turned
+ * three-quarters, the far brow shortens toward the middle; in profile the far brow is gone and the near
+ * one is a light arch over the temple, well inside the outline. `eye` is the lens in head space.
  */
-const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; split: boolean; mat: Mat; pitch: number; base?: number }> = ({ b, r, weight, arch, split, mat, pitch, base }) => {
+const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; split: boolean; mat: Mat; pitch: number; base?: number; eye?: V; ky?: number }> = ({ b, r, weight, arch, split, mat, pitch, base, eye, ky = 1 }) => {
   const on = (x: number, y: number): V => {
     const z = Math.sqrt(Math.max(0.04, 1.025 * 1.025 - x * x - y * y));
     return [x * r, y * r, z * r];
+  };
+  // How much of a brow part of radius `rho` at p to keep: 1 while the face there meets the lens squarely
+  // enough, 0 well before the outline. c is the cosine between the head's surface normal (the head is an
+  // ellipsoid, ky taller than wide) and the direction to the lens: 0 exactly at the outline.
+  const kept = (p: V, rho: number) => {
+    if (!eye) return 1;
+    const n = norm([p[0], p[1] / (ky * ky), p[2]]);
+    const d = norm(sub(eye, p));
+    const c = n[0] * d[0] + n[1] * d[1] + n[2] * d[2];
+    const x = Math.min(1, Math.max(0, (c - (0.2 + (2.5 * rho) / r)) / 0.15));
+    return x * x * (3 - 2 * x);
   };
   const N = 7;
   const out: React.ReactNode[] = [];
@@ -156,18 +174,27 @@ const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; sp
     const yo = y0 - 0.07 + (b.outer ?? 0) * 0.16;
     const pts: V[] = [];
     const rad: number[] = [];
+    const keep: number[] = [];
     for (let k = 0; k < N; k++) {
       const u = k / (N - 1);
       const x = xi + (xo - xi) * u;
       // However high they lift, they stay on the forehead: never up over the crown.
       const y = Math.min(0.8, yi + (yo - yi) * u + (0.02 + arch * 0.03) * Math.sin(Math.PI * Math.pow(u, 0.7)));
-      pts.push(on(x, y));
-      rad.push(r * weight * (0.04 * Math.pow(1 - u, 0.8) + 0.009));
+      const p = on(x, y);
+      const rho = r * weight * (0.04 * Math.pow(1 - u, 0.8) + 0.009);
+      const w = kept(p, rho);
+      pts.push(p);
+      rad.push(rho * w);
+      keep.push(w);
     }
     for (let k = 0; k < N - 1; k++) {
       // The split in the left brow: one segment left out a little outside its middle. Never mirrored.
       if (split && s === 1 && k === 3) continue;
-      out.push(<Tube key={`${s}${k}`} a={pts[k]} b={pts[k + 1]} r={(rad[k] + rad[k + 1]) / 2} mat={mat} shadow={false} />);
+      // Facing the lens, a segment is as thick as the mean of its ends (the brow as it has always been
+      // drawn). Fading, it takes the thinner end, so a fading end never carries a fat round cap.
+      const rr = keep[k] >= 1 && keep[k + 1] >= 1 ? (rad[k] + rad[k + 1]) / 2 : Math.min(rad[k], rad[k + 1]);
+      if (rr < r * 0.004) continue;
+      out.push(<Tube key={`${s}${k}`} a={pts[k]} b={pts[k + 1]} r={rr} mat={mat} shadow={false} />);
     }
   }
   return <>{out}</>;
@@ -481,14 +508,17 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
   // eyes would be when the head tips or the camera is high or low.
   const camPos = useContext(CameraPos);
   let browBase: number | undefined;
+  let lensInHead: V | undefined;
   if (camPos) {
     const v = new THREE.Vector3(camPos[0] - at[0], camPos[1] - at[1], camPos[2] - at[2])
       .applyAxisAngle(Y_AXIS, -facing)
       .sub(new THREE.Vector3(...sk.head.c))
       .applyQuaternion(headQ.clone().invert());
+    lensInHead = [v.x, v.y, v.z];
     const ev = Math.asin(THREE.MathUtils.clamp(v.y / Math.max(1e-6, v.length()), -1, 1));
     browBase = Math.sin(THREE.MathUtils.clamp(BROW_ELEVATION + ev, 0.09, 0.87));
   }
+  const headKy = lk.hair === 'flat-crown' ? 1.0 : 1.06;
   const chestQ = new THREE.Quaternion(...sk.chestQ);
   const inChest = (v: V): V => add(sk.j.chest, qRot(sk.chestQ, v));
   const r = sk.limbR * line;
@@ -537,8 +567,8 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
 
       {/* head, brows and hair, in head space */}
       <group position={sk.head.c} quaternion={headQ}>
-        <mesh geometry={HEAD} material={mats.skin} scale={[hr, hr * (lk.hair === 'flat-crown' ? 1.0 : 1.06), hr]} castShadow={shadows} receiveShadow />
-        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow * (lum(lk.palette.skin) < 0.12 ? 1.25 : 1)} arch={lk.arch ?? 1} split={!!lk.split} mat={mats.ink} pitch={p.head?.pitch ?? 0} base={browBase} />
+        <mesh geometry={HEAD} material={mats.skin} scale={[hr, hr * headKy, hr]} castShadow={shadows} receiveShadow />
+        <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow * (lum(lk.palette.skin) < 0.12 ? 1.25 : 1)} arch={lk.arch ?? 1} split={!!lk.split} mat={mats.ink} pitch={p.head?.pitch ?? 0} base={browBase} eye={lensInHead} ky={headKy} />
         {lk.kit.includes('hood') ? null : <Hair kind={lk.hair} r={hr} mats={mats} frame={frame} />}
         {lk.kit.includes('coal-cheeks') ? (
           // Coal dust: two flat smears low on one cheek only, lying on the skin. Never round dots and
