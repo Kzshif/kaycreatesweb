@@ -42,8 +42,11 @@ const BARE_BY_DESIGN = { 'tertius-bloom': "the escort's Capitol topknot", 'aurel
 async function checkBook() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ug-book-'));
   const out = path.join(tmp, 'looks.mjs');
+  const facesOut = path.join(tmp, 'faces.mjs');
   await build({ entryPoints: [path.join(UNAIRED, 'remotion/three/figure/looks.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' });
+  await build({ entryPoints: [path.join(UNAIRED, 'remotion/kit/faces.ts')], bundle: true, platform: 'node', format: 'esm', outfile: facesOut, logLevel: 'error' });
   const { BOOK } = await import(out);
+  const { FACES } = await import(facesOut);
   fs.rmSync(tmp, { recursive: true, force: true });
   const cast = JSON.parse(fs.readFileSync(path.join(UNAIRED, 'bible/characters/cast.json'), 'utf8')).cast;
   const [head, ...rows] = fs.readFileSync(path.join(UNAIRED, 'bible/roster23.csv'), 'utf8').trim().split('\n').map((l) => l.split(','));
@@ -72,7 +75,28 @@ async function checkBook() {
     if (sex === 'F' && !parts.some((h) => !COVERS_NAPE.has(h) && h !== 'none'))
       problems.push(`${key}: a girl with only a cap; give her a style over it (bob, shoulder, long, braids, bunches, bun-high...)`);
   }
-  return { count: Object.keys(BOOK).length, problems };
+  // An elimination card is the viewer's last look at a tribute, so it must be the same person: the roster's
+  // name, district and age, and the figure's own skin and hair. Davin's card in File 004 was paler and
+  // fairer than the boy in File 002, and Petra's card did not match her figure in File 005.
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  for (const [key, f] of Object.entries(FACES)) {
+    // One of the thirty is checked against their sheet (age = their Game minus the year they were born);
+    // any other tribute against the roster of the 23rd.
+    const sheet = cast.find((c) => c.id === f.id);
+    const tribute = roster.find((r) => same(r.name, f.name));
+    const rec = sheet ? { src: 'sheet', name: sheet.name, district: sheet.district, age: Number(sheet.game) - Number(sheet.born_ty) }
+      : tribute ? { src: 'roster', name: tribute.name, district: tribute.district, age: Number(tribute.age) } : null;
+    if (!rec) problems.push(`card ${key}: ${f.name} is on neither a sheet nor the roster`);
+    else {
+      if (!same(rec.name, f.name)) problems.push(`card ${key}: name ${f.name}, ${rec.src} says ${rec.name}`);
+      if (rec.district !== f.district) problems.push(`card ${key}: district ${f.district}, ${rec.src} says ${rec.district}`);
+      if (rec.age !== f.age) problems.push(`card ${key}: age ${f.age}, ${rec.src} says ${rec.age}`);
+    }
+    const lk = BOOK[f.id];
+    if (lk && !same(lk.palette.skin, f.skin)) problems.push(`card ${key}: skin ${f.skin}, the figure ${f.id} has ${lk.palette.skin}`);
+    if (lk && !same(lk.palette.hair, f.hairHex)) problems.push(`card ${key}: hair ${f.hairHex}, the figure ${f.id} has ${lk.palette.hair}`);
+  }
+  return { count: Object.keys(BOOK).length, cards: Object.keys(FACES).length, problems };
 }
 
 const magick = (args) => execFileSync('convert', args, { stdio: 'inherit' });
@@ -80,7 +104,7 @@ const magick = (args) => execFileSync('convert', args, { stdio: 'inherit' });
 async function main() {
   const args = process.argv.slice(2);
   const book = await checkBook();
-  console.log(`figure book: ${book.count} entries, ${book.problems.length} problems`);
+  console.log(`figure book: ${book.count} entries and ${book.cards} cards, ${book.problems.length} problems`);
   for (const p of book.problems) console.log(`  ! ${p}`);
   if (args.includes('--check')) process.exit(book.problems.length ? 1 : 0);
 
