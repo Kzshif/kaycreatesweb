@@ -4,6 +4,9 @@
 //   002 "Chalk": the violet knot Ivo has just tied on Tally's wrist, at night in the yard. The square in
 //   the corner takes District 8's violet, the one colour in the frame.
 //   003 "The Empty Year": Ilse's left hand on the lectern in the snow, the violet cord at her wrist.
+//   004 "The Drop": his hand closing round her wrist at the lip of the drop, the knot below his red chalk.
+//   005 "Faces in the Fog": Tor Ashlar standing in the tunnel mouth, a black shape against the daylight,
+//   from deep in the bore: the last line's answer ("For now.") on the man who said it.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import type { Cam, V3 } from '../three/Stage';
@@ -11,9 +14,12 @@ import type { Shot } from '../files/types';
 import { F002 } from '../files/f002';
 import { F003 } from '../files/f003';
 import { F004 } from '../files/f004';
+import { F005 } from '../files/f005';
 import { TourScene, WRIST } from '../scenes/TourScene';
 import { YardScene } from '../scenes/YardScene';
 import { QuarryScene } from '../scenes/QuarryScene';
+import { TunnelScene } from '../scenes/TunnelScene';
+import { inTunnel } from '../three/sets/Tunnel';
 import { Goodbye } from './Goodbye';
 import { Finish } from '../kit/finish';
 import { ThumbText, type ThumbLayout, type ThumbSpec } from '../kit/Thumb';
@@ -112,5 +118,35 @@ export const Thumb004: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout,
   );
 };
 
+export const T005: ThumbSpec = { game: 23, file: 4, words: 'For now.', stamp: 'UNAIRED', district: '2' };
+
+// s13's own set (the 'out' view), with the five long gone round and Tor already standing in the mouth,
+// shoulders square: from low in the bore, the rails and the dark walls lead to him and the bright arch.
+// Tall: the arch high in the frame, clear of the words. Wide: the arch on the left third, the bore's
+// dark wall under the words.
+const CAMS005: Record<ThumbLayout, Cam> = {
+  tall: { pos: inTunnel(5.4, 0.0, 0.45), look: inTunnel(0.42, 0.05, 0.75), fov: 50 },
+  wide: { pos: inTunnel(6.8, -0.35, 0.8), look: inTunnel(0.42, -1.55, 1.45), fov: 36 },
+};
+
+export const Thumb005: React.FC<{ layout: ThumbLayout; cam?: Cam }> = ({ layout, cam }) => {
+  const shot: Shot = {
+    id: 'cover', scene: 'tunnel', what: 'The cover.', camera: 'From low in the bore, on the man in the mouth.',
+    cam: { from: cam ?? CAMS005[layout] },
+    lens: { from: { focus: inTunnel(0.42, 0.05, 1.3), range: 2.4, bokeh: 1.6, bloom: 1.1, bloomThreshold: 0.6, vignette: 0.8 } },
+    set: { view: 'out', torAt: -2, goAt: -8, alone: true },
+  };
+  const [w, h] = layout === 'tall' ? [1080, 1920] : [1280, 720];
+  const index = F005.shots.findIndex((x) => x.id === 's13');
+  return (
+    <AbsoluteFill>
+      <Finish grain={0.06} vignette={0.62} contrast={1.18}>
+        <TunnelScene ctx={{ sc: F005, shot, t: 0.4, dur: 3.7, lines: [], index, frame: 1856 }} width={w} height={h} />
+      </Finish>
+      <ThumbText {...T005} layout={layout} />
+    </AbsoluteFill>
+  );
+};
+
 /** Every file's cover, by file number: the covers stage renders each at 1080x1920 and 1280x720. */
-export const COVERS: Record<string, React.FC<{ layout: ThumbLayout; cam?: Cam }>> = { '001': Thumb001, '002': Thumb002, '003': Thumb003, '004': Thumb004 };
+export const COVERS: Record<string, React.FC<{ layout: ThumbLayout; cam?: Cam }>> = { '001': Thumb001, '002': Thumb002, '003': Thumb003, '004': Thumb004, '005': Thumb005 };

@@ -155,15 +155,18 @@ export const TunnelScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     const hands = smooth(crack - 0.45, crack - 0.2, t) * (1 - smooth(crack + 0.35, crack + 0.6, t));
     const torPose = blendPose(layer(walk(5.2 * t, 0.8, 0.42), { head: { pitch: 0.05 } }) as Pose, { head: { pitch: -0.08 }, legL: { out: 0.1 }, legR: { out: 0.1 }, armL: { out: 0.22, bend: 0.2 }, armR: { out: 0.22, bend: 0.2 } }, 1 - walking);
     fig('tor', 'tor-ashlar', actAs('tor-ashlar', { mark: inTunnel(tD, 0.05), facing: 0, breath: 0.9, free: ALL, pose: blendPose(torPose, knuckles, hands), hold: {} }, keys.tor, ctx), { glow: 0.03 });
-    // The others, still against the walls.
-    fig('tally', 'tally-brenn', actAs('tally-brenn', { mark: inTunnel(4.3, -0.78), facing: Math.PI / 2 - 0.5, breath: 1.8, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.1, yaw: -0.6 } }) as Pose, hold: {} }, keys.tally, ctx), { glow: 0.04 });
-    // Ivo sits nearer the lens than Tally, just out of frame on the right (on the same wall at about her
-    // distance his head and hers made one blot; at the frame's edge he was half a head in the corner).
-    fig('ivo', 'ivo-sett', actAs('ivo-sett', { mark: inTunnel(7.6, -1.0), facing: Math.PI / 2 - 0.35, breath: 1.9, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.2, yaw: -0.7 } }) as Pose, hold: {} }, keys.ivo, ctx), { glow: 0.04 });
-    const wynn = actAs('wynn-davey', { mark: inTunnel(4.7, 0.82), facing: -Math.PI / 2 + 0.45, breath: 1.6, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.15, yaw: 0.5 }, armR: { fwd: 0.6, bend: 0.6 } }) as Pose, hold: {} }, keys.wynn, ctx);
-    fig('wynn', 'wynn-davey', wynn, { glow: 0.04 });
-    // Her lamp is on the floor by her, her hand cupped round it: a glow, not a light.
-    lamp = { at: inTunnel(4.35, 0.62), light: 0.5, shadows: false, swing: 0 };
+    // The others, still against the walls. (set.alone leaves them and the lamp out: File 005's cover is
+    // Tor in the mouth and nothing else.)
+    if (ctx.shot.set?.alone !== true) {
+      fig('tally', 'tally-brenn', actAs('tally-brenn', { mark: inTunnel(4.3, -0.78), facing: Math.PI / 2 - 0.5, breath: 1.8, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.1, yaw: -0.6 } }) as Pose, hold: {} }, keys.tally, ctx), { glow: 0.04 });
+      // Ivo sits nearer the lens than Tally, just out of frame on the right (on the same wall at about her
+      // distance his head and hers made one blot; at the frame's edge he was half a head in the corner).
+      fig('ivo', 'ivo-sett', actAs('ivo-sett', { mark: inTunnel(7.6, -1.0), facing: Math.PI / 2 - 0.35, breath: 1.9, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.2, yaw: -0.7 } }) as Pose, hold: {} }, keys.ivo, ctx), { glow: 0.04 });
+      const wynn = actAs('wynn-davey', { mark: inTunnel(4.7, 0.82), facing: -Math.PI / 2 + 0.45, breath: 1.6, free: ALL, pose: layer(HUDDLE, { head: { pitch: 0.15, yaw: 0.5 }, armR: { fwd: 0.6, bend: 0.6 } }) as Pose, hold: {} }, keys.wynn, ctx);
+      fig('wynn', 'wynn-davey', wynn, { glow: 0.04 });
+      // Her lamp is on the floor by her, her hand cupped round it: a glow, not a light.
+      lamp = { at: inTunnel(4.35, 0.62), light: 0.5, shadows: false, swing: 0 };
+    }
   } else {
     // 'four': round the lamp on the floor. Wynn counts them (her head turns
     // from one to the next on her line); Tor answers to the dark, not to them.

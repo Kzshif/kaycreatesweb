@@ -16,8 +16,11 @@ process.env.SHORTS_GL ??= 'swangle';
 export const UNAIRED = path.join(ROOT, 'unaired');
 export const OUT = path.join(UNAIRED, 'output');
 const SRC = path.join(UNAIRED, 'remotion');
-const BUNDLE_DIR = path.join(CACHE, 'unaired-bundle');
-const HASH_FILE = path.join(CACHE, 'unaired-bundle.hash');
+// UNAIRED_BUNDLE gives a run a bundle folder (and hash file) of its own, so it never rebuilds the
+// bundle that a render running beside it is serving from.
+const BUNDLE_NAME = process.env.UNAIRED_BUNDLE || 'unaired-bundle';
+const BUNDLE_DIR = path.join(CACHE, BUNDLE_NAME);
+const HASH_FILE = path.join(CACHE, `${BUNDLE_NAME}.hash`);
 // The bundle reads these besides its own source (grain.py makes the grain tiles in its public folder).
 const EXTRA = [path.join(UNAIRED, 'bible', 'characters', 'cast.json'), path.join(ROOT, 'package-lock.json'), path.join(UNAIRED, 'tools', 'grain.py')];
 const PUBLIC_DIR = path.join(CACHE, 'unaired-public');
