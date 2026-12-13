@@ -28,7 +28,7 @@ export type FaceSpec = {
 export const FACES: Record<string, FaceSpec> = {
   fenn: { id: 'fenn-ohlin', name: 'FENN OHLIN', district: '3', age: 13, hair: 'cowlick', brows: { inner: 0.42, outer: -0.06 }, skin: '#E8BF9F', hairHex: '#17130F' },
   maren: { id: 'maren-holt', name: 'MAREN HOLT', district: '4', age: 16, hair: 'braid', brows: { inner: 0.22, outer: 0.06, arch: 1.1 }, skin: '#B27E55', hairHex: '#9F7F4A' },
-  davin: { id: 'davin-strake', name: 'DAVIN STRAKE', district: '5', age: 13, hair: 'bowl', brows: { inner: 0.14, outer: -0.05 }, skin: '#D9A982', hairHex: '#5E3F2A' },
+  davin: { id: 'davin-strake', name: 'DAVIN STRAKE', district: '5', age: 13, hair: 'bowl', brows: { inner: 0.14, outer: -0.05 }, skin: '#B27E55', hairHex: '#3A281C' },
   rollo: { id: 'rollo-brask', name: 'ROLLO BRASK', district: '6', age: 14, hair: 'shaved', brows: { inner: -0.12, outer: 0.12, weight: 1.2 }, skin: '#8E5C3B', hairHex: '#17130F' },
   briony: { id: 'briony-fell', name: 'BRIONY FELL', district: '7', age: 14, hair: 'bun-pencil', brows: { inner: 0.3, outer: 0.1 }, skin: '#F2D7C2', hairHex: '#8E3B1E' },
   hob: { id: 'hob-tiller', name: 'HOB TILLER', district: '9', age: 12, hair: 'curls', brows: { inner: 0.36, outer: 0.26, arch: 1.4 }, skin: '#C49A6C', hairHex: '#3A281C' },
