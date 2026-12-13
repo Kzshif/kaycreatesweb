@@ -144,7 +144,7 @@ export const BOOK: Record<string, Look> = {
   'tor-ashlar': fromSheet('tor-ashlar', {
     // Upright but with the head bowed, weight back on his heels. Broad square shoulders.
     build: { shoulder: 0.126, hip: 0.058, limb: 0.0125, slope: 0.01 },
-    hair: 'flat-crown',
+    hair: ['cap-short'], // shaved close: dark stubble over the whole scalp to the nape (the crown-only shell read bald from behind)
     kit: ['rag-knot', 'chalk-cuffs'],
     posture: { lean: -0.05, head: { pitch: 0.26 }, armL: { out: 0.1, bend: 0.2 }, armR: { out: 0.1, bend: 0.2 } },
     brow: 1.5,
@@ -343,7 +343,7 @@ export const BOOK: Record<string, Look> = {
     district: '4',
     heightCm: 180,
     build: { shoulder: 0.106, limb: 0.0112 },
-    hair: 'crop',
+    hair: ['cap-short'], // a salt-stiff crop, cut close all round
     kit: [],
     posture: { lean: 0.06, legL: { out: 0.12 }, legR: { out: 0.12, bend: 0.05 }, armL: { out: 0.12, bend: 0.35 }, armR: { out: 0.12, bend: 0.35 } },
     brow: 1.1,
