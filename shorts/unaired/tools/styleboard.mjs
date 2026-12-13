@@ -33,6 +33,11 @@ const WORDS = new Set(['card', 'caption', 'night', 'thumb']);
 const DIR = path.join(OUT, 'style-board');
 const FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf';
 
+/** Hair that covers the head down to the nape. */
+const COVERS_NAPE = new Set(['cap', 'cap-short', 'bowl']);
+/** Adults whose bare head is the design, not a gap. */
+const BARE_BY_DESIGN = { 'tertius-bloom': "the escort's Capitol topknot", 'aurelian-vosk': 'bald, with a line of silver at the back' };
+
 /** Bundle looks.ts and read the figure book, then check it against cast.json, roster23.csv and Figure.tsx. */
 async function checkBook() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ug-book-'));
@@ -57,6 +62,15 @@ async function checkBook() {
     } else if (key !== 'archivist' && !key.includes('@')) problems.push(`${key}: on neither a sheet nor the roster`);
     for (const h of [lk.hair].flat()) if (h !== 'none' && !figure.includes(`case '${h}'`)) problems.push(`${key}: hair '${h}' is not drawn by Figure.tsx`);
     for (const k of lk.kit) if (!figure.includes(`kit.includes('${k}')`)) problems.push(`${key}: kit '${k}' is not drawn by Figure.tsx`);
+    // Hair reads from every side (viral notes, rule 11). Tor's crown-only shell and Skerry's crop passed this
+    // book while both read bald from behind, so: every head is covered to the nape, unless a hood or a
+    // headscarf covers it or it is bare by design (named below); and every girl has a style over her cap.
+    const parts = [lk.hair].flat();
+    const sex = sheet?.sex ?? tribute?.sex;
+    const covered = parts.some((h) => COVERS_NAPE.has(h)) || lk.kit.includes('hood') || lk.kit.includes('headscarf') || key in BARE_BY_DESIGN;
+    if (!covered) problems.push(`${key}: hair ${JSON.stringify(lk.hair)} leaves the back of the head bare; add 'cap' or 'cap-short'`);
+    if (sex === 'F' && !parts.some((h) => !COVERS_NAPE.has(h) && h !== 'none'))
+      problems.push(`${key}: a girl with only a cap; give her a style over it (bob, shoulder, long, braids, bunches, bun-high...)`);
   }
   return { count: Object.keys(BOOK).length, problems };
 }
