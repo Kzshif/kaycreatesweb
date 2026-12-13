@@ -24,7 +24,7 @@ On record: Died in the 23rd Games, day 4 (ledge collapse).
 |---|---|
 | Height | 1.02 (173 cm) |
 | Posture | Very upright, chin high, shoulders back: always posed. |
-| Hair | Long, glossy platinum hair worn down past her shoulders. |
+| Hair | Long, glossy platinum hair pulled back into a ponytail, two strands left loose at her temples for the cameras. |
 | Scarf | None. A brooch glint at the collar. |
 | Limp | None. |
 | Colour | Orchid `#E05BC9` (District 1) |
@@ -33,7 +33,7 @@ On record: Died in the 23rd Games, day 4 (ledge collapse).
 | Clothes | plum velvet top `#6E3F69`, long sleeves; trousers `#2A2430`; shoes `#18151A` |
 | Brows | Thin high arches; one is often raised. |
 | Marks | None. |
-| Read at a glance by | The long platinum hair and the posed stance. |
+| Read at a glance by | The platinum ponytail and the posed stance. |
 
 Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
 hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the

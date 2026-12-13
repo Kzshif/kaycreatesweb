@@ -162,7 +162,10 @@ export const BOOK: Record<string, Look> = {
   'cameo-vane': fromSheet('cameo-vane', {
     // Very upright, chin high, shoulders back: always posed.
     build: { shoulder: 0.098, limb: 0.0098 },
-    hair: ['cap', 'long'], // long, glossy and worn down: she plays to the cameras
+    // Pulled back into a glossy ponytail, two strands left loose at the temples for the cameras. Her long
+    // hair worn down made a pale hood round her face from the front and a grey veil from behind, and the
+    // hooded outline belongs to the Archivist alone.
+    hair: ['cap', 'strands', 'ponytail'],
     kit: ['brooch'],
     posture: { lean: -0.06, head: { pitch: -0.14, yaw: 0.1 }, shoulders: { fwd: -0.012, raise: 0.004 }, armL: { out: 0.16, bend: 0.3 }, armR: { fwd: 0.1, out: 0.12, bend: 0.5 }, legL: { fwd: 0.08, out: 0.06, bend: 0.12 } },
     brow: 0.7,
