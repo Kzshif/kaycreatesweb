@@ -45,7 +45,6 @@ Young man, slow drawl, deep and calm.
 
 ## Appears in
 
-- #002: Game 23 · File 2, "Chalk"
 - #004: Game 23 · File 3, "The Drop"
 - #005: Game 23 · File 4, "Faces in the Fog"
 - #013: Game 23 · File 9, "Two Left"

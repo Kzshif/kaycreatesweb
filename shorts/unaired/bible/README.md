@@ -58,6 +58,23 @@ To restore `secrets.md` in a fresh checkout (the passphrase is held by the chann
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in unaired/bible/secrets.md.enc -out unaired/bible/secrets.md
 ```
 
+### The learning loop
+
+When a file goes up, add a line `#NNN,<its link>` to `unaired/published.csv` (under the `file,url`
+header). Once files have numbers, export them from YouTube Studio (Analytics, Advanced mode, Content,
+with the metrics Views, Average percentage viewed, Stayed to watch or Swiped away, and Comments added)
+and run:
+
+```bash
+npm run review -- path/to/export.csv
+```
+
+To read the theories as well, add `--comments comments.txt`: one comment per line, with `#NNN` first to
+tie it to a file (a CSV with a `text` column works too). The report says which hooks, people and
+threads hold viewers, what commenters talk about and build theories on, and how to steer Season 2:
+who gets more files, which hooks to reuse, which threads to pay off. It is written to
+`unaired/output/review/`, which is kept out of git because it quotes viewers.
+
 ## Status
 
 Phase 1 is done. On 2026-12-08 the owner said to go ahead and adjust the finished Shorts, so the

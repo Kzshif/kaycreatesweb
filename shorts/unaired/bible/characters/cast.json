@@ -308,7 +308,6 @@
       "role": "Tribute of the 23rd. The lone hunter on the crane.",
       "on_record": "Died in the 23rd Games, day 5 (crane collapse).",
       "appears": [
-        "#002",
         "#004",
         "#005",
         "#013"
@@ -361,7 +360,6 @@
       "role": "Tribute of the 23rd. The friendly ally who sells the group out, then comes back.",
       "on_record": "Died in the 23rd Games, day 4.",
       "appears": [
-        "#002",
         "#007",
         "#008",
         "#010",
@@ -416,7 +414,6 @@
       "role": "Tribute of the 23rd. The tunnel guide.",
       "on_record": "Died in the 23rd Games, day 5.",
       "appears": [
-        "#002",
         "#005",
         "#007",
         "#008",

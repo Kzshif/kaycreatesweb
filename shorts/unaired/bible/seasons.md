@@ -142,8 +142,8 @@ other tributes are faces in the yard, not names.
 - HOLLIS, to Tally: "Who here knows what you don't?" Her eyes go to Tor.
 - Tor at his block (name tag: 18, District 2). He knocks once on the stone and listens.
   - TALLY: "You tap the stone. Why?" TOR: "To hear if it's lying."
-- A District 1 tribute straightens her collar in a polished pillar. NARRATOR: "Some trained for the
-  arena. Some trained for the cameras."
+- A District 1 tribute (Cameo Vane, not named on screen) straightens her collar in a polished
+  pillar. NARRATOR: "Some trained for the arena. Some trained for the cameras."
 - Ivo on the steps (name tag: 15, District 8), tying and untying a knot, watching Tally.
 - Night. Ivo sits by Tally.
   - IVO: "My sister won the seventeenth." "Then she got sick. That's what the letter said."

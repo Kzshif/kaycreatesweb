@@ -45,7 +45,6 @@ Young woman, warm country lilt, laughs easily.
 
 ## Appears in
 
-- #002: Game 23 · File 2, "Chalk"
 - #007: Game 23 · File 5, "No Sponsor on Record"
 - #008: Game 23 · File 6, "The Pumphouse"
 - #010: Game 23 · File 7, "Violet"

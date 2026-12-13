@@ -17,7 +17,8 @@
     "render": "node pipeline/cli.mjs render",
     "qa": "node pipeline/cli.mjs qa",
     "make": "node pipeline/cli.mjs make",
-    "next": "node pipeline/cli.mjs next"
+    "next": "node pipeline/cli.mjs next",
+    "review": "node unaired/tools/review.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.0",

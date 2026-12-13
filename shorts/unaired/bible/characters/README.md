@@ -13,9 +13,9 @@ No character here is a canon character, and no name reuses a canon first name or
 | 2 | [Tor Ashlar](02-tor-ashlar.md) | District 2 | 23 | Tribute of the 23rd | `#E5484D` | #002 #004 #005 #007 #008 #010 #011 #013 #014 |
 | 3 | [Ivo Sett](03-ivo-sett.md) | District 8 | 23 | Tribute of the 23rd | `#9D6CF0` | #002 #004 #005 #007 #008 #010 |
 | 4 | [Cameo Vane](04-cameo-vane.md) | District 1 | 23 | Tribute of the 23rd | `#E05BC9` | #002 #004 #005 #008 #010 #011 |
-| 5 | [Ansel Kerf](05-ansel-kerf.md) | District 7 | 23 | Tribute of the 23rd | `#3FB56B` | #002 #004 #005 #013 |
-| 6 | [Merle Fold](06-merle-fold.md) | District 10 | 23 | Tribute of the 23rd | `#E87A90` | #002 #007 #008 #010 #011 |
-| 7 | [Wynn Davey](07-wynn-davey.md) | District 12 | 23 | Tribute of the 23rd | `#F07A2A` | #002 #005 #007 #008 #010 #011 #013 |
+| 5 | [Ansel Kerf](05-ansel-kerf.md) | District 7 | 23 | Tribute of the 23rd | `#3FB56B` | #004 #005 #013 |
+| 6 | [Merle Fold](06-merle-fold.md) | District 10 | 23 | Tribute of the 23rd | `#E87A90` | #007 #008 #010 #011 |
+| 7 | [Wynn Davey](07-wynn-davey.md) | District 12 | 23 | Tribute of the 23rd | `#F07A2A` | #005 #007 #008 #010 #011 #013 |
 | 8 | [Margit Brenn](08-margit-brenn.md) | District 5 | 23 | Tally and Nim's mother | `#F4D03F` | #001 #014 |
 | 9 | [Hollis Vale](09-hollis-vale.md) | District 5 | 16 | Victor of the 16th | `#F4D03F` | #001 #002 #014 |
 | 10 | [Aemilia Quoin](10-aemilia-quoin.md) | District 2 | 19 | Victor of the 19th | `#E5484D` | #002 |

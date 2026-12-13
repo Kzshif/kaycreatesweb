@@ -45,7 +45,6 @@ Young girl, husky, quick wit.
 
 ## Appears in
 
-- #002: Game 23 · File 2, "Chalk"
 - #005: Game 23 · File 4, "Faces in the Fog"
 - #007: Game 23 · File 5, "No Sponsor on Record"
 - #008: Game 23 · File 6, "The Pumphouse"
