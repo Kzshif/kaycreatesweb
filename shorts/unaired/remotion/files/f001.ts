@@ -39,8 +39,9 @@ export const F001: Script = {
   },
   cast: ['tally-brenn', 'margit-brenn', 'nim-brenn@8', 'tertius-bloom', 'hollis-vale', 'archivist'],
   continuity: [{ who: 'tally-brenn', kit: 'key', from: 's16', note: 'She takes the key in the goodbye room (s12) and holds it; on the platform she wears it on its cord, and from then on.' }],
-  // Let it breathe: every shot between the hook and the end card holds 0.7 s longer after its lines.
-  pace: { hold: 0.7 },
+  // v4: no padding. The narration carries the file from the first frame to the last; the one held
+  // silence is the turn (s12), where she takes the key. (v2 held every shot 0.7 s past its lines and
+  // the file sat silent for 36 of its 79 seconds: it read as paused.)
   shots: [
     {
       id: 's01',
@@ -48,11 +49,11 @@ export const F001: Script = {
       what: 'The file card lands: THE 23RD HUNGER GAMES, File 1 of 10. The bar over the tribute burns away: TALLY BRENN, 16. UNAIRED is stamped between the two lines.',
       camera: 'Flat, on the archive desk.',
       sound: 'Typewriter keys, the ember crackle of the bar, the stamp, the archive motif.',
-      lead: 0.2,
-      hold: 0.5,
+      lead: 0.1,
+      hold: 0.25,
       lines: [
         { id: 'l01', who: 'narrator', text: 'The twenty-third Hunger Games.', note: 'Clear and level: a title read out. The hook is the words themselves.' },
-        { id: 'l02', who: 'narrator', text: 'The Capitol cut this reaping from the broadcast.', after: 0.5, note: 'A shade lower. A fact someone should not be saying.' },
+        { id: 'l02', who: 'narrator', text: 'The Capitol cut this reaping from the broadcast.', after: 0.25, note: 'A shade lower. A fact someone should not be saying.' },
       ],
       cues: [
         { at: 0, sound: 'motif', gain: -4 },
@@ -70,9 +71,12 @@ export const F001: Script = {
       camera: 'High and wide over the stage; a slow lateral drift left.',
       sound: 'Wind, the turbines’ low hum, a murmur held down.',
       dur: 2.6,
-      lead: 0.25,
-      hold: 0.3,
-      lines: [{ id: 'l03', who: 'narrator', text: 'District Five. Reaping day.' }],
+      lead: 0.15,
+      hold: 0.2,
+      lines: [
+        { id: 'l03', who: 'narrator', text: 'District Five. Reaping day.' },
+        { id: 'l30', who: 'narrator', text: 'Watch the back row.', after: 0.25, note: 'Leaning in. The figure is in this very shot, on the right third: the rewatch starts here.' },
+      ],
       // Aimed 2.5 m right of the square's middle, so the back-row figure at the families' edge stays
       // on the right third through the drift (about 72% across to 67%), never in the centre.
       cam: {
@@ -89,11 +93,11 @@ export const F001: Script = {
       what: 'Along the front row of the sixteens, face after face, to Tally at the aisle end.',
       camera: 'Lateral dolly at eye height along the row, left to right, settling on Tally.',
       sound: 'Wind. The murmur.',
-      lead: 0.3,
-      hold: 0.2,
+      lead: 0.1,
+      hold: 0.15,
       lines: [
         { id: 'l04', who: 'narrator', text: 'Tally Brenn was sixteen.' },
-        { id: 'l05', who: 'narrator', text: 'When she was scared, she counted.', after: 0.3 },
+        { id: 'l05', who: 'narrator', text: 'When she was scared, she counted.', after: 0.2 },
       ],
       // The dolly passes the row in the first half of the shot and finds Tally on 'sixteen'; it holds on
       // her for the rest, and her name tag goes up once she is there. (Over the whole shot she only came
@@ -110,13 +114,11 @@ export const F001: Script = {
     },
     {
       id: 's04',
-      // Her counting fingers: long enough to read the habit.
-      breathe: 0.2,
       scene: 'square',
       what: 'Two fingers tap her thigh on every number, her face tipped forward as if listening for a machine.',
       camera: 'Medium, from in front and to her right, across the pen rope: the tapping hand and her face in one frame. A slow creep in.',
       sound: 'Her count. Each tap lands on a number.',
-      lead: 0.15,
+      lead: 0.1,
       hold: 0.15,
       lines: [
         { id: 'l06', who: 'tally-brenn', text: 'Forty-one.', gain: -8, note: 'Under her breath. Even, like a metronome. The only sign of fear is that she has not stopped.' },
@@ -136,8 +138,8 @@ export const F001: Script = {
       what: 'At the rope behind the pens: Nim, eight, too young to be reaped, holds her mother’s hand. Her other hand taps two fingers on her thigh. She is counting too.',
       camera: 'At Nim’s eye height, from the empty strip behind the twelves. A slow creep in.',
       sound: 'Margit humming the turbines’ low note under the wind.',
-      lead: 0.3,
-      hold: 0.35,
+      lead: 0.1,
+      hold: 0.2,
       lines: [{ id: 'l09', who: 'narrator', text: 'Her sister Nim, too young to be reaped, counted with her.' }],
       cues: [{ at: 0.2, sound: 'hum', gain: -15 }],
       cam: {
@@ -151,15 +153,14 @@ export const F001: Script = {
     },
     {
       id: 's06',
-      // The hand in the ball: let the wait hurt.
-      breathe: 0.3,
       scene: 'square',
       what: 'On the stage the escort, up on his toes, reaches into the girls’ ball and draws one slip.',
       camera: 'From the pens, looking up at the stage. Still.',
       sound: 'Slips rustling in glass. The microphone breathing.',
       dur: 2.6,
-      lead: 0.35,
-      lines: [{ id: 'l11', who: 'narrator', text: 'The escort drew one name.' }],
+      lead: 0.15,
+      hold: 0.2,
+      lines: [{ id: 'l11', who: 'narrator', text: 'On the stage, the escort drew one name.' }],
       cues: [
         { at: 0.85, sound: 'rustle', gain: -12 },
         { at: 0.0, sound: 'pa-hum', gain: -18 },
@@ -181,8 +182,8 @@ export const F001: Script = {
       what: 'At the microphone he unfolds the slip and reads the name.',
       camera: 'Low, from below the stage edge and to one side, the microphone beside his face. Still.',
       sound: 'His voice through the square’s loudspeakers, a slap of echo off the Justice Building.',
-      lead: 0.4,
-      hold: 0.35,
+      lead: 0.2,
+      hold: 0.3,
       lines: [{ id: 'l12', who: 'tertius-bloom', text: 'Tally Brenn.', fx: 'pa', note: 'Bright, practised. A catch at the end of it.' }],
       cam: { from: { pos: [1.9, 2.0, -14.6], look: [0.1, 3.0, -18.3], fov: 30 } },
       lens: { from: { focus: [0, 3.1, -18.3], range: 2.2, bokeh: 1.5 } },
@@ -196,15 +197,18 @@ export const F001: Script = {
     },
     {
       id: 's08',
-      // Her name. The count stops; we stay on it.
-      breathe: 0.8,
+      // Her name. The count stops; a beat of it, then the narrator.
       scene: 'square',
       what: 'Tally. The count has stopped. Her fingers are still. She looks up at the stage.',
       camera: 'Close, from her left this time, a slow push. Let it sit.',
       sound: 'The murmur drops away. One low swell under everything.',
       dur: 3.0,
-      lead: 1.0,
-      lines: [{ id: 'l13', who: 'narrator', text: 'The count stopped.', note: 'Almost under the swell. Leave the silence before it.' }],
+      lead: 0.6,
+      hold: 0.2,
+      lines: [
+        { id: 'l13', who: 'narrator', text: 'The count stopped.', note: 'Almost under the swell. A short silence before it.' },
+        { id: 'l31', who: 'narrator', text: 'Nobody volunteered.', after: 0.35, note: 'Flat. The district looked at its feet.' },
+      ],
       cues: [{ at: 0.1, sound: 'swell', gain: -8 }],
       cam: {
         from: { pos: [-3.35, 1.5, -8.5], look: [-2.45, 1.44, -7.3], fov: 32 },
@@ -226,8 +230,8 @@ export const F001: Script = {
       what: 'The goodbye room. Margit holds out a brass pump key on a cord. Tally stands with both hands down. Nim stands back by the wall, watching.',
       camera: 'Locked off, wide, from the open side of the room: three people, three clear shapes.',
       sound: 'Room tone. The crowd outside, muffled.',
-      lead: 0.35,
-      hold: 0.3,
+      lead: 0.12,
+      hold: 0.15,
       lines: [{ id: 'l14', who: 'narrator', text: 'In the goodbye room, her mother held out her father’s pump key.' }],
       // A step further back on the open side and turned a touch right: Tally at the left, Margit in the
       // middle, Nim by the wall at about three-quarters across, clear of the buttons on the right edge.
@@ -241,11 +245,11 @@ export const F001: Script = {
       what: 'Side on: Tally on the left, her mother on the right, the key hanging between them in the window light.',
       camera: 'Side on, chest height, a slow push toward the key.',
       sound: 'Room tone. The key’s cord creaks once.',
-      lead: 0.3,
-      hold: 0.4,
+      lead: 0.1,
+      hold: 0.25,
       lines: [
         { id: 'l15', who: 'narrator', text: 'He drowned at the reservoir when Tally was twelve.' },
-        { id: 'l16', who: 'tally-brenn', text: 'I said I’d never touch it.', after: 0.45, note: 'Flat. A rule she made at twelve.' },
+        { id: 'l16', who: 'tally-brenn', text: 'I said I’d never touch it.', after: 0.35, note: 'Flat. A rule she made at twelve.' },
       ],
       cam: {
         from: { pos: [-2.26, 1.42, 1.42], look: [0.3, 1.28, -0.5], fov: 50 },
@@ -261,11 +265,11 @@ export const F001: Script = {
       scene: 'goodbye',
       what: 'Margit, close. Brows level. She does not lower her hand.',
       camera: 'Locked off, close, over Tally’s shoulder.',
-      lead: 0.25,
-      hold: 0.3,
+      lead: 0.12,
+      hold: 0.25,
       lines: [
         { id: 'l17', who: 'margit-brenn', text: 'Then don’t use it.', note: 'Plain. No pleading.' },
-        { id: 'l18', who: 'margit-brenn', text: 'Carry it.', after: 0.5 },
+        { id: 'l18', who: 'margit-brenn', text: 'Carry it.', after: 0.4 },
       ],
       // From behind Tally's right shoulder: Margit's face in the middle, the key hanging below it, and
       // Tally's head a soft edge on the left. Straight from behind, the key sat beside Tally's head under
@@ -278,14 +282,13 @@ export const F001: Script = {
     },
     {
       id: 's12',
-      // The long beat before she takes the key.
-      breathe: 0.5,
+      // The file's one held silence: the beat before she takes the key.
       scene: 'goodbye',
       what: 'Tally, close, the key hanging in front of her. A long beat. Then she reaches out and closes her hand round it.',
       camera: 'Locked off, close on Tally, the key sharp in the foreground.',
       sound: 'Nothing but breath. A small brass note as her fingers close.',
       dur: 4.0,
-      lead: 2.9,
+      lead: 2.6,
       hold: 0.3,
       turn: true,
       lines: [{ id: 'l19', who: 'narrator', text: 'She took it.', note: 'Quiet. After the brass note, not on it.' }],
@@ -308,8 +311,8 @@ export const F001: Script = {
       scene: 'goodbye',
       what: 'Nim grips Tally’s sleeve. Tally crouches to her height.',
       camera: 'Locked off, side on, low.',
-      lead: 0.6,
-      hold: 0.3,
+      lead: 0.25,
+      hold: 0.2,
       lines: [{ id: 'l20', who: 'tally-brenn', text: 'Count to sixty. Then breathe.', note: 'Gentle. The only time her voice warms.' }],
       cam: { from: { pos: [-0.52, 0.9, 1.25], look: [-0.54, 0.85, -0.92], fov: 42 } },
       lens: { from: { focus: [-0.5, 1.0, -0.9], range: 0.9, bokeh: 2.6 } },
@@ -322,11 +325,10 @@ export const F001: Script = {
     {
       id: 's14',
       // Nim takes up the count.
-      breathe: 0.3,
       scene: 'goodbye',
       what: 'Nim, close and alone in the frame, starts counting.',
       camera: 'Locked off, at Nim’s height, a pace away to her front right: only Nim, head and shoulders to the knee.',
-      lead: 0.3,
+      lead: 0.2,
       hold: -0.25,
       lines: [
         { id: 'l21', who: 'nim-brenn', text: 'One.', note: 'Small and clear. Doing it right.' },
@@ -346,8 +348,8 @@ export const F001: Script = {
       scene: 'goodbye',
       what: 'By the door the escort crouches and gives Nim the folded slip with her sister’s name on it.',
       camera: 'Locked off, toward the door.',
-      lead: 0.35,
-      hold: 0.35,
+      lead: 0.12,
+      hold: 0.2,
       lines: [{ id: 'l24', who: 'narrator', text: 'The escort left Nim the slip with her sister’s name on it.' }],
       cam: { from: { pos: [0.4, 1.05, 1.6], look: [-2.0, 0.85, 0.25], fov: 46 } },
       lens: { from: { focus: [-2.05, 0.9, 0.25], range: 1.4, bokeh: 2 } },
@@ -368,14 +370,13 @@ export const F001: Script = {
     {
       id: 's16',
       // The train step.
-      breathe: 0.1,
       scene: 'platform',
       enter: { kind: 'whip', dir: -1 },
       what: 'The train step, side on. Hollis Vale in the doorway, one gloved hand on the rail, holds the other out to her. Tally looks back once, then takes it.',
       camera: 'From the platform, in front of the door and to its left: Hollis lit in the doorway on the left of frame, Tally on the right, apart, so only their hands meet. A slow drift in.',
       sound: 'Steam, the engine idling, a whistle far down the line. Her two steps on the stone.',
-      lead: 0.3,
-      hold: 0.6,
+      lead: 0.15,
+      hold: 0.5,
       lines: [{ id: 'l26', who: 'narrator', text: 'Her mentor, Hollis Vale, hadn’t brought a tribute home in six years.' }],
       cues: [
         { at: 0, sound: 'steam', gain: -11 },
@@ -410,8 +411,8 @@ export const F001: Script = {
       what: 'The back row of the square, through the fog. A figure in a long ash coat, hood up, knots a thread without looking at it. Then it turns away.',
       camera: 'One slow push in. The figure stays off centre.',
       sound: 'Wind. One low note of the archive motif. Two steps on gravel as it turns. The tape tears.',
-      lead: 0.45,
-      hold: 1.35,
+      lead: 0.3,
+      hold: 1.1,
       lines: [{ id: 'l27', who: 'narrator', text: 'And in the back row stood someone nobody could name.', note: 'Slower. Let "nobody could name" sit.' }],
       cues: [
         { at: 0.3, sound: 'motif-low', gain: -10 },
@@ -438,8 +439,8 @@ export const F001: Script = {
       what: 'The file card again, stamped. The question, then where the file continues.',
       camera: 'Flat, on the archive desk.',
       sound: 'The archive motif resolves. A typewriter types the question.',
-      lead: 0.7,
-      hold: 1.8,
+      lead: 0.35,
+      hold: 1.6,
       lines: [{ id: 'l28', who: 'narrator', text: 'Who was standing in the back row?', note: 'Quiet. Not a cliffhanger voice: a clerk who has noticed something.' }],
       cues: [
         { at: 0, sound: 'motif', gain: -6 },

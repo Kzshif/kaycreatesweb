@@ -1,6 +1,6 @@
 // A Short at full size: every frame of a file. 3D shots come from their cached plates (served over
-// HTTP by the pipeline), each plate held for two output frames with a half blend into the next on
-// the odd one; without plates (Studio, quick checks) the scene is drawn live. Flat shots, the file
+// HTTP by the pipeline), one full-size plate per frame; without plates (Studio, quick checks) the scene
+// is drawn live. Flat shots, the file
 // card and the end card, are drawn here. On the footage: the archive finish, its glitch, the tape's
 // timecode and the slates. Over everything, crisp: the captions.
 import React, { useMemo } from 'react';
@@ -37,7 +37,12 @@ export type ShortProps = {
 
 type Burst = { at: number; len: number; amount: number };
 
-/** Every burst of tape damage in the Short, in frames: the script's own, and a catch at every change of place. */
+/**
+ * Every burst of tape damage in the Short, in frames: the script's own, the elimination cards', a
+ * 'glitch' cut, and a catch going into or out of the archive's own cards. v4: no catch between two
+ * places or on the other transitions. Damage every few seconds read as a bad video, not a damaged
+ * tape; kept to the beats that mean something, it still marks the footage as the archive's.
+ */
 export const bursts = (sc: Script, tl: Timeline): Burst[] => {
   const out: Burst[] = [];
   tl.shots.forEach((ts, i) => {
@@ -45,24 +50,17 @@ export const bursts = (sc: Script, tl: Timeline): Burst[] => {
     const t0 = ts.from / tl.fps;
     const local = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0 }));
     for (const g of shot.glitch ?? []) out.push({ at: ts.from + Math.round(atIn(g.at, local, ts.frames / tl.fps) * tl.fps), len: Math.max(2, Math.round((g.len ?? 0.3) * tl.fps)), amount: g.amount ?? 0.8 });
-    // The elimination cards: a catch as each cuts in, a harder tear as it goes.
+    // The elimination cards: a catch as each cuts in, a short tear as it goes.
     for (const o of shot.overlays ?? []) {
       if (o.kind !== 'fallen') continue;
       const s = atIn(o.at, local, ts.frames / tl.fps);
       const e = o.until !== undefined ? atIn(o.until, local, ts.frames / tl.fps) : s + 1.8;
-      out.push({ at: ts.from + Math.round(s * tl.fps), len: 4, amount: 0.5 });
-      out.push({ at: ts.from + Math.round(e * tl.fps) - 4, len: 5, amount: 0.75 });
+      out.push({ at: ts.from + Math.round(s * tl.fps), len: 3, amount: 0.4 });
+      out.push({ at: ts.from + Math.round(e * tl.fps) - 3, len: 4, amount: 0.5 });
     }
     const prev = tl.shots[i - 1];
-    if (prev && shot.enter) {
-      // A named transition makes the cut; 'glitch' is a heavier tear across it, the others a small catch.
-      if (shot.enter.kind === 'glitch') out.push({ at: ts.from - 4, len: 10, amount: 0.9 });
-      else if (shot.enter.kind !== 'redact') out.push({ at: ts.from, len: 3, amount: 0.28 });
-    } else if (prev && prev.scene !== ts.scene) {
-      // Harder going into and out of the archive's own cards than between two places.
-      const edge = !isPlated(prev.scene) || !isPlated(ts.scene);
-      out.push({ at: ts.from, len: edge ? 8 : 5, amount: edge ? 0.6 : 0.32 });
-    }
+    if (prev && shot.enter?.kind === 'glitch') out.push({ at: ts.from - 4, len: 10, amount: 0.9 });
+    else if (prev && !shot.enter && prev.scene !== ts.scene && (!isPlated(prev.scene) || !isPlated(ts.scene))) out.push({ at: ts.from, len: 5, amount: 0.45 });
   });
   return out;
 };
@@ -89,12 +87,10 @@ const PlateLayer: React.FC<{ base: string; ts: TimedShot; frame: number; freeze?
       </AbsoluteFill>
     );
   }
-  const k = frame - ((frame - ts.from) % 2);
-  const blend = frame !== k && k + 2 < ts.from + ts.frames;
+  // One plate per frame, drawn at the size it was rendered: nothing blended, nothing scaled.
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      <Img src={src(k)} style={style} />
-      {blend ? <Img src={src(k + 2)} style={{ ...style, opacity: 0.5 }} /> : null}
+      <Img src={src(frame)} style={style} />
     </AbsoluteFill>
   );
 };
@@ -259,7 +255,7 @@ const Words: React.FC<{ sc: Script; tl: Timeline; chunks: Chunk[] }> = ({ sc, tl
   const ts = tl.shots.find((s) => f >= s.from && f < s.from + s.frames) ?? tl.shots[tl.shots.length - 1];
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
-      <CaptionLine chunk={chunk} t={t} y={captionY(sc.shots[ts.index])} />
+      <CaptionLine chunk={chunk} t={t} y={captionY(sc.shots[ts.index])} narrator={districtHex(sc.district)} />
     </AbsoluteFill>
   );
 };

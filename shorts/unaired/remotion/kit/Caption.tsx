@@ -1,35 +1,27 @@
-// Captions, typed onto the frame as the words are spoken: 2-4 words at a time, the word being said
-// lit in the speaker's district colour, the words already said in parchment. The line is laid out at
-// its full width before a letter shows, so nothing slides while it types, like paper in a typewriter.
+// Captions, on screen as the words are spoken: up to three words at a time, big, in capitals, each word
+// popping in whole the moment it is said, the word being said lit in the speaker's colour. The line is
+// laid out at its full width before a word shows, so nothing slides as it fills.
+//
+// v4 (for a wide audience on a phone): bigger and bolder, an outline instead of a box, whole words instead
+// of letters typed one by one (the typing and the blinking caret read as flicker), and the narrator's
+// current word lit in the file's own district colour, so the highlight is always visible.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
-import { chunkAt, speakerColour, speakerTag, type Chunk, type Word } from './captions';
-import { C, SAFE, TYPE, mix, rgba } from './tokens';
+import { chunkAt, speakerColour, speakerTag, type Chunk } from './captions';
+import { C, SAFE, TYPE, rgba } from './tokens';
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+/** A small overshoot, so a word lands rather than fades. */
+const backOut = (x: number) => {
+  const c = 1.9;
+  const u = clamp01(x) - 1;
+  return 1 + (c + 1) * u * u * u + c * u * u;
+};
 
-/** Seconds per letter: a word finishes typing in about half the time it takes to say, within limits. */
-const perLetter = (w: Word) => Math.min(1 / 22, Math.max(1 / 90, ((w.end - w.start) * 0.5) / Math.max(1, w.text.length)));
-
-/** How many of a word's letters show at time t. */
-const typed = (w: Word, t: number) => (t < w.start ? 0 : Math.min(w.text.length, 1 + Math.floor((t - w.start) / perLetter(w))));
-
-const Caret: React.FC<{ colour: string; on: boolean }> = ({ colour, on }) => (
-  <span style={{ display: 'inline-block', width: 0, height: '0.82em', verticalAlign: '-0.1em', position: 'relative' }}>
-    <span
-      style={{
-        position: 'absolute',
-        left: '0.06em',
-        top: 0,
-        bottom: 0,
-        width: '0.09em',
-        background: colour,
-        opacity: on ? 0.9 : 0,
-        boxShadow: `0 0 12px ${rgba(colour, 0.6)}`,
-      }}
-    />
-  </span>
-);
+/** Seconds a word takes to pop in. */
+const POP = 0.11;
+/** The paper white of a word already said. */
+const INK = '#F6F0E2';
 
 export type CaptionLineProps = {
   chunk: Chunk;
@@ -40,10 +32,12 @@ export type CaptionLineProps = {
   size?: number;
   /** Show the speaker's name over dialogue. */
   tag?: boolean;
+  /** The colour the narrator's current word lights in (the file's district colour). */
+  narrator?: string;
 };
 
-export const CaptionLine: React.FC<CaptionLineProps> = ({ chunk, t, y = 1330, size = 66, tag = true }) => {
-  const colour = speakerColour(chunk.who);
+export const CaptionLine: React.FC<CaptionLineProps> = ({ chunk, t, y = 1330, size = 84, tag = true, narrator }) => {
+  const colour = chunk.who ? speakerColour(chunk.who) : narrator ?? speakerColour(undefined);
   const name = tag ? speakerTag(chunk.who) : undefined;
   const ws = chunk.words;
   // The word being said: the last one that has started. It hands the light on as the next begins.
@@ -51,11 +45,9 @@ export const CaptionLine: React.FC<CaptionLineProps> = ({ chunk, t, y = 1330, si
   ws.forEach((w, i) => {
     if (t >= w.start) cur = i;
   });
-  const lastEnd = ws[ws.length - 1].end;
-  const done = t > lastEnd;
-  const enter = clamp01((t - chunk.start) / 0.1);
-  const leave = clamp01((chunk.end - t) / 0.12);
-  const blink = Math.floor((t - lastEnd) * 2.4) % 2 === 0;
+  const enter = clamp01((t - chunk.start) / 0.06);
+  const leave = clamp01((chunk.end - t) / 0.08);
+  const stroke = Math.round(size * 0.13);
 
   return (
     <div
@@ -64,55 +56,58 @@ export const CaptionLine: React.FC<CaptionLineProps> = ({ chunk, t, y = 1330, si
         left: SAFE.left,
         width: SAFE.right - SAFE.left,
         top: y,
-        transform: `translateY(calc(-50% + ${(1 - enter) * 8}px))`,
+        transform: 'translateY(-50%)',
         opacity: Math.min(enter, leave),
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: 10,
+        gap: 12,
       }}
     >
       {name ? (
-        <div style={{ fontFamily: TYPE.record, fontWeight: 700, fontSize: Math.round(size * 0.36), letterSpacing: '0.24em', color: rgba(colour, 0.92), textShadow: '0 1px 6px rgba(0,0,0,0.8)' }}>
-          <span style={{ display: 'inline-block', width: '0.55em', height: '0.55em', background: colour, marginRight: '0.6em', transform: 'translateY(-0.05em)' }} />
+        <div style={{ fontFamily: TYPE.record, fontWeight: 700, fontSize: Math.round(size * 0.36), letterSpacing: '0.24em', color: colour, textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 14px rgba(0,0,0,0.8)' }}>
+          <span style={{ display: 'inline-block', width: '0.55em', height: '0.55em', background: colour, marginRight: '0.6em', transform: 'translateY(-0.05em)', boxShadow: '0 0 6px rgba(0,0,0,0.9)' }} />
           {name}
         </div>
       ) : null}
       <div
         style={{
           maxWidth: '100%',
-          padding: `${Math.round(size * 0.16)}px ${Math.round(size * 0.38)}px ${Math.round(size * 0.2)}px`,
-          background: rgba(C.black, 0.6),
-          borderRadius: 4,
-          boxShadow: `0 0 ${Math.round(size * 0.55)}px ${Math.round(size * 0.22)}px ${rgba(C.black, 0.42)}`,
           fontFamily: TYPE.caption,
           fontWeight: 700,
           fontSize: size,
-          lineHeight: 1.12,
-          letterSpacing: '0.004em',
+          lineHeight: 1.08,
+          letterSpacing: '0.01em',
           textAlign: 'center',
-          color: C.parchment,
-          textShadow: '0 2px 10px rgba(0,0,0,0.7)',
+          textTransform: 'uppercase',
           whiteSpace: 'pre-wrap',
+          // The outline is drawn under the fill (paint-order), so it never thins the letters.
+          WebkitTextStroke: `${stroke}px ${C.black}`,
+          paintOrder: 'stroke fill',
+          textShadow: `0 ${Math.round(size * 0.06)}px ${Math.round(size * 0.22)}px rgba(0,0,0,0.65)`,
         }}
       >
         {ws.map((w, i) => {
-          const n = typed(w, t);
-          // Lit while it is said; fades back to paper over a few frames once the next word starts.
+          const shown = t >= w.start;
+          const p = clamp01((t - w.start) / POP);
+          const s = shown ? 0.78 + 0.22 * backOut(p) : 1;
+          // Lit while it is said; back to paper over a few frames once the next word starts.
           const next = ws[i + 1];
-          const lit = i === cur ? 1 : i < cur && next ? clamp01(1 - (t - next.start) / 0.12) : 0;
-          const ink = mix(C.parchment, colour, lit);
-          const caretHere = (i === cur && !done && n > 0) || (done && i === ws.length - 1);
+          const lit = i === cur ? 1 : i < cur && next ? clamp01(1 - (t - next.start) / 0.1) : 0;
           return (
             <React.Fragment key={i}>
               {i > 0 ? ' ' : ''}
-              <span style={{ color: ink, textShadow: lit > 0.05 ? `0 0 ${Math.round(size * 0.34)}px ${rgba(colour, 0.5 * lit)}, 0 2px 10px rgba(0,0,0,0.7)` : undefined }}>
-                {[...w.text].map((ch, k) => (
-                  <span key={k} style={{ opacity: k < n ? 1 : 0 }}>
-                    {ch}
-                    {caretHere && k === n - 1 ? <Caret colour={colour} on={!done || blink} /> : null}
-                  </span>
-                ))}
+              <span
+                style={{
+                  display: 'inline-block',
+                  opacity: shown ? clamp01(p * 2.2) : 0,
+                  transform: `scale(${s.toFixed(4)})`,
+                  transformOrigin: '50% 60%',
+                  color: lit > 0.5 ? colour : INK,
+                  filter: lit > 0.5 ? `drop-shadow(0 0 ${Math.round(size * 0.18)}px ${rgba(colour, 0.45)})` : undefined,
+                }}
+              >
+                {w.text}
               </span>
             </React.Fragment>
           );
@@ -123,10 +118,10 @@ export const CaptionLine: React.FC<CaptionLineProps> = ({ chunk, t, y = 1330, si
 };
 
 /** All of a Short's captions: shows whichever chunk is up at the current frame. */
-export const Captions: React.FC<{ chunks: Chunk[]; y?: number; size?: number; tag?: boolean; offset?: number }> = ({ chunks, y, size, tag, offset = 0 }) => {
+export const Captions: React.FC<{ chunks: Chunk[]; y?: number; size?: number; tag?: boolean; offset?: number; narrator?: string }> = ({ chunks, y, size, tag, offset = 0, narrator }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps - offset;
   const chunk = chunkAt(chunks, t);
-  return <AbsoluteFill style={{ pointerEvents: 'none' }}>{chunk ? <CaptionLine chunk={chunk} t={t} y={y} size={size} tag={tag} /> : null}</AbsoluteFill>;
+  return <AbsoluteFill style={{ pointerEvents: 'none' }}>{chunk ? <CaptionLine chunk={chunk} t={t} y={y} size={size} tag={tag} narrator={narrator} /> : null}</AbsoluteFill>;
 };

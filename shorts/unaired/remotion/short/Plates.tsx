@@ -1,6 +1,6 @@
-// The 3D plates of a Short: each frame draws whichever 3D shot it falls in. Rendered at half size on
-// every second frame and cached per shot (tools/plates.mjs); the compositor lays them under the
-// archive finish, the records and the captions at full size. The same component at full size is the
+// The 3D plates of a Short: each frame draws whichever 3D shot it falls in. Rendered at full size on
+// every frame and cached per shot (tools/plates.mjs); the compositor lays them under the archive
+// finish, the records and the captions. The same component at full size is the
 // preview used to frame shots and to render covers.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';

@@ -15,7 +15,7 @@ export const Root: React.FC = () => (
   <>
     <Composition id="Still" component={Board} width={W} height={H} fps={FPS} durationInFrames={150} defaultProps={{ still: 'test' } as BoardProps} />
     <Composition id="Wide" component={Board} width={1280} height={720} fps={FPS} durationInFrames={150} defaultProps={{ still: 'thumb-wide' } as BoardProps} />
-    {/* The 3D plates at half size (rendered every second frame), and the same at full size for previews. */}
+    {/* The 3D plates (their size comes from the props: full size for every frame since v4), and the same at full size for previews. */}
     <Composition id="Plates" component={Plates} width={W / 2} height={H / 2} fps={FPS} durationInFrames={1} defaultProps={{ file: '001', timeline: null } as PlatesProps} calculateMetadata={length} />
     {/* The finished picture: plates under the archive finish, cards, slates and captions, at full size. */}
     <Composition id="Short" component={Short} width={W} height={H} fps={FPS} durationInFrames={1} defaultProps={{ file: '001', timeline: null, plates: null } as ShortProps} calculateMetadata={({ props }: { props: ShortProps }) => ({ durationInFrames: Math.max(1, props.timeline?.frames ?? 1) })} />

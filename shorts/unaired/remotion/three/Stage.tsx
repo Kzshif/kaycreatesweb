@@ -58,7 +58,9 @@ const LensPass: React.FC<{ lens: Lens; exposure: number }> = ({ lens, exposure }
   const rig = useMemo(() => {
     gl.toneMapping = THREE.NoToneMapping; // the ToneMapping effect does it, once, at the end
     gl.toneMappingExposure = exposure;
-    const c = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
+    // 4x MSAA: the stick figures are thin tubes, and without it their edges stair-step and crawl as the
+    // camera moves (measured: +20% render time for clean edges at full size).
+    const c = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
     c.addPass(new RenderPass(scene, camera));
     let dof: DepthOfFieldEffect | null = null;
     if (hasFocus) {

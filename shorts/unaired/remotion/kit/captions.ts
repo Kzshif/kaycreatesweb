@@ -5,7 +5,7 @@ import { districtHex } from './tokens';
 
 /** One spoken word, timed in seconds from the start of the Short. `who` is a cast id; none is the narrator. */
 export type Word = { text: string; start: number; end: number; who?: string };
-/** What the screen shows at once: 2-4 words from one speaker, held a little after the last one ends. */
+/** What the screen shows at once: 1-3 words from one speaker, held a little after the last one ends. */
 export type Chunk = { words: Word[]; start: number; end: number; who?: string };
 
 type Member = { id: string; name: string; district: string };
@@ -51,10 +51,11 @@ const text = (ws: Word[]) => ws.map((w) => w.text).join(' ');
  * but the limit kept them apart, so one-word flashes happen only for one-word sentences.
  */
 export function chunkWords(input: Word[], o: ChunkOptions = {}): Chunk[] {
-  const max = o.max ?? 4;
-  const maxChars = o.maxChars ?? 24;
+  // v4: three words and 17 letters at most, so a chunk set big in capitals stays on one or two lines.
+  const max = o.max ?? 3;
+  const maxChars = o.maxChars ?? 17;
   const gap = o.gap ?? 0.35;
-  const hold = o.hold ?? 0.45;
+  const hold = o.hold ?? 0.35;
   const words = input.map((w) => ({ ...w, text: w.text.trim() })).filter((w) => w.text.length > 0);
 
   const groups: Word[][] = [];

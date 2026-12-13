@@ -4,8 +4,8 @@
 import type { At, Ease, Script } from './types';
 
 export const FPS = 30;
-/** Shots start and end on even frames, so plate frame k is always output frames 2k and 2k+1. */
-const snap = (s: number) => Math.round((s * FPS) / 2) * 2;
+/** Shots start and end on whole frames (every frame has its own plate since v4). */
+const snap = (s: number) => Math.round(s * FPS);
 
 export type TimedLine = {
   id: string;

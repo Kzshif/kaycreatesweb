@@ -1,5 +1,7 @@
-// The archive look laid over every plate: a tone curve, grain that changes every frame, a vignette,
-// scanlines and, when the footage is "damaged", the broadcast glitch. Every effect is seeded by the
+// The archive look laid over every plate: a tone curve, a fine grain that changes every frame, a
+// vignette and, when the footage is "damaged", scanlines and the broadcast glitch. v4: the grain is a
+// third of what it was and the scanlines show only in damage, so the picture reads clean on a phone and
+// survives YouTube's encoder (heavy grain turns to smeared blocks at Shorts bitrates). Every effect is seeded by the
 // frame number, so a frame renders the same in every worker.
 import React, { useId } from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
@@ -99,7 +101,7 @@ export type FinishProps = {
  * Wraps a plate (a 3D scene, a video or an image) in the archive finish. Text that should stay crisp
  * goes outside this wrapper; text that is "on the footage" goes inside.
  */
-export const Finish: React.FC<FinishProps> = ({ glitch = 0, grain = 0.085, vignette = 0.5, scan = 0.05, contrast = 1.12, lift = 0.02, children }) => {
+export const Finish: React.FC<FinishProps> = ({ glitch = 0, grain = 0.03, vignette = 0.5, scan = 0, contrast = 1.12, lift = 0.02, children }) => {
   const f = useCurrentFrame();
   const id = `gl${useId().replace(/:/g, '')}`;
   const tone = `contrast(${contrast}) brightness(${1 - lift * 0.5}) saturate(0.92)`;
@@ -110,7 +112,7 @@ export const Finish: React.FC<FinishProps> = ({ glitch = 0, grain = 0.085, vigne
       {/* Lifted blacks: the darkest the archive ever gets is a deep ash, never pure black. */}
       <AbsoluteFill style={{ pointerEvents: 'none', background: `rgba(28,28,32,${lift * 4})`, mixBlendMode: 'lighten' }} />
       <Vignette strength={vignette} />
-      <Scanlines opacity={scan + glitch * 0.25} />
+      {scan + glitch > 0.001 ? <Scanlines opacity={scan + glitch * 0.25} /> : null}
       <Grain amount={grain + glitch * 0.05} />
       {glitch > 0.25 ? <AbsoluteFill style={{ pointerEvents: 'none', background: `rgba(233,225,207,${(glitch - 0.25) * 0.12})`, mixBlendMode: 'screen' }} /> : null}
     </AbsoluteFill>

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// The 3D plates of a Short: every 3D shot rendered at plate size on every second frame and cached
-// per shot. A shot is drawn again only when something it depends on changes: its script entry, the
+// The 3D plates of a Short: every 3D shot rendered at full size on every frame, anti-aliased, and cached
+// per shot. (v1-v3 drew every second frame at two thirds size and blended the odd frames: thin lines
+// doubled up and shimmered, and the 1.5x enlargement softened them. Measured, not guessed.) A shot is drawn again only when something it depends on changes: its script entry, the
 // timing of its lines, where it falls in the Short, the plate size or the 3D code. An interrupted run
 // picks up at the first missing frame.
 //
 //   node unaired/tools/plates.mjs 001                  every 3D shot of #001
 //   node unaired/tools/plates.mjs 001 s03 s04          only these shots
-//   node unaired/tools/plates.mjs 001 --scale 0.6667   plates at two thirds of 1080x1920
+//   node unaired/tools/plates.mjs 001 --scale 0.6667   plates at two thirds of 1080x1920 (drafts)
 //
-// Output: output/NNN/plates/<shot>/<frame>.jpg (even frames only) and a key.txt per shot.
+// Output: output/NNN/plates/<shot>/<frame>.jpg (every frame) and a key.txt per shot.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,8 +23,12 @@ import { loadScripts, loadTs } from './script.mjs';
 
 const SRC = path.join(UNAIRED, 'remotion');
 
-/** The default plate scale: two thirds of full size, so the 1.5x enlargement stays sharp enough for the line work. */
-export const PLATE_SCALE = 2 / 3;
+/** The default plate scale: full size, so the line work is drawn at the pixels it is shown at. */
+export const PLATE_SCALE = 1;
+
+/** Tabs at once for plates: SwiftShader spreads each over several cores, and three beat four (1.31 s
+ * against 1.45 s a full-size frame, measured on four cores). UNAIRED_CONCURRENCY overrides it. */
+export const plateConcurrency = () => Number(process.env.UNAIRED_CONCURRENCY) || Math.min(3, cores());
 
 const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
 
@@ -76,18 +81,18 @@ export const plateSize = (scale = PLATE_SCALE) => [Math.round((1080 * scale) / 2
 export const platesDir = (file) => path.join(OUT, file, 'plates');
 
 /**
- * Every 3D shot of a timeline, with the frames a plate exists for: the even ones, or for a frozen shot
+ * Every 3D shot of a timeline, with the frames a plate exists for: all of them, or for a frozen shot
  * (set.freeze, a held frame of the feed) its first frame only. Pass the script to see freezes.
  */
 export async function platedShots(tl, sc = null) {
   const { PLATED } = await loadTs(path.join(SRC, 'scenes/plated.ts'));
   return tl.shots
     .filter((s) => s.scene in PLATED)
-    .map((s) => ({ ...s, plateFrames: sc?.shots[s.index]?.set?.freeze ? [s.from] : Array.from({ length: s.frames / 2 }, (_, i) => s.from + 2 * i) }));
+    .map((s) => ({ ...s, plateFrames: sc?.shots[s.index]?.set?.freeze ? [s.from] : Array.from({ length: s.frames }, (_, i) => s.from + i) }));
 }
 
 /** Render whatever plates are missing or stale. Returns { rendered, cached, seconds }. */
-export async function plates(sc, tl, { scale = PLATE_SCALE, only = null, concurrency = cores(), log = console.log } = {}) {
+export async function plates(sc, tl, { scale = PLATE_SCALE, only = null, concurrency = plateConcurrency(), log = console.log } = {}) {
   const size = plateSize(scale);
   // Only what a scene reads: descriptions, captions and sound cues never change a plate.
   const meta = { file: sc.file, district: sc.district, cast: sc.cast, continuity: sc.continuity, shots: sc.shots.map((s) => s.id) };
@@ -168,7 +173,7 @@ async function main() {
   const si = args.indexOf('--scale');
   const scale = si >= 0 ? Number(args.splice(si, 2)[1]) : PLATE_SCALE;
   const ci = args.indexOf('--concurrency');
-  const concurrency = ci >= 0 ? Number(args.splice(ci, 2)[1]) : cores();
+  const concurrency = ci >= 0 ? Number(args.splice(ci, 2)[1]) : plateConcurrency();
   const sc = (await loadScripts())[file];
   if (!sc) throw new Error(`no script for #${file}`);
   const tl = JSON.parse(fs.readFileSync(path.join(OUT, file, 'timeline.json'), 'utf8'));
