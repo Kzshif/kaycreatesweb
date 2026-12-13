@@ -24,7 +24,7 @@ On record: Gamemaker, 23rd Games.
 |---|---|
 | Height | 1.00 (170 cm) |
 | Posture | Very straight, head tilted with curiosity. |
-| Hair tuft | A tall upward crest in Capitol fashion. |
+| Hair | Dyed steel-blue, rising to a tall upward crest in Capitol fashion. |
 | Scarf | A high, stiff ruff collar. |
 | Limp | None. |
 | Colour | Parchment (no saturated colour) `#E9E1CF` (the Capitol) |

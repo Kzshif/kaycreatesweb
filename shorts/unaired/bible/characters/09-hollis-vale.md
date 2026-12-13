@@ -24,7 +24,7 @@ On record: Victor of the 16th Games.
 |---|---|
 | Height | 1.05 (179 cm) |
 | Posture | Leans on walls and doorframes; never stands in the open. |
-| Hair tuft | A single swept tuft, ash grey too early. |
+| Hair | Short hair with a single swept tuft, ash grey too early. |
 | Scarf | None. |
 | Limp | Slight left-leg limp from a fall off a pylon. |
 | Colour | Arc yellow `#F4D03F` (District 5) |

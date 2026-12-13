@@ -24,7 +24,7 @@ On record: Died in the 68th Games.
 |---|---|
 | Height | 0.99 (168 cm) |
 | Posture | Neck craned, always listening. |
-| Hair tuft | A single upright tuft like an antenna. |
+| Hair | A single upright tuft like an antenna. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Signal cyan `#35C2E6` (District 3) |

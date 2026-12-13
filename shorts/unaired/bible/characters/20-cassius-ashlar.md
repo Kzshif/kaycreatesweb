@@ -24,7 +24,7 @@ On record: Peacekeeper, District 2.
 |---|---|
 | Height | 1.08 (184 cm) |
 | Posture | At attention, but with his head turned toward the crowd. |
-| Hair tuft | Shaved like Tor, under a white helmet. |
+| Hair | Shaved like Tor, under a white helmet. |
 | Scarf | None. A white uniform with a red armband. |
 | Limp | None. |
 | Colour | Ember red `#E5484D` (District 2) |

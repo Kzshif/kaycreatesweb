@@ -24,7 +24,7 @@ On record: District 5 resident, Victors' Village.
 |---|---|
 | Height | 0.99 (168 cm) |
 | Posture | Protective, arms half raised. |
-| Hair tuft | A neat bun. |
+| Hair | A neat bun. |
 | Scarf | A nurse's headscarf. |
 | Limp | None. |
 | Colour | Arc yellow `#F4D03F` (District 5) |

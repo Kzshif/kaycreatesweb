@@ -24,7 +24,7 @@ On record: Died in the 17th Games.
 |---|---|
 | Height | 1.06 (180 cm) |
 | Posture | Relaxed, big hands hanging easy. |
-| Hair tuft | A wild, straw-like tuft sticking up. |
+| Hair | Short hair with a wild, straw-like tuft sticking up. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Harvest amber `#E9A23B` (District 9) |

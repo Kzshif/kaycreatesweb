@@ -24,7 +24,7 @@ On record: Victor of the 59th Games. Struck from the Hall of Victors. Died of il
 |---|---|
 | Height | 1.07 (182 cm) |
 | Posture | Easy, hands held low and open. |
-| Hair tuft | A long fringe swept to one side. |
+| Hair | A long fringe swept to one side. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Clay rose `#E87A90` (District 10) |

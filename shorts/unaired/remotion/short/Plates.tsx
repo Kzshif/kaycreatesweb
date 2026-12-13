@@ -7,6 +7,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FILES } from '../files';
 import type { Timeline } from '../files/timing';
 import { SCENES } from '../scenes';
+import { ShotLight, shotLight } from '../three/Stage';
 import { isPlated } from '../scenes/plated';
 import { shotAt } from './locate';
 
@@ -24,5 +25,13 @@ export const Plates: React.FC<PlatesProps> = ({ file, timeline }) => {
   if (!sc || !timeline) throw new Error(`Plates need a script and a timeline (file ${file})`);
   const ctx = shotAt(sc, timeline, f);
   const Scene = isPlated(ctx.shot.scene) ? SCENES[ctx.shot.scene] : null;
-  return <AbsoluteFill style={{ background: '#0C0C0E' }}>{Scene ? <Scene ctx={ctx} width={width} height={height} /> : null}</AbsoluteFill>;
+  return (
+    <AbsoluteFill style={{ background: '#0C0C0E' }}>
+      {Scene ? (
+        <ShotLight.Provider value={shotLight(ctx.shot.set)}>
+          <Scene ctx={ctx} width={width} height={height} />
+        </ShotLight.Provider>
+      ) : null}
+    </AbsoluteFill>
+  );
 };

@@ -24,12 +24,13 @@ import { FOG_CEILING, SUN2 } from './stair23';
 type TunnelView = View & { outside?: boolean };
 
 const VIEWS: Record<string, TunnelView> = {
-  // Low, just inside the mouth, looking in past them: Wynn's lamp ahead, Tally and Ivo crouched behind
-  // her, and deeper in the dark a big shape getting up.
+  // High in the mouth, looking down the bore past them: Tally and Ivo from behind at the bottom of the
+  // frame, Wynn's lamp ahead, and deeper in, lit by it, a big shape getting up. Height separates them on a
+  // portrait frame (from low down, Ivo filled the top of it as a pair of cut-off legs).
   in: {
-    cam: { pos: inTunnel(0.85, 0.5, 0.52), look: inTunnel(7, -0.2, 1.0), fov: 50 },
-    to: { pos: inTunnel(1.05, 0.48, 0.5), look: inTunnel(7, -0.2, 1.02), fov: 49 },
-    lens: { focus: inTunnel(2.4, -0.2, 0.9), range: 2.2, bokeh: 1.6, bloom: 0.9, bloomThreshold: 0.62, vignette: 0.78 },
+    cam: { pos: inTunnel(-0.4, 0.05, 1.85), look: inTunnel(6.5, 0.15, 0.75), fov: 52 },
+    to: { pos: inTunnel(0.0, 0.05, 1.8), look: inTunnel(6.5, 0.15, 0.85), fov: 50 },
+    lens: { focus: inTunnel(4.2, 0.1, 1.0), range: 3.6, bokeh: 1.2, bloom: 0.9, bloomThreshold: 0.62, vignette: 0.78 },
     fog: 0.02,
   },
   // From deep in, still: the mouth a bright arch, the five stooping outside it, Tor walking out to

@@ -24,7 +24,7 @@ On record: Escort, District 5.
 |---|---|
 | Height | 1.00 (170 cm) |
 | Posture | Springy, up on his toes. |
-| Hair tuft | A perfect round topknot. |
+| Hair | A perfect round topknot. |
 | Scarf | An enormous bow at the neck. |
 | Limp | None. A cane in later years. |
 | Colour | Parchment (no saturated colour) `#E9E1CF` (the Capitol) |

@@ -109,6 +109,57 @@ export function stillFrames(sc, tl) {
   return picks;
 }
 
+/**
+ * A picture reads as a black screen on a phone when it is dim overall AND no lit subject is big enough to hold
+ * the eye: a noir frame with two lit faces is fine, an empty night with two specks in it is not. Measured on
+ * the plates (the lit 3D picture, before captions and cards, which are dark paper by design), twice a second,
+ * luma in limited range (16 is black).
+ */
+export const DARK_FLOOR = 26; // mean luma below which the picture is dim
+export const LIT_LUMA = 90; // a pixel this bright reads as lit
+export const LIT_MIN = 0.02; // a dim picture still reads when lit pixels fill this share of it
+
+/** One luma average per image, in order, after the optional filter `vf` (ending in a comma). */
+function lumaOf(images, list, vf = '') {
+  if (!images.length) return [];
+  fs.writeFileSync(list, images.map((f) => `file '${f}'`).join('\n'));
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-f', 'concat', '-safe', '0', '-i', list, '-an', '-vf', `scale=180:320,format=yuv420p,${vf}signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-`, '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  fs.rmSync(list, { force: true });
+  const ys = [...r.stdout.matchAll(/YAVG=([\d.]+)/g)].map((m) => Number(m[1]));
+  if (ys.length !== images.length) throw new Error(`darkness: measured ${ys.length} of ${images.length} plates`);
+  return ys;
+}
+
+export function darkness(file, tl) {
+  const samples = [];
+  for (const s of tl.shots) {
+    const dir = out(file, 'plates', s.id);
+    if (['card', 'end'].includes(s.scene) || !fs.existsSync(dir)) continue; // flat shots are drawn, not lit
+    const frames = fs.readdirSync(dir).filter((n) => /^\d+\.jpg$/.test(n)).map((n) => Number(n.slice(0, -4))).sort((x, y) => x - y);
+    let next = s.from;
+    for (const f of frames) if (f >= next) samples.push({ t: f / tl.fps, shot: s.id, img: path.join(dir, `${f}.jpg`) }), (next = f + tl.fps / 2);
+  }
+  const list = out(file, 'darkness-list.txt');
+  const mean = lumaOf(samples.map((s) => s.img), list);
+  const lit = lumaOf(samples.map((s) => s.img), list, `lutyuv=y='if(gt(val,${LIT_LUMA}),235,16)',`);
+  samples.forEach((s, i) => Object.assign(s, { y: mean[i], lit: (lit[i] - 16) / 219, dark: mean[i] < DARK_FLOOR && (lit[i] - 16) / 219 < LIT_MIN }));
+  const runs = [];
+  let cur = [];
+  const close = () => {
+    if (cur.length >= 2) runs.push({ from: cur[0].t, to: cur[cur.length - 1].t + 0.5, secs: cur.length / 2, mean: cur.reduce((a, s) => a + s.y, 0) / cur.length, lit: cur.reduce((a, s) => a + s.lit, 0) / cur.length, shots: [...new Set(cur.map((s) => s.shot))] });
+    cur = [];
+  };
+  for (const s of samples) {
+    if (!s.dark || (cur.length && s.t - cur[cur.length - 1].t > 0.75)) close();
+    if (s.dark) cur.push(s);
+  }
+  close();
+  const ys = samples.map((s) => s.y).sort((x, y) => x - y);
+  const darkest = samples.reduce((x, s) => (s.y < x.y ? s : x), { t: 0, y: Infinity });
+  return { samples: samples.length, median: ys[Math.floor(ys.length / 2)] ?? 0, min: darkest.y, minAt: darkest.t, runs };
+}
+
+
 /** Every captioned line's words on screen against its words in the script. */
 function captionCheck(sc, tl) {
   const endShots = new Set(sc.shots.filter((s) => s.scene === 'end').map((s) => s.id));
@@ -349,6 +400,12 @@ export const stages = {
     });
     py([path.join(UNAIRED, 'tools/check.py'), 'sheet', path.join(dir, 'sheet.png'), ...items.map((p) => `${tc(p.frame / tl.fps)} ${p.shot} ${p.why}=${p.name}`)]);
     lines.push('## Stills to inspect', '', ...items.map((p) => `- ${path.basename(p.name)}: ${tc(p.frame / tl.fps)}, ${p.shot}, ${p.why}`), '', 'Inspect each for legibility, the button zones (tinted on sheet.png) and continuity: colours, objects, marks.', '');
+
+    // 6. Darkness: a dim picture with no lit subject big enough to hold the eye reads as a black screen on a phone.
+    // Flag any stretch of a second or more like that in the 3D picture (the plates, twice a second).
+    const dark = darkness(sc.file, tl);
+    for (const d of dark.runs) problems.push(`picture near black for ${d.secs.toFixed(1)}s at ${tc(d.from)}-${tc(d.to)} (${d.shots.join(', ')}; mean luma ${d.mean.toFixed(1)}, ${(d.lit * 100).toFixed(1)}% lit, black is 16)`);
+    lines.push('## Darkness (the 3D picture twice a second; luma, black is 16)', '', `- ${dark.samples} samples; median ${dark.median.toFixed(1)}, darkest ${dark.min.toFixed(1)} at ${tc(dark.minAt)}`, `- fails when the mean is under ${DARK_FLOOR} and under ${LIT_MIN * 100}% of the picture is lit (luma ${LIT_LUMA}+) for a second or more`, `- ${dark.runs.length ? `${dark.runs.length} stretches fail: ${dark.runs.map((d) => `${tc(d.from)}-${tc(d.to)}`).join(', ')}` : 'no stretch fails'}`, '');
 
     lines.push('## Problems', '', ...(problems.length ? problems.map((p) => `- ${p}`) : ['- none found by the automatic checks']), '');
     fs.writeFileSync(path.join(dir, 'report.md'), lines.join('\n'));

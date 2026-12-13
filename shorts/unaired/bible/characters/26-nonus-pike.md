@@ -24,7 +24,7 @@ On record: Retrieval crew, Capitol hovercraft fleet.
 |---|---|
 | Height | 1.01 (172 cm) |
 | Posture | Stooped, cap in both hands. |
-| Hair tuft | A neat side parting. |
+| Hair | A neat side parting. |
 | Scarf | None. A crew collar. |
 | Limp | None. |
 | Colour | Parchment (no saturated colour) `#E9E1CF` (the Capitol) |

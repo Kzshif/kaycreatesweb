@@ -24,7 +24,7 @@ On record: District 5 resident.
 |---|---|
 | Height | 0.98 (167 cm) |
 | Posture | Straight back, arms folded. |
-| Hair tuft | A tight bun, drawn as a dot at the back of the head. |
+| Hair | A tight bun, drawn as a dot at the back of the head. |
 | Scarf | A headscarf. |
 | Limp | None. |
 | Colour | Arc yellow `#F4D03F` (District 5) |

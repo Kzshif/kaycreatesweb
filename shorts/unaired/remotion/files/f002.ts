@@ -98,7 +98,7 @@ export const F002: Script = {
       hold: 0.45,
       lines: [{ id: 'l05', who: 'narrator', text: 'Tor Ashlar. The Capitol’s favourite to win.' }],
       cues: [{ at: 'l05.end+0.1', sound: 'knock1', gain: -6 }],
-      set: { view: 'block', who: ['tor', 'tally'] },
+      set: { view: 'block', who: ['tor', 'tally'], lift: 1.15, fill: 0.3 },
       overlays: [{ at: 'l05', kind: 'tag', who: 'tor-ashlar', text: 'TOR ASHLAR', sub: '18 · DISTRICT 2 · QUARRIES', until: 'end' }],
     },
     {
@@ -134,7 +134,7 @@ export const F002: Script = {
         from: { pos: [-3.05, 1.02, 1.27], look: [-1.72, 0.97, -0.05], fov: 26 },
         to: { pos: [-2.95, 1.01, 1.17], look: [-1.72, 0.97, -0.05], fov: 25 },
       },
-      set: { view: 'block', who: ['tor', 'tally'] },
+      set: { view: 'block', who: ['tor', 'tally'], lift: 1.15, fill: 0.3 },
     },
     {
       id: 's07',
@@ -147,7 +147,7 @@ export const F002: Script = {
       hold: 0.3,
       lines: [{ id: 'l08', who: 'narrator', text: 'Some trained for the arena. Some trained for the cameras.' }],
       overlays: [{ at: 0.15, kind: 'slate', text: 'D1 · YARD · CAM 3' }],
-      set: { view: 'pillar' },
+      set: { view: 'pillar', lift: 1.3, fill: 0.4 },
     },
     {
       id: 's08',
@@ -187,7 +187,8 @@ export const F002: Script = {
         from: { pos: [4.25, 1.15, 6.3], look: [1.98, 0.92, 2.95], fov: 40 },
         to: { pos: [4.18, 1.14, 6.2], look: [1.98, 0.92, 2.95], fov: 38.5 },
       },
-      set: { view: 'night', time: 'night', amb: 'amb-yard-night' },
+      // Night in the yard: moonlit, not black. Lift and a cool fill keep both faces readable on a phone.
+      set: { view: 'night', time: 'night', amb: 'amb-yard-night', lift: 1.4, fill: 0.5 },
     },
     {
       id: 's10',
@@ -205,7 +206,7 @@ export const F002: Script = {
         { at: 0.3, sound: 'thread', gain: -12 },
         { at: 1.2, sound: 'thread', gain: -10 },
       ],
-      set: { view: 'knot', time: 'night', amb: 'amb-yard-night', tiedAt: 1.3, touch: 'an insert of hands: his hands tie the thread on her wrist' },
+      set: { view: 'knot', time: 'night', amb: 'amb-yard-night', lift: 1.4, fill: 0.5, tiedAt: 1.3, touch: 'an insert of hands: his hands tie the thread on her wrist' },
     },
     {
       id: 's11',
@@ -221,7 +222,7 @@ export const F002: Script = {
         { id: 'l13', who: 'tally-brenn', text: "Who's us?", note: 'Quiet. The first question she has asked anyone.' },
         { id: 'l14', who: 'ivo-sett', text: 'You, now.', after: 0.7, note: 'Simple. A small smile in it.' },
       ],
-      set: { view: 'night2', time: 'night', amb: 'amb-yard-night' },
+      set: { view: 'night2', time: 'night', amb: 'amb-yard-night', lift: 1.4, fill: 0.5 },
     },
     {
       id: 's12',

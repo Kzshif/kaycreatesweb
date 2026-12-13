@@ -24,7 +24,7 @@ On record: Died in the 23rd Games, day 5.
 |---|---|
 | Height | 0.84 (143 cm) |
 | Posture | Crouched, low and quick. |
-| Hair tuft | Cropped short with one cowlick. |
+| Hair | A rough chin-length bob, cut at home, with one cowlick. |
 | Scarf | Her father's grey wool scarf, far too big for her. |
 | Limp | None. |
 | Colour | Coal-fire orange `#F07A2A` (District 12) |

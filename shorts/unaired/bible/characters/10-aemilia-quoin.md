@@ -24,7 +24,7 @@ On record: Victor of the 19th Games.
 |---|---|
 | Height | 1.03 (175 cm) |
 | Posture | Parade rest: hands clasped behind her back. |
-| Hair tuft | Tight flat crop. |
+| Hair | Black hair scraped back into a tight, high bun. |
 | Scarf | None. A high collar. |
 | Limp | None. |
 | Colour | Ember red `#E5484D` (District 2) |

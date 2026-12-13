@@ -24,7 +24,7 @@ On record: Died in the 59th Games.
 |---|---|
 | Height | 0.93 (158 cm) |
 | Posture | Wiry and restless. |
-| Hair tuft | A short spiky tuft at the front, under a short-brimmed cap. |
+| Hair | A short spiky tuft at the front, under a short-brimmed cap. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Rail blue `#4C7CF0` (District 6) |

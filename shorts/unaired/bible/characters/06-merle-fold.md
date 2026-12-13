@@ -24,7 +24,7 @@ On record: Died in the 23rd Games, day 4.
 |---|---|
 | Height | 0.98 (167 cm) |
 | Posture | Wide stance, hands on hips. |
-| Hair tuft | Two short braids, drawn as two small lines. |
+| Hair | Two plaits hanging forward over her shoulders. |
 | Scarf | A bandana tied at the throat. |
 | Limp | Slight right-leg limp from an old kick. |
 | Colour | Clay rose `#E87A90` (District 10) |
@@ -33,7 +33,7 @@ On record: Died in the 23rd Games, day 4.
 | Clothes | hide tan top `#9A7650`, short sleeves; trousers `#3A3129`; shoes `#1E1915` |
 | Brows | Soft, rounded, friendly. |
 | Marks | None. |
-| Read at a glance by | Two braid lines, the wide stance and the bandana. |
+| Read at a glance by | Two plaits over her shoulders, the wide stance and the bandana. |
 
 Faces are brows only: no eyes, ever. Emotion comes from the brows, head tilt and posture. Head, neck and
 hands are drawn in the skin tone; the body tubes wear the clothes. Unnamed extras stay paper-white, so the

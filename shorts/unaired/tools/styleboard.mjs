@@ -55,7 +55,7 @@ async function checkBook() {
       if (Number(tribute.height_cm) !== lk.heightCm) problems.push(`${key}: height ${lk.heightCm} cm, roster says ${tribute.height_cm}`);
       if (tribute.district !== lk.district) problems.push(`${key}: district ${lk.district}, roster says ${tribute.district}`);
     } else if (key !== 'archivist' && !key.includes('@')) problems.push(`${key}: on neither a sheet nor the roster`);
-    if (lk.hair !== 'none' && !figure.includes(`case '${lk.hair}'`)) problems.push(`${key}: hair '${lk.hair}' is not drawn by Figure.tsx`);
+    for (const h of [lk.hair].flat()) if (h !== 'none' && !figure.includes(`case '${h}'`)) problems.push(`${key}: hair '${h}' is not drawn by Figure.tsx`);
     for (const k of lk.kit) if (!figure.includes(`kit.includes('${k}')`)) problems.push(`${key}: kit '${k}' is not drawn by Figure.tsx`);
   }
   return { count: Object.keys(BOOK).length, problems };

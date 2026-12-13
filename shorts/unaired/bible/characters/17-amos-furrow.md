@@ -24,7 +24,7 @@ On record: Died in the 31st Games.
 |---|---|
 | Height | 1.04 (177 cm) |
 | Posture | Easy and loose, a climber's long arms. |
-| Hair tuft | Short twists, drawn as a row of small dots. |
+| Hair | Short twists, drawn as a row of small dots. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Shoot lime `#9BCB3C` (District 11) |

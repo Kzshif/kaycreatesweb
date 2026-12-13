@@ -17,6 +17,7 @@ import { NameTag } from '../kit/NameTag';
 import { RecordText, recordSize } from '../kit/RecordText';
 import { C, SAFE, TYPE, districtHex, rgba } from '../kit/tokens';
 import { SCENES } from '../scenes';
+import { ShotLight, shotLight } from '../three/Stage';
 import { isPlated } from '../scenes/plated';
 import { CardShot, EndShot, RecordShot, StaticShot } from './flat';
 import { FxLayer, fxAt } from './fx';
@@ -226,7 +227,11 @@ const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; next?: Shot;
     if (plates) picture = <PlateLayer base={plates} ts={ts} frame={frame} freeze={freeze} />;
     else {
       const Scene = SCENES[shot.scene];
-      picture = <Scene ctx={shotAt(sc, tl, freeze ? ts.from : frame)} width={width} height={height} />;
+      picture = (
+        <ShotLight.Provider value={shotLight(shot.set)}>
+          <Scene ctx={shotAt(sc, tl, freeze ? ts.from : frame)} width={width} height={height} />
+        </ShotLight.Provider>
+      );
     }
   } else if (shot.scene === 'card') picture = <CardShot sc={sc} shot={shot} frames={ts.frames} tl={tl} from={ts.from} />;
   else if (shot.scene === 'end') picture = <EndShot sc={sc} shot={shot} tl={tl} from={ts.from} />;

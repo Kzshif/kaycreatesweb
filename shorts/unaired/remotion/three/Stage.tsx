@@ -4,7 +4,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { BloomEffect, DepthOfFieldEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { ThreeCanvas } from '@remotion/three';
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 export type V3 = [number, number, number];
@@ -92,6 +92,19 @@ const LensPass: React.FC<{ lens: Lens; exposure: number }> = ({ lens, exposure }
 /** Where the lens is this frame, for anything drawn relative to it: brows sit where it sees a forehead. */
 export const CameraPos = React.createContext<V3 | null>(null);
 
+/**
+ * Per-shot light, from a shot's settings in its file (`set: { lift, fill }`). lift multiplies the
+ * stage's exposure; fill adds a soft, even light from the sky side. Together they keep a night set from
+ * turning into a black screen on a phone (the check stage measures this) without relighting the set.
+ */
+export type ShotLightT = { lift?: number; fill?: number };
+export const ShotLight = React.createContext<ShotLightT>({});
+/** Reads lift and fill from a shot's settings, ignoring anything that is not a positive number. */
+export const shotLight = (set?: Record<string, unknown>): ShotLightT => {
+  const n = (v: unknown) => (typeof v === 'number' && v > 0 ? v : undefined);
+  return { lift: n(set?.lift), fill: n(set?.fill) };
+};
+
 export const Stage: React.FC<{
   width: number;
   height: number;
@@ -101,22 +114,27 @@ export const Stage: React.FC<{
   exposure?: number;
   lens?: Lens;
   children: React.ReactNode;
-}> = ({ width, height, cam, background, fog, exposure = 1, lens, children }) => (
-  <ThreeCanvas
-    width={width}
-    height={height}
-    shadows="soft"
-    gl={{ antialias: !lens, powerPreference: 'high-performance', preserveDrawingBuffer: true }}
-    camera={{ fov: cam.fov, position: cam.pos, near: 0.05, far: 600 }}
-    onCreated={({ gl }) => {
-      gl.toneMapping = THREE.ACESFilmicToneMapping;
-      gl.toneMappingExposure = exposure;
-    }}
-  >
-    <color attach="background" args={[background]} />
-    {fog ? <fogExp2 attach="fog" args={[fog.color, fog.density]} /> : null}
-    <CameraRig cam={cam} />
-    <CameraPos.Provider value={cam.pos}>{children}</CameraPos.Provider>
-    {lens ? <LensPass lens={lens} exposure={exposure} /> : null}
-  </ThreeCanvas>
-);
+}> = ({ width, height, cam, background, fog, exposure = 1, lens, children }) => {
+  const light = useContext(ShotLight);
+  const exp = exposure * (light.lift ?? 1);
+  return (
+    <ThreeCanvas
+      width={width}
+      height={height}
+      shadows="soft"
+      gl={{ antialias: !lens, powerPreference: 'high-performance', preserveDrawingBuffer: true }}
+      camera={{ fov: cam.fov, position: cam.pos, near: 0.05, far: 600 }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = exp;
+      }}
+    >
+      <color attach="background" args={[background]} />
+      {fog ? <fogExp2 attach="fog" args={[fog.color, fog.density]} /> : null}
+      <CameraRig cam={cam} />
+      {light.fill ? <hemisphereLight args={['#C3C6CD', '#2A2A2F', light.fill]} /> : null}
+      <CameraPos.Provider value={cam.pos}>{children}</CameraPos.Provider>
+      {lens ? <LensPass lens={lens} exposure={exp} /> : null}
+    </ThreeCanvas>
+  );
+};

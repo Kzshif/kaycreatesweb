@@ -24,7 +24,7 @@ On record: Victor of the 66th Games (false record).
 |---|---|
 | Height | 1.01 (172 cm) |
 | Posture | Hands on hips. |
-| Hair tuft | A thick single braid over one shoulder. |
+| Hair | A thick single braid over one shoulder. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Harvest amber `#E9A23B` (District 9) |

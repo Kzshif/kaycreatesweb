@@ -84,21 +84,23 @@ export const F005: Script = {
       id: 's02',
       scene: 'night',
       enter: { kind: 'redact' },
-      what: 'Night on the rim. Tally and Ivo sit side by side at the edge, small, from behind. Over the black bowl the fog lights up with a face: a boy, District 3 blue. Then a girl, District 4 green. Tally’s two fingers tap her knee on each.',
+      what: 'Night on the rim. Tally and Ivo sit side by side at the edge, small, from behind. The moment we arrive, the fog over the black bowl lights up with a face: a boy, District 3 blue, and Tally counts it. Then a girl, District 4 green. Her two fingers tap her knee on each.',
       camera: 'Low behind them, wide, looking up at the fog; a slow push in toward them.',
       sound: 'A breath of wind. Water lapping far below. The face tone as each face strikes. Her count, quiet.',
-      lead: 0.5,
+      // Show, then tell: the first face strikes as the shot opens and she counts it; the narrator explains under it.
+      lead: 0.9,
       lines: [
-        { id: 'l02', who: 'narrator', text: 'Eight died on day one. One was from Tally’s district.', note: 'Even. The second sentence lands on her name.' },
-        { id: 'l03', who: 'tally-brenn', text: 'One.', gain: -5, after: 0.7, note: 'Quiet and exact. A number, not a feeling.' },
+        { id: 'l02', who: 'tally-brenn', text: 'One.', gain: -5, note: 'Quiet and exact, on the first face. A number, not a feeling.' },
+        { id: 'l03', who: 'narrator', text: 'Eight died on day one. One was from Tally’s district.', after: 0.6, note: 'Even, under the first face. The second sentence lands on her name.' },
         { id: 'l04', who: 'tally-brenn', text: 'Two.', gain: -5, after: 0.65 },
       ],
-      cues: [...counted('l03'), ...counted('l04', -11)],
+      cues: [...counted('l02'), ...counted('l04', -11)],
       // The view's creep, made a push you can feel: about a metre closer and a touch tighter. Tipped
       // down 4-5 degrees from the view so the two of them sit above the bottom fifth (the player's
       // title and buttons), with the faces still high in the fog.
       cam: { from: { pos: [24.1, 1.5, 54.6], look: [23.4, 4.35, 22], fov: 48 }, to: { pos: [24.04, 1.4, 53.55], look: [23.4, 4.44, 22], fov: 46 } },
-      set: { view: 'rim', faces: ['fenn', 'maren'] },
+      // The faces light the sky from the first second; a little lift keeps the two of them readable under it.
+      set: { view: 'rim', faces: ['fenn', 'maren'], lift: 1.2, fill: 0.4 },
     },
     {
       id: 's03',
@@ -182,7 +184,7 @@ export const F005: Script = {
       ],
       overlays: [{ at: 1.7, until: 3.6, kind: 'fallen', who: 'petra', text: '23RD HUNGER GAMES · DAY 2', remain: 15 }],
       glitch: [{ at: 1.7, len: 0.18, amount: 0.35 }],
-      set: { view: 'fog' },
+      set: { view: 'fog', lift: 1.2 },
     },
     {
       id: 's08',
@@ -254,13 +256,14 @@ export const F005: Script = {
       id: 's12',
       scene: 'tunnel',
       what: 'Inside: a low cut tunnel, old rails, timber props, lit only by the lamp in Wynn’s tin. She leads them in, crouched. Deeper in, a big shape straightens up out of the dark: Tor Ashlar. Tally stops dead.',
-      camera: 'Low in the tunnel, looking in past them; wick-lit, close.',
+      camera: 'High in the mouth, looking down the bore past them; wick-lit, a slow push in. Tor rises in the lamplight beyond.',
       sound: 'Dead air. Drips. Their breathing. Boots scuffing as he stands.',
       dur: 3.3,
       lead: 1.9,
       lines: [{ id: 'l21', who: 'narrator', text: 'Tor Ashlar was already inside.', note: 'Level. A fact with a weight on it.' }],
       cues: [...steps([0.25, 0.65, 1.05], -19), { at: 1.75, sound: 'step-stone', gain: -14 }],
-      set: { view: 'in', torAt: 1.55 },
+      // The tunnel shots share one lift so the dark reads as a place, not as a dropped signal.
+      set: { view: 'in', torAt: 1.55, lift: 1.6, fill: 0.6 },
     },
     {
       id: 's13',
@@ -270,7 +273,7 @@ export const F005: Script = {
       sound: 'Steps outside, stopping. His knuckles. Steps going.',
       dur: 3.7,
       cues: [...steps([0.2, 0.5, 0.8], -21, 'step-stone', 0.2), { at: 1.85, sound: 'knuckle', gain: -9 }, ...steps([2.65, 2.95, 3.25], -23, 'step-stone', -0.3)],
-      set: { view: 'out', torAt: 0.5, goAt: 2.35 },
+      set: { view: 'out', torAt: 0.5, goAt: 2.35, lift: 1.3, fill: 0.4 },
     },
     {
       id: 's14',
@@ -284,7 +287,7 @@ export const F005: Script = {
         { id: 'l22', who: 'wynn-davey', text: 'Four of us now.', gain: -4, note: 'Small, almost glad, testing it.' },
         { id: 'l23', who: 'tor-ashlar', text: 'For now.', gain: -2, after: 0.7, note: 'Flat. Not a threat: arithmetic.' },
       ],
-      set: { view: 'four' },
+      set: { view: 'four', lift: 1.4, fill: 0.5 },
     },
     {
       id: 's15',

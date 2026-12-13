@@ -24,7 +24,7 @@ On record: Victor of the 54th Games.
 |---|---|
 | Height | 0.96 (163 cm) |
 | Posture | Open, hands always moving. |
-| Hair tuft | A big round puff drawn as a circle crown. |
+| Hair | A big round puff drawn as a circle crown. |
 | Scarf | A head wrap. |
 | Limp | None. |
 | Colour | Shoot lime `#9BCB3C` (District 11) |

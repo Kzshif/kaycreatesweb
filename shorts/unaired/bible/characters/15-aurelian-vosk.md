@@ -24,7 +24,7 @@ On record: Gamemaker, 17th Games. Keeper of the Archive from TY18. Died TY52.
 |---|---|
 | Height | 1.04 (177 cm) |
 | Posture | A slight forward lean, fingertips steepled. |
-| Hair tuft | Bald crown with a thin line of silver at the back. |
+| Hair | Bald crown with a thin line of silver at the back. |
 | Scarf | A long dark scarf wound high. |
 | Limp | None. |
 | Colour | Parchment (no saturated colour) `#E9E1CF` (the Capitol) |

@@ -24,7 +24,7 @@ On record: Victor of the 68th Games. Struck from the Hall of Victors. Died of il
 |---|---|
 | Height | 0.97 (165 cm) |
 | Posture | Upright, head tilted forward as if listening: Tally's tilt. |
-| Hair tuft | A short fringe with one flick: Tally's fringe. |
+| Hair | A short fringe with one flick: Tally's fringe. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Arc yellow `#F4D03F` (District 5) |

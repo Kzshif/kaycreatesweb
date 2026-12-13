@@ -24,7 +24,7 @@ On record: Died in the 23rd Games, day 5 (crane collapse).
 |---|---|
 | Height | 1.08 (184 cm) |
 | Posture | Lanky, long arms, a slight stoop from ducking branches. |
-| Hair tuft | Long straight hank tied back in a short tail. |
+| Hair | Short at the sides; the long straight top tied back in a short tail. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Moss green `#3FB56B` (District 7) |

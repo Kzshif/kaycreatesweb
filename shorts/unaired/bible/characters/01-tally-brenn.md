@@ -24,7 +24,7 @@ On record: Victor of the 23rd Games.
 |---|---|
 | Height | 0.92 (158 cm) |
 | Posture | Slightly hunched, head tilted forward as if listening for a machine. |
-| Hair tuft | Short straight fringe ending in one flick to the right. |
+| Hair | Short straight fringe ending in one flick to the right; the rest straight, falling to her shoulders. |
 | Scarf | None. The key cord crosses her collarbone. |
 | Limp | None in Season 1. From the 31st on: a stiff left knee from the rockfall. |
 | Colour | Arc yellow `#F4D03F` (District 5) |

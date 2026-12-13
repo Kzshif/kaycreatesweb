@@ -24,7 +24,7 @@ On record: Died in the 23rd Games, night 3.
 |---|---|
 | Height | 0.95 (162 cm) |
 | Posture | Loose and restless; his hands are always busy. |
-| Hair tuft | A messy three-spike crown. |
+| Hair | Short hair rising to a messy three-spike crown. |
 | Scarf | A long thin violet scarf that trails behind him. |
 | Limp | None. |
 | Colour | Dye violet `#9D6CF0` (District 8) |

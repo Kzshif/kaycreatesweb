@@ -24,7 +24,7 @@ On record: Died in the 23rd Games, day 5 (rockfall).
 |---|---|
 | Height | 1.10 (187 cm) |
 | Posture | Upright but with the head bowed, weight back on his heels. |
-| Hair tuft | Shaved: a flat, slightly squared crown. |
+| Hair | Shaved: a flat, slightly squared crown. |
 | Scarf | A short dust rag knotted at the throat, in district colour. |
 | Limp | None. |
 | Colour | Ember red `#E5484D` (District 2) |

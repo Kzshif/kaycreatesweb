@@ -253,7 +253,8 @@ export const F001: Script = {
         ease: 'inOut',
       },
       lens: { from: { focus: [0.3, 1.3, -0.5], range: 1.4, bokeh: 2.2, bloom: 0.8, bloomThreshold: 0.8, vignette: 0.7 } },
-      set: { nim: 'off' },
+      // Side on, the window is out of frame: lift it so the two of them never sit in a black screen.
+      set: { nim: 'off', lift: 1.5, fill: 0.6 },
     },
     {
       id: 's11',
@@ -361,7 +362,8 @@ export const F001: Script = {
           { at: 'l24.end-0.6', over: 0.3, hold: { R: 'slip' } },
         ],
       },
-      set: { margit: 'off', tally: 'off', door: 1 },
+      // The door scene sits in the same dim room as s10: same lift so the cut does not drop to black.
+      set: { margit: 'off', tally: 'off', door: 1, lift: 1.5, fill: 0.6 },
     },
     {
       id: 's16',

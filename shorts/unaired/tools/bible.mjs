@@ -72,7 +72,7 @@ On record: ${c.on_record}
 |---|---|
 | Height | ${L.height.toFixed(2)} (${L.height_cm} cm) |
 | Posture | ${L.posture} |
-| Hair tuft | ${L.hair} |
+| Hair | ${L.hair} |
 | Scarf | ${L.scarf} |
 | Limp | ${L.limp} |
 | Colour | ${col.name} \`${col.hex}\` (${c.look.colour === 'Capitol' ? 'the Capitol' : `District ${c.look.colour}`}) |

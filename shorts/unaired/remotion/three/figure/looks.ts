@@ -23,7 +23,24 @@ export type Hair =
   | 'straw' // Emmer: a wild, straw-like tuft sticking up
   | 'crop' // Aemilia: a tight flat crop
   | 'bald-ring' // Aurelian: a bald crown, a thin line of silver at the back
+  // Hair v3: hair a viewer can see. Most heads wear a cap of hair under their own tuft, and every girl
+  // has a shape that says so at a glance: hair down, a ponytail, plaits, a bun or bunches.
+  | 'cap' // a full cap: high on the forehead, over the tops of the ears, down to the nape
+  | 'cap-short' // a short cap: the crown and the sides, clear of the ears (the boys)
+  | 'bob' // hair to the jaw, open round the face
+  | 'shoulder' // hair to the shoulders
+  | 'long' // hair past the shoulders
+  | 'ponytail' // tied at the back of the head, hanging to the neck
+  | 'braids' // two plaits from behind the ears, forward over the shoulders
+  | 'bunches' // two short bunches tied high on the sides
+  | 'bun-high' // a bun on the crown, showing above the head from the front
+  | 'strands' // a loose lock at each temple, down to the jaw
   | 'none';
+
+/** Hair parts that hang: drawn with gravity, so they keep falling when the head tips. */
+export const HANGING: ReadonlySet<Hair> = new Set<Hair>(['bob', 'shoulder', 'long', 'ponytail', 'braids', 'bunches', 'strands']);
+/** A look's hair as a list of parts, drawn in order. */
+export const hairParts = (h: Hair | Hair[]): Hair[] => (Array.isArray(h) ? h : [h]).filter((k) => k !== 'none');
 
 export type Kit =
   | 'key' // Tally: father's brass pump key on a cord (district 5 glint)
@@ -63,7 +80,8 @@ export type Look = {
   district: string; // colour key: '1'..'12' or 'Capitol'
   heightCm: number;
   build: Omit<Build, 'height'>;
-  hair: Hair;
+  /** One part, or several drawn together (a cap, then what grows from it). */
+  hair: Hair | Hair[];
   /** Skin, hair colour and clothes (cast.json look.palette for the thirty; inline for the roster). */
   palette: Palette;
   kit: Kit[];
@@ -117,7 +135,7 @@ export const BOOK: Record<string, Look> = {
   'tally-brenn': fromSheet('tally-brenn', {
     // Slightly hunched, head tilted forward as if listening for a machine.
     build: { shoulder: 0.094, limb: 0.0105 },
-    hair: 'fringe-flick',
+    hair: ['cap', 'fringe-flick', 'shoulder'], // her fringe and flick; the rest straight to her shoulders
     kit: ['key'],
     posture: { lean: 0.1, head: { pitch: 0.2, roll: 0.06 }, shoulders: { fwd: 0.012, raise: -0.004 }, armR: { fwd: 0.06, bend: 0.25 } },
     brow: 1.05,
@@ -135,7 +153,7 @@ export const BOOK: Record<string, Look> = {
   'ivo-sett': fromSheet('ivo-sett', {
     // Loose and restless; his hands are always busy.
     build: { shoulder: 0.095, limb: 0.0098 },
-    hair: 'spikes3',
+    hair: ['cap-short', 'spikes3'],
     kit: ['scarf-trail', 'thread-wrist'],
     posture: { side: 0.05, sway: 0.012, head: { roll: -0.08, pitch: -0.04 }, armL: { fwd: 0.55, out: 0.1, bend: 1.5, twist: 0.9 }, armR: { fwd: 0.45, out: 0.12, bend: 1.7, twist: 1.0 }, legR: { bend: 0.18, fwd: 0.06 } },
     brow: 0.95,
@@ -144,7 +162,7 @@ export const BOOK: Record<string, Look> = {
   'cameo-vane': fromSheet('cameo-vane', {
     // Very upright, chin high, shoulders back: always posed.
     build: { shoulder: 0.098, limb: 0.0098 },
-    hair: 'loop',
+    hair: ['cap', 'long'], // long, glossy and worn down: she plays to the cameras
     kit: ['brooch'],
     posture: { lean: -0.06, head: { pitch: -0.14, yaw: 0.1 }, shoulders: { fwd: -0.012, raise: 0.004 }, armL: { out: 0.16, bend: 0.3 }, armR: { fwd: 0.1, out: 0.12, bend: 0.5 }, legL: { fwd: 0.08, out: 0.06, bend: 0.12 } },
     brow: 0.7,
@@ -153,7 +171,7 @@ export const BOOK: Record<string, Look> = {
   'ansel-kerf': fromSheet('ansel-kerf', {
     // Lanky, long arms, a slight stoop from ducking branches.
     build: { shoulder: 0.104, limb: 0.0106, arms: 1.12 },
-    hair: 'tail',
+    hair: ['cap-short', 'tail'],
     kit: ['axe'],
     posture: { lean: 0.12, head: { pitch: 0.12 }, shoulders: { fwd: 0.012 }, armL: { out: 0.05, bend: 0.1 }, armR: { out: 0.05, bend: 0.1 } },
     brow: 1.05,
@@ -162,7 +180,7 @@ export const BOOK: Record<string, Look> = {
   'merle-fold': fromSheet('merle-fold', {
     // Wide stance, hands on hips. Slight right-leg limp.
     build: { shoulder: 0.104, hip: 0.058, limb: 0.0112 },
-    hair: 'braids2',
+    hair: ['cap', 'braids'], // two plaits forward over the shoulders
     kit: ['bandana', 'cowbell'],
     posture: { ...HANDS_ON_HIPS, sway: 0.01, legL: { out: 0.16 }, legR: { out: 0.14, bend: 0.06 }, head: { pitch: -0.05 } },
     brow: 1.0,
@@ -171,7 +189,7 @@ export const BOOK: Record<string, Look> = {
   'wynn-davey': fromSheet('wynn-davey', {
     // Crouched, low and quick. Coal dust on her cheeks. Her father's scarf, far too big.
     build: { shoulder: 0.09, limb: 0.0105, head: 0.074 },
-    hair: 'cowlick',
+    hair: ['cap', 'bob', 'cowlick'], // a rough bob cut at home, one cowlick
     kit: ['scarf-wool', 'wick-tin', 'coal-cheeks'],
     posture: { crouch: 0.32, lean: 0.1, head: { pitch: -0.1 }, armL: { fwd: 0.35, bend: 0.9 }, armR: { fwd: 0.5, out: 0.1, bend: 1.2, twist: 0.4 } },
     brow: 1.35,
@@ -189,7 +207,7 @@ export const BOOK: Record<string, Look> = {
   'hollis-vale': fromSheet('hollis-vale', {
     // Leans on walls and doorframes. Slight left-leg limp. One glove, right hand.
     build: { shoulder: 0.104, limb: 0.0105 },
-    hair: 'swept',
+    hair: ['cap-short', 'swept'],
     kit: ['glove-right'],
     posture: { side: -0.07, sway: -0.02, lean: 0.02, head: { roll: 0.08 }, legL: { bend: 0.22, fwd: 0.1 }, armR: { fwd: 0.2, out: 0.2, bend: 0.4 } },
     brow: 1.0,
@@ -208,7 +226,7 @@ export const BOOK: Record<string, Look> = {
     // Very straight, head tilted with curiosity. A tall upward crest; a high, stiff ruff. Painted,
     // thin, angular brows. A silver stylus she clicks three times before an order.
     build: { shoulder: 0.094, limb: 0.0098 },
-    hair: 'crest',
+    hair: ['cap', 'crest'], // dyed steel-blue, the crest rising from it
     kit: ['ruff'],
     coat: { tone: '#55545A', to: 0.6 },
     posture: { lean: -0.02, head: { roll: 0.12, pitch: -0.04 }, armL: { fwd: 0.12, out: 0.05, bend: 0.3 }, armR: { fwd: 0.45, out: 0.12, bend: 1.5, twist: 0.5 } },
@@ -220,7 +238,7 @@ export const BOOK: Record<string, Look> = {
     // Very still, hands clasped, head slightly down. The split in the LEFT brow; her mother's violet
     // cord at the left wrist (the scene sets its knots).
     build: { shoulder: 0.093, limb: 0.0102 },
-    hair: 'tucked',
+    hair: ['cap', 'shoulder', 'tucked'],
     kit: ['cord-left'],
     posture: { ...HANDS_CLASPED, lean: 0.02, head: { pitch: 0.16 } },
     brow: 1.0,
@@ -231,7 +249,7 @@ export const BOOK: Record<string, Look> = {
   'emmer-hask': fromSheet('emmer-hask', {
     // Relaxed, big hands hanging easy. Strong from the threshing floor.
     build: { shoulder: 0.112, hip: 0.056, limb: 0.0118 },
-    hair: 'straw',
+    hair: ['cap-short', 'straw'],
     kit: [],
     posture: { lean: 0.03, head: { pitch: 0.06 }, armL: { out: 0.08, bend: 0.25 }, armR: { out: 0.08, bend: 0.25 } },
     brow: 1.35,
@@ -241,7 +259,7 @@ export const BOOK: Record<string, Look> = {
   'aemilia-quoin': fromSheet('aemilia-quoin', {
     // Parade rest: hands clasped behind her back. A high collar. Level, composed brows.
     build: { shoulder: 0.1, limb: 0.0104 },
-    hair: 'crop',
+    hair: ['cap', 'bun-high'], // black hair scraped back into a tight, high bun
     kit: ['collar-high'],
     posture: { lean: -0.03, head: { pitch: -0.02 }, armL: { fwd: -0.38, out: 0.12, bend: 1.15, twist: -1.3 }, armR: { fwd: -0.38, out: 0.12, bend: 1.15, twist: -1.3 } },
     brow: 1.05,
@@ -267,7 +285,7 @@ export const BOOK: Record<string, Look> = {
     district: '5',
     heightCm: 127, // eight years old
     build: { shoulder: 0.1, limb: 0.0125, head: 0.092 },
-    hair: 'pigtails',
+    hair: ['cap', 'bunches'],
     kit: ['pig-ties'],
     posture: { toes: 0.15, head: { pitch: -0.18 }, armL: { fwd: 0.25, bend: 0.6 }, armR: { fwd: 0.6, out: 0.3, bend: 0.4 } },
     brow: 1.1,
@@ -297,7 +315,7 @@ export const BOOK: Record<string, Look> = {
     district: '2',
     heightCm: 170,
     build: { shoulder: 0.1, hip: 0.056, limb: 0.0108 },
-    hair: 'bun',
+    hair: ['cap', 'bun-high'],
     kit: [],
     posture: { lean: 0.04, head: { pitch: 0.04 }, armL: { out: 0.1, bend: 0.25 }, armR: { out: 0.1, bend: 0.25 }, legL: { out: 0.06 }, legR: { out: 0.06 } },
     brow: 1.15,
@@ -311,7 +329,7 @@ export const BOOK: Record<string, Look> = {
     district: '1',
     heightCm: 174,
     build: { shoulder: 0.1, limb: 0.0098 },
-    hair: 'swept',
+    hair: ['cap-short', 'swept'],
     kit: [],
     posture: { lean: -0.03, sway: 0.012, head: { pitch: -0.08, yaw: -0.08 }, armL: { out: 0.08, bend: 0.2 }, armR: { fwd: 0.06, out: 0.1, bend: 0.4 } },
     brow: 0.85,
@@ -339,7 +357,7 @@ export const BOOK: Record<string, Look> = {
     district: '3',
     heightCm: 160,
     build: { shoulder: 0.092, limb: 0.0102 },
-    hair: 'pigtails',
+    hair: ['cap', 'bunches'],
     kit: [],
     posture: { lean: 0.05, head: { pitch: -0.04, yaw: 0.12 }, armL: { fwd: 0.2, bend: 0.7 }, armR: { fwd: 0.25, bend: 0.8 } },
     brow: 1.2,
@@ -353,7 +371,7 @@ export const BOOK: Record<string, Look> = {
     district: '6',
     heightCm: 159,
     build: { shoulder: 0.09, limb: 0.0098 },
-    hair: 'bowl',
+    hair: ['cap', 'bob'],
     kit: [],
     posture: { toes: 0.08, lean: 0.02, head: { pitch: -0.06 }, armL: { out: 0.1, bend: 0.4 }, armR: { out: 0.1, bend: 0.4 } },
     brow: 1.05,

@@ -24,7 +24,7 @@ On record: Victor of the 28th Games (false record).
 |---|---|
 | Height | 1.00 (170 cm) |
 | Posture | Hunched over the cup in his hands. |
-| Hair tuft | A flat cap of straw-coloured hair. |
+| Hair | A flat cap of straw-coloured hair. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Harvest amber `#E9A23B` (District 9) |

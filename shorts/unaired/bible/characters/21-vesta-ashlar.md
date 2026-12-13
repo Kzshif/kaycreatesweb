@@ -24,7 +24,7 @@ On record: Victor of the 43rd Games. Struck from the Hall of Victors. Died of il
 |---|---|
 | Height | 1.04 (177 cm) |
 | Posture | Athletic, forward on her toes. |
-| Hair tuft | A high ponytail drawn as a short arc. |
+| Hair | A high ponytail drawn as a short arc. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Ember red `#E5484D` (District 2) |

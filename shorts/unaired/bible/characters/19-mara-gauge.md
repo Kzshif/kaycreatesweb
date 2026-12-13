@@ -24,7 +24,7 @@ On record: Victor of the 36th Games (false record).
 |---|---|
 | Height | 0.99 (168 cm) |
 | Posture | Rigid, elbows held close. |
-| Hair tuft | A short straight bob drawn as a cap. |
+| Hair | A short straight bob drawn as a cap. |
 | Scarf | A neckerchief in district colour. |
 | Limp | None. |
 | Colour | Rail blue `#4C7CF0` (District 6) |

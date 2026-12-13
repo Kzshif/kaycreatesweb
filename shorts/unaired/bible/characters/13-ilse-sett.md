@@ -24,7 +24,7 @@ On record: Victor of the 17th Games. Struck from the Hall of Victors. Died of il
 |---|---|
 | Height | 0.97 (165 cm) |
 | Posture | Very still, hands clasped, head slightly down. |
-| Hair tuft | A long straight lock tucked behind the right ear. |
+| Hair | Shoulder-length straight hair, one long lock tucked behind the right ear. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Dye violet `#9D6CF0` (District 8) |

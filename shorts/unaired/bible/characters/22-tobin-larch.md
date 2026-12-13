@@ -24,7 +24,7 @@ On record: Died in the 43rd Games.
 |---|---|
 | Height | 1.06 (180 cm) |
 | Posture | Hunched and shy. |
-| Hair tuft | A shaggy fringe that half hides his brows. |
+| Hair | A shaggy fringe that half hides his brows. |
 | Scarf | None. |
 | Limp | None. |
 | Colour | Moss green `#3FB56B` (District 7) |
