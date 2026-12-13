@@ -421,8 +421,9 @@ export const F001: Script = {
       ],
       cam: {
         from: { pos: [-6.4, 1.72, 10.6], look: [-7.2, 1.3, 16.6], fov: 30 },
-        // Aimed so the push ends with the figure on the right third (about 68% across), never central.
-        to: { pos: [-6.6, 1.7, 12.4], look: [-7.39, 1.3, 16.6], fov: 26 },
+        // Aimed so the push ends with the figure right of centre (about 62% across), never central, and
+        // what it holds clear of the player's buttons down the right edge (it sat at 87% across, under them).
+        to: { pos: [-6.6, 1.7, 12.4], look: [-7.48, 1.3, 16.6], fov: 26 },
         ease: 'inOut',
       },
       lens: { from: { focus: [-7.6, 1.5, 16.6], range: 2.0, bokeh: 2.2 } },
