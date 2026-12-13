@@ -78,11 +78,12 @@ const VIEWS: Record<string, View> = {
     who: ['tor', 'tally', 'cameo', 'ansel', 'merle', 'davin', 'wynn', 'ivo'],
     extras: true,
   },
-  // From behind Cameo's left shoulder onto the mirror face: her back soft at the frame's left edge,
-  // her reflection sharp in the stone.
+  // From behind Cameo's shoulder onto the mirror face, framed on her reflection: sharp in the stone in the
+  // middle of the frame, and herself only a soft edge of hair and shoulder at the left. (Framed between
+  // the two, her long hair seen from behind filled the frame as a pale slab.)
   pillar: {
-    cam: { pos: [CAMEO[0] - 1.49, 1.55, CAMEO[2] + 1.36], look: [mirrorX - 0.01, 1.5, CAMEO[2] - 0.02], fov: 30 },
-    lens: { focus: [2 * mirrorX - CAMEO[0], 1.55, CAMEO[2]], range: 0.5, bokeh: 4, bloom: 0.8, vignette: 0.75 },
+    cam: { pos: [CAMEO[0] - 2.09, 1.5, CAMEO[2] + 1.73], look: [2 * mirrorX - CAMEO[0], 1.34, CAMEO[2]], fov: 30 },
+    lens: { focus: [2 * mirrorX - CAMEO[0], 1.55, CAMEO[2]], range: 0.7, bokeh: 3, bloom: 0.8, vignette: 0.75 },
     who: ['cameo'],
   },
   // Three-quarter front from his left: the blade and stone in his lap, his face above them; a slow push.
