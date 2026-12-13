@@ -61,9 +61,9 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in unaired/bible/secrets.md.en
 ### The learning loop
 
 When a file goes up, add a line `#NNN,<its link>` to `unaired/published.csv` (under the `file,url`
-header). Once files have numbers, export them from YouTube Studio (Analytics, Advanced mode, Content,
-with the metrics Views, Average percentage viewed, Stayed to watch or Swiped away, and Comments added)
-and run:
+header). Once the files have views, export them from YouTube Studio (Analytics, Advanced mode,
+Content, with the metrics Views, Average percentage viewed, Stayed to watch or Swiped away, and
+Comments added) and run:
 
 ```bash
 npm run review -- path/to/export.csv
