@@ -150,6 +150,12 @@ export const F005: Script = {
       ],
       cues: [...counted('l08', -12), ...counted('l09', -12), ...counted('l10', -12), ...counted('l11', -12), ...counted('l12', -11)],
       overlays: [{ at: 0.2, kind: 'tag', who: 'ivo-sett', text: 'IVO SETT', sub: '15 · DISTRICT 8', until: 'l12.end' }],
+      // In front of his face, about on the line he looks along (up at the faces), not under his chin: from
+      // the view's low lens his tipped-back head showed a bare dome and his short cap only as a rim.
+      cam: {
+        from: { pos: [24.8, 1.45, 46.95], look: [24.6, 0.82, 48.85], fov: 32 },
+        to: { pos: [24.78, 1.45, 47.1], look: [24.6, 0.82, 48.85], fov: 31 },
+      },
       set: { view: 'ivo', faces: ['rollo', 'briony', 'hob', 'lettie', 'cole'], recordY: 540, facesOff: 'l12.end+0.45' },
     },
     {

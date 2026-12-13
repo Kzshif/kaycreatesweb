@@ -34,7 +34,7 @@ export const FACES: Record<string, FaceSpec> = {
   hob: { id: 'hob-tiller', name: 'HOB TILLER', district: '9', age: 12, hair: 'curls', brows: { inner: 0.36, outer: 0.26, arch: 1.4 }, skin: '#C49A6C', hairHex: '#3A281C' },
   lettie: { id: 'lettie-marsh', name: 'LETTIE MARSH', district: '11', age: 14, hair: 'braids2', brows: { inner: 0.2, outer: 0.0 }, skin: '#6A4230', hairHex: '#17130F' },
   cole: { id: 'cole-pritchard', name: 'COLE PRITCHARD', district: '12', age: 16, hair: 'fringe-side', brows: { inner: -0.05, outer: 0.14, weight: 1.15 }, hide: 'L', skin: '#C49A6C', hairHex: '#17130F' },
-  petra: { id: 'petra-holm', name: 'PETRA HOLM', district: '2', age: 17, hair: 'bun', brows: { inner: -0.16, outer: 0.06, weight: 1.1 }, skin: '#E8BF9F', hairHex: '#9F7F4A' },
+  petra: { id: 'petra-holm', name: 'PETRA HOLM', district: '2', age: 17, hair: 'bun', brows: { inner: -0.16, outer: 0.06, weight: 1.1 }, skin: '#F2D7C2', hairHex: '#8E3B1E' },
   odile: { id: 'odile-mire', name: 'ODILE MIRE', district: '8', age: 16, hair: 'headscarf', brows: { inner: 0.2, outer: -0.04 }, skin: '#8E5C3B', hairHex: '#17130F' },
   abe: { id: 'abe-crowe', name: 'ABE CROWE', district: '10', age: 15, hair: 'hat', brows: { inner: 0.06, outer: 0.04, weight: 1.1 }, skin: '#B27E55', hairHex: '#3A281C' },
   rufus: { id: 'rufus-hale', name: 'RUFUS HALE', district: '11', age: 17, hair: 'crop', brows: { inner: -0.1, outer: 0.02, weight: 1.3 }, skin: '#4B2F22', hairHex: '#17130F' },
