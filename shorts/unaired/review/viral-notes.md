@@ -1,7 +1,8 @@
-# Viral notes v2: who watches, and what makes them stay
+# Viral notes v3: who watches, and what makes them stay
 
-Written after the v1 critique ([critique-v1.md](critique-v1.md)) and the v2 rebuild. These notes are the
-playbook every file is checked against before it renders. Each rule says whether 001–004 already follow it.
+Written after the v1 critique ([critique-v1.md](critique-v1.md)), the v2 rebuild and the v3 self-critique
+(below). These notes are the playbook every file is checked against before it renders. Each rule says
+whether the files already follow it.
 
 ## The moment
 
@@ -38,7 +39,30 @@ through the holidays, and let the first numbers steer batch 1.
 | 7 | **End on a question with a name in it, then name the next file on screen.** "Who was Emmer Hask to her?" beats "What happens next?" | A name is something to search, guess and argue about. | Done |
 | 8 | **Loop.** Every file opens on its file card and ends on the same card, settled and stamped, above the question. The last frame leads back into the first. | Rewatches count as watch time. | Done (near loop: the end card shows the card smaller). A seamless loop is worth testing. |
 | 9 | **Real ages, real rules.** Tributes are 12–18, two per district, and the cannon fires for every death. | Fans check, and getting it right earns trust. | Done (roster23.csv) |
-| 10 | **The story sets the length: 55–80 s, never past 90.** The hook stays tight; the middle breathes. Cut a beat only when the retention graph shows people leaving on it, not to hit a number. | Shorts can run well past a minute. A story that makes sense holds people better than a fast one they can't follow. | Done: 001 79 s, 002 65 s, 003 55 s, 004 78 s |
+| 10 | **The story sets the length: 55–90 s.** The hook stays tight; the middle breathes. Cut a beat only when the retention graph shows people leaving on it, not to hit a number. | Shorts can run well past a minute. A story that makes sense holds people better than a fast one they can't follow. | Done: 001 79 s, 002 65 s, 003 55 s, 004 78 s |
+
+### Added in v3
+
+| # | Rule | Why it works | 001–005 |
+|---|---|---|---|
+| 11 | **Everyone reads at a glance, from any side.** Every girl has real hair (bob, shoulder-length, long, plaits, bunches, a high bun) and every boy a short cap that runs down to the nape. Hair has a rim light so dark hair never vanishes into a dark set. | At phone size a bald stick figure reads as a boy, so half the cast looked alike. Hair is the fastest cue for "who is that?", and it has to work from behind too, because we often shoot over shoulders. | Done: hair v3 in every file |
+| 12 | **No black screens. A dark shot needs a lit subject.** The check stage fails any second of the 3D picture that is dim (mean luma under 26) *and* less than 2% lit. Noir with two lit faces passes; an empty night with two specks fails. Each shot can raise its own exposure (`lift`) and add a soft fill (`fill`). | On a phone a black frame looks like a broken video: it is the fastest swipe there is. Measuring "is there something lit to look at" catches that without flattening the noir look. | Done: 001, 002 and 005 lifted where needed; the gate runs after every render |
+| 13 | **Show, then tell.** Open each beat on the image and let the narrator explain under it. Never let the narrator talk over an empty frame. | The image is the hook; the words are the payoff. In 005 the night sat empty for four seconds while the narrator spoke. Now the first face strikes the moment the shot opens, Tally whispers "One.", and the narrator explains under the face. | Done in 005; check every new script for it |
+| 14 | **Frame for portrait.** Separate figures by height (a camera high, looking down a line of people) rather than side by side. Never let a near figure fill the top of the frame as a pair of cut-off legs. Keep people big in wide shots. | A 9:16 frame is narrow: side-by-side figures fall off its edges, and low cameras crop near bodies into shapes nobody can read. | Done: 005 tunnel re-framed; the stage check flags overlaps |
+
+## The honest verdict after v3
+
+Would these get a million views? They are closer. The three things that most clearly held them back (girls
+who read as boys, black stretches, an empty frame under the hook) are fixed and now checked by the pipeline.
+What still decides it:
+
+- **The first frame of every file.** The title card is clear, but the scroll is won by an image. Test a
+  cold open (a face striking in the fog, a cannon over a still) against the card-first opening.
+- **Volume and rhythm.** One file a day for the whole season matters more than any single file.
+- **The narrator.** The synthetic voice is clear and consistent, but it is not a performance. A human
+  narrator is the biggest untested upgrade.
+- **The audience's verdict.** Retention graphs will show what no frame check can. Run `review <csv>` after
+  seven days and follow it.
 
 ## Packaging
 
@@ -72,7 +96,7 @@ These are targets we set for ourselves, not industry figures.
 | Comments per 1,000 views | 5 or more | Make the pinned ask easier (a district, a yes or no). |
 | Next-file click-through (end screen and pinned reply) | Rising file to file | Make the end question sharper and name the next file sooner. |
 
-## Applied in this round
+## Applied in v2
 
 - Slower pace on request: every shot between the hook and the end card holds 0.7 s longer after its lines, and the turns hold longer still (the name called, the key, the knot, the whisper, the crate let go, the card laid face down). Files now run 55–79 s.
 - Elimination cards held 1.8–2 s (was 1.4–1.75 s), with the counting spaced to match.
@@ -90,7 +114,7 @@ These are targets we set for ourselves, not industry figures.
 
 ## Next to test in batch 1
 
-- **005 hook:** the faces of the day-one dead in the fog, card after card. "Eight dead on day one" is a number fans repeat.
+- **005 hook:** done in v3. The first face of the day-one dead strikes the moment the night opens. Watch its retention at 4–8 s against the other files.
 - **A tribute tracker every few files:** all 24 faces, with the dead greyed out. People screenshot it and argue over "who's left?".
 - **District polls** in pinned comments: "Which district are you backing?"
 - **One cold open:** a line of dialogue before the card, A/B tested against the card-first opening.
