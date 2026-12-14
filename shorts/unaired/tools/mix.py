@@ -15,6 +15,9 @@ level is measured and reported:
            speech.
   drone    a held chord under the whole file that turns when the story turns, and resolves on the
            end card under the archive motif. Ducked under speech.
+  music    the file's own score (tools/score.py): a pulse that builds to the turn, drops out for it,
+           and comes back warmer after. Set MUSIC_LU under the dialogue in the gaps and ducked a
+           further MUSIC_UNDER under speech, so the words always sit on top.
   effects  the script's cues. Every library sound is levelled first, so a cue's gain is against the
            dialogue: 0 dB is as loud as the loudest words. A soft tick of tape damage at every
            glitch the picture has.
@@ -35,6 +38,7 @@ TOOLS = Path(__file__).resolve().parent
 UNAIRED = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import sound  # noqa: E402  the library's own building blocks
+from score import score as make_score  # noqa: E402  the pulse under each file
 
 # The measured mastering tools (EBU R128 loudness by ffmpeg, a look-ahead limiter, a duck curve) are
 # shared with the finance channel's mixer; loaded by path, since both files are called mix.py.
@@ -56,7 +60,11 @@ AMB = {"square": "amb-square", "goodbye": "amb-room", "platform": "amb-platform"
        "interview": "amb-hall", "torroom": "amb-quarters", "quarry": "amb-quarry", "night": "amb-night", "daytwo": "amb-quarry", "tunnel": "amb-tunnel"}
 # How far each bed sits under the dialogue in the gaps, and under speech (dB).
 AMB_GAPS, AMB_UNDER = -10.0, -20.0
-DRONE_GAPS, DRONE_UNDER = -10.0, -20.0
+DRONE_GAPS, DRONE_UNDER = -12.0, -22.0  # under the score as well as the words since v4
+# The score: its loudness against the dialogue's in the gaps (LU), and how far it ducks under speech.
+MUSIC_LU, MUSIC_UNDER = -7.0, -8.0
+# The least the score may sit under the voice while someone speaks (dB, RMS over the spoken stretches).
+MUSIC_CLEAR = 12.0
 # The voice in its place: (reverb seconds, wet mix). The narrator is close and dry, in the archive.
 ROOM = {"square": (0.9, 0.09), "goodbye": (0.45, 0.12), "platform": (0.7, 0.1), "card": (0.25, 0.04), "end": (0.25, 0.04),
         "yard": (1.6, 0.16), "corridor": (0.9, 0.1), "glassroom": (0.6, 0.08), "interview": (1.2, 0.1), "torroom": (0.4, 0.06),
@@ -199,21 +207,58 @@ def in_room(x, scene):
     return sound.reverb(x, t60, wet, seed=321, bright=5200, pre=0.008)
 
 
+AT = __import__("re").compile(r"^(l\d+|end)(?:\.(start|end))?([+-]\d+(?:\.\d+)?)?$")
+FLAT = {"card", "end", "record", "index", "static"}  # every scene not in scenes/plated.ts
+
+
+def at_in(at, lines, dur):
+    """files/timing.ts atIn: seconds from a shot's start for a number, 'l07', 'l07.end+0.2' or 'end-1'."""
+    if isinstance(at, (int, float)):
+        return float(at)
+    m = AT.match(at)
+    if not m:
+        raise ValueError(f"cannot read the time {at!r}")
+    off = float(m.group(3)) if m.group(3) else 0.0
+    if m.group(1) == "end":
+        return dur + off
+    ln = next(x for x in lines if x["id"] == m.group(1))
+    return (ln["end"] if m.group(2) == "end" else ln["start"]) + off
+
+
+def jround(x):
+    """JavaScript's Math.round (halves go up), so frames land where the compositor puts them."""
+    return int(np.floor(x + 0.5))
+
+
 def bursts(script, tl):
-    """The picture's glitches, the same as the compositor's (short/Short.tsx): the script's own and
-    a catch at every change of place. Returns (seconds, length s, amount)."""
-    flat = {"card", "end", "record", "index", "static"}  # FLAT_SCENES in files/types.ts; every other scene is 3D
-    out = []
+    """The picture's glitches, the same as the compositor's (short/Short.tsx bursts): the script's
+    own, a catch as each elimination card cuts in and a tear as it goes, the glitch transition, and a
+    catch where a flat card meets a shot without a transition of its own. Returns
+    (seconds, length s, amount, scripted)."""
+    fps = tl["fps"]
     shots = tl["shots"]
+    out = []
     for i, ts in enumerate(shots):
         shot = script["shots"][ts["index"]]
-        for g in shot.get("glitch", []) or []:
-            at = g["at"] if isinstance(g["at"], (int, float)) else None
-            if at is not None:
-                out.append((ts["start"] + at, g.get("len", 0.3), g.get("amount", 0.8), True))
-        if i and shots[i - 1]["scene"] != ts["scene"]:
-            edge = shots[i - 1]["scene"] in flat or ts["scene"] in flat
-            out.append((ts["start"], 8 / 30 if edge else 5 / 30, 0.6 if edge else 0.32, False))
+        t0 = ts["from"] / fps
+        dur = ts["frames"] / fps
+        local = [{"id": l["id"], "start": l["start"] - t0, "end": l["end"] - t0} for l in tl["lines"] if l["shot"] == ts["id"]]
+        for g in shot.get("glitch") or []:
+            f = ts["from"] + jround(at_in(g["at"], local, dur) * fps)
+            out.append((f / fps, max(2, jround(g.get("len", 0.3) * fps)) / fps, g.get("amount", 0.8), True))
+        for o in shot.get("overlays") or []:
+            if o.get("kind") != "fallen":
+                continue
+            a = at_in(o["at"], local, dur)
+            e = at_in(o["until"], local, dur) if o.get("until") is not None else a + 1.8
+            out.append(((ts["from"] + jround(a * fps)) / fps, 3 / fps, 0.4, False))
+            out.append(((ts["from"] + jround(e * fps) - 3) / fps, 4 / fps, 0.5, False))
+        prev = shots[i - 1] if i else None
+        enter = shot.get("enter")
+        if prev and enter and enter.get("kind") == "glitch":
+            out.append(((ts["from"] - 4) / fps, 10 / fps, 0.9, False))
+        elif prev and not enter and prev["scene"] != ts["scene"] and (prev["scene"] in FLAT or ts["scene"] in FLAT):
+            out.append((ts["from"] / fps, 5 / fps, 0.45, False))
     return out
 
 
@@ -300,6 +345,14 @@ def main(outdir):
             add(drone, st, s)
         drone = ducked(drone, DRONE_GAPS, DRONE_UNDER)
 
+        # ------------------------------------------------------------ music
+        music, score_report = make_score(tl, script)
+        music = np.pad(music[:n], ((0, max(0, n - len(music))), (0, 0))).astype(np.float32)
+        m_lufs, _ = loudness(music, d, "m")
+        if m_lufs is not None:
+            music *= 10 ** ((DIALOGUE_LUFS + MUSIC_LU - m_lufs) / 20)
+        music = ducked(music, 0.0, MUSIC_UNDER)
+
         # ------------------------------------------------------------ effects
         fxbus = np.zeros((n, 2), dtype=np.float32)
         for c in tl["cues"]:
@@ -320,13 +373,17 @@ def main(outdir):
         # No peak more than 10 dB over the dialogue's loudness, so the master never has to squash words.
         voice, v_lim = tp_limit(voice, DIALOGUE_LUFS + 10)
         fxbus, f_lim = tp_limit(fxbus, DIALOGUE_LUFS + 10)
-        total = voice + amb + drone + fxbus
+        total = voice + amb + drone + music + fxbus
         if os.environ.get("STEMS"):
             (outdir / "stems").mkdir(exist_ok=True)
-            for name, x in (("voice", voice), ("ambience", amb), ("drone", drone), ("effects", fxbus)):
+            for name, x in (("voice", voice), ("ambience", amb), ("drone", drone), ("music", music), ("effects", fxbus)):
                 sf.write(str(outdir / "stems" / f"{name}.wav"), x, SR, subtype="FLOAT")
+        # How far the score sits under the words where someone is speaking.
+        spoken = fit(active.astype(np.float32), n) > 0.5
+        rms_db = lambda x: 10 * np.log10(np.mean(x[spoken].astype(np.float64) ** 2) + 1e-12) if spoken.any() else -120.0
+        music_clear = round(rms_db(voice) - rms_db(music), 1)
         stems = {}
-        for name, x in (("voice", voice), ("ambience", amb), ("drone", drone), ("effects", fxbus)):
+        for name, x in (("voice", voice), ("ambience", amb), ("drone", drone), ("music", music), ("effects", fxbus)):
             lu, tp = loudness(x, d, name)
             stems[name] = {"lufs": lu, "true_peak_db": tp}
         lufs, _ = loudness(total, d, "pre")
@@ -352,6 +409,8 @@ def main(outdir):
         lu = stems[name]["lufs"]
         if lu is not None and stems["voice"]["lufs"] - lu < 10:
             problems.append(f"{name} only {stems['voice']['lufs'] - lu:.1f} dB under the voice")
+    if music_clear < MUSIC_CLEAR:
+        problems.append(f"the score is only {music_clear} dB under the words while they are spoken (want {MUSIC_CLEAR})")
     report = {
         "file": tl["file"],
         "seconds": round(tl["seconds"], 3),
@@ -359,12 +418,13 @@ def main(outdir):
         "bus_limited_samples": {"voice": v_lim, "effects": f_lim},
         "stems_before_master": stems,
         "turn_at": t_turn,
+        "score": {**score_report, "under_speech_db": music_clear},
         "tape_ticks": ticks,
         "cues": len(tl["cues"]),
         "problems": problems,
     }
     (outdir / "mix-report.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(f"mix.wav {tl['seconds']:.1f}s  {out_lufs} LUFS  {tp} dBTP  voice {stems['voice']['lufs']}  amb {stems['ambience']['lufs']}  drone {stems['drone']['lufs']}  fx {stems['effects']['lufs']}")
+    print(f"mix.wav {tl['seconds']:.1f}s  {out_lufs} LUFS  {tp} dBTP  voice {stems['voice']['lufs']}  amb {stems['ambience']['lufs']}  drone {stems['drone']['lufs']}  music {stems['music']['lufs']} ({music_clear} dB under speech)  fx {stems['effects']['lufs']}")
     for p in problems:
         print(f"  PROBLEM {p}")
 

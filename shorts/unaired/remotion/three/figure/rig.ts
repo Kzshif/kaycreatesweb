@@ -29,6 +29,27 @@ export type Brows = {
   asym?: number;
 };
 
+/**
+ * The mouth: one line low on the face, or one dark shape when it opens. Never a dot and never a pair,
+ * so it can never be taken for an eye. Talking drives open, wide and round from the voice; the rest is
+ * acting (and the brows lend it a default: worried brows turn the corners down, a furrow presses the
+ * lips thin).
+ */
+export type Mouth = {
+  /** 0..1: the jaw drops (talking, a gasp, out of breath). */
+  open?: number;
+  /** Corners up (+, a smile) or down (-, a frown). */
+  smile?: number;
+  /** 0..1: wider (a bright vowel, a grin). */
+  wide?: number;
+  /** 0..1: rounder and narrower (oo, oh, a whistle). */
+  round?: number;
+  /** 0..1: lips pressed thin (resolve, anger, holding something back). */
+  tight?: number;
+  /** + raises the left corner and lowers the right (a half-smile, a smirk). */
+  asym?: number;
+};
+
 export type Pose = {
   lean?: number; // spine pitch, + forward
   side?: number; // spine roll, + toward the figure's left
@@ -43,6 +64,7 @@ export type Pose = {
   legL?: Limb;
   legR?: Limb;
   brows?: Brows;
+  mouth?: Mouth;
 };
 
 export type Build = {
@@ -267,6 +289,14 @@ export function blend(a: Pose, b: Pose, t: number): Pose {
       furrow: num(a.brows?.furrow, b.brows?.furrow),
       asym: num(a.brows?.asym, b.brows?.asym),
     },
+    mouth: {
+      open: num(a.mouth?.open, b.mouth?.open),
+      smile: num(a.mouth?.smile, b.mouth?.smile),
+      wide: num(a.mouth?.wide, b.mouth?.wide),
+      round: num(a.mouth?.round, b.mouth?.round),
+      tight: num(a.mouth?.tight, b.mouth?.tight),
+      asym: num(a.mouth?.asym, b.mouth?.asym),
+    },
   };
 }
 
@@ -297,6 +327,15 @@ export function layer(...poses: (Pose | undefined)[]): Pose {
         lift: addN(out.brows?.lift, p.brows.lift),
         furrow: addN(out.brows?.furrow, p.brows.furrow),
         asym: addN(out.brows?.asym, p.brows.asym),
+      };
+    if (p.mouth)
+      out.mouth = {
+        open: addN(out.mouth?.open, p.mouth.open),
+        smile: addN(out.mouth?.smile, p.mouth.smile),
+        wide: addN(out.mouth?.wide, p.mouth.wide),
+        round: addN(out.mouth?.round, p.mouth.round),
+        tight: addN(out.mouth?.tight, p.mouth.tight),
+        asym: addN(out.mouth?.asym, p.mouth.asym),
       };
   }
   return out;

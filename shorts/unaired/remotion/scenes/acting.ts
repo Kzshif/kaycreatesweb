@@ -2,6 +2,7 @@
 // wherever they were to where it says, over `over` seconds, eased. Everything else holds. Pure
 // functions of the shot time, so every frame of a shot can be drawn on its own, in any order.
 import type { Script, Shot, Key, CamMove, LensMove, Part } from '../files/types';
+import type { MouthTrack } from '../files/timing';
 import { atIn, easeFn } from '../files/timing';
 import type { Held } from '../three/figure/Figure';
 import { look } from '../three/figure/looks';
@@ -9,7 +10,7 @@ import type { Pose } from '../three/figure/rig';
 import type { Cam, Lens, V3 } from '../three/Stage';
 
 /** A line placed in shot time (seconds from the cut). */
-export type LocalLine = { id: string; start: number; end: number; who: string };
+export type LocalLine = { id: string; start: number; end: number; who: string; mouth?: MouthTrack };
 
 /** Everything a scene needs to draw one frame of one shot. */
 export type ShotCtx = {

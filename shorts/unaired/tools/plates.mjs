@@ -100,7 +100,8 @@ export async function plates(sc, tl, { scale = PLATE_SCALE, only = null, concurr
   for (const ts of await platedShots(tl, sc)) {
     if (only && !only.includes(ts.id)) continue;
     const t0 = ts.from / tl.fps;
-    const lines = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: +(l.start - t0).toFixed(4), end: +(l.end - t0).toFixed(4) }));
+    // Who speaks and how their mouth moves are drawn into the plate too.
+    const lines = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: +(l.start - t0).toFixed(4), end: +(l.end - t0).toFixed(4), who: l.who, mouth: l.mouth ? sha1(JSON.stringify(l.mouth)) : null }));
     const { scene, cam, lens, act, set } = sc.shots[ts.index];
     const code = await sceneHash(scene);
     const looks = (await lookHash(code.src + JSON.stringify({ cast: sc.cast, set, act }))).hash;

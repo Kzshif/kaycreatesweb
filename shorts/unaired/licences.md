@@ -124,7 +124,11 @@ git.
 
 - **The drone bed** under each file is synthesised at mix time by [tools/mix.py](tools/mix.py) (held
   chords from `sound.drone`, turning when the story turns). Also original, also no samples.
+- **The score** under each file is synthesised at mix time by [tools/score.py](tools/score.py): a bass
+  ostinato, a ticking clock, a heartbeat kick, risers and a low hit, all from oscillators and seeded
+  noise, on each file's own tempo and groove, timed to the story from the timeline. Original, no
+  samples, no loops from any library.
 - **The archive motif** (`motif`, `motif-low`) and **the cannon** are the channel's signatures. Both
   are original compositions made here; neither quotes or imitates the films' music or sound design.
-- **The mix:** voices, ambience, drone and effects summed and measured to -14 LUFS integrated with a
+- **The mix:** voices, ambience, drone, score and effects summed and measured to -14 LUFS integrated with a
   true peak at or under -1 dBTP (ffmpeg `ebur128`), by tools/mix.py.

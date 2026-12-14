@@ -31,9 +31,10 @@ const INK = new THREE.MeshStandardMaterial({ color: '#17171A', roughness: 0.95 }
 const onFace = (x: number, y: number): V => [x, y, Math.sqrt(Math.max(0.04, 1.03 * 1.03 - x * x - y * y))];
 
 /**
- * `faces` gives the people near the camera brows: thin worried strokes, inner ends raised, that fade
- * out with distance, so the far crowd stays blank paper and never shows a pair of dots that read as
- * eyes. Leave it out for a faceless crowd (the Peacekeepers).
+ * `faces` gives the people near the camera brows (thin worried strokes, inner ends raised) and a mouth
+ * (one short line low on the face, its corners a little down), both fading out with distance, so the
+ * far crowd stays blank paper and never shows a pair of dots that read as eyes. Leave it out for a
+ * faceless crowd (the Peacekeepers).
  */
 export const Crowd: React.FC<{ people: Extra[]; glow?: number; seed?: number; shadows?: boolean; faces?: { from: V; range: number } }> = ({ people, glow = 0.1, seed = 11, shadows = true, faces }) => {
   const frame = useCurrentFrame();
@@ -41,6 +42,7 @@ export const Crowd: React.FC<{ people: Extra[]; glow?: number; seed?: number; sh
   const balls = useRef<THREE.InstancedMesh>(null);
   const heads = useRef<THREE.InstancedMesh>(null);
   const brows = useRef<THREE.InstancedMesh>(null);
+  const mouths = useRef<THREE.InstancedMesh>(null);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, emissive: new THREE.Color(C.parchment), emissiveIntensity: glow }), [glow]);
   const counts = useMemo(() => {
     const sk = solve({ height: 1.7 }, {});
@@ -57,6 +59,7 @@ export const Crowd: React.FC<{ people: Extra[]; glow?: number; seed?: number; sh
     let ti = 0;
     let bi = 0;
     let wi = 0;
+    let mi = 0;
     people.forEach((pp, i) => {
       // A person's look comes from their own id, so they stay themselves when others are left out.
       const id = pp.id ?? i;
@@ -124,9 +127,26 @@ export const Crowd: React.FC<{ people: Extra[]; glow?: number; seed?: number; sh
           m.compose(a.clone().add(d.multiplyScalar(0.5)), q, s);
           brows.current.setMatrixAt(wi++, m);
         }
+        if (mouths.current) {
+          // The mouth: MOUTH_DROP (Figure) below the middle of the face as the lens sees it, two strokes
+          // meeting a little above the corners, so the line bows down at its ends (a held, worried mouth).
+          const hr = sk.head.r;
+          const my = Math.sin(THREE.MathUtils.clamp(ev - 0.46, -0.95, 0.3));
+          const local = (x: number, y: number) => toWorld(add(sk.head.c, qRot(sk.head.q, onFace(x, y).map((c) => c * hr) as V))).clone();
+          const droop = 0.015 + worry * 0.15;
+          const c0 = local(0, my + droop * 0.4);
+          for (const sd of [1, -1]) {
+            const e = local(sd * 0.17, my - droop);
+            const d = e.clone().sub(c0);
+            q.setFromUnitVectors(UP, d.clone().normalize());
+            s.set(hr * 0.032 * fade, d.length() * (fade > 0 ? 1 : 0), hr * 0.032 * fade);
+            m.compose(c0.clone().add(d.multiplyScalar(0.5)), q, s);
+            mouths.current.setMatrixAt(mi++, m);
+          }
+        }
       }
     });
-    for (const im of [tubes.current!, balls.current!, heads.current!, ...(faces && brows.current ? [brows.current] : [])]) {
+    for (const im of [tubes.current!, balls.current!, heads.current!, ...(faces && brows.current ? [brows.current] : []), ...(faces && mouths.current ? [mouths.current] : [])]) {
       im.instanceMatrix.needsUpdate = true;
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.computeBoundingSphere();
@@ -139,6 +159,7 @@ export const Crowd: React.FC<{ people: Extra[]; glow?: number; seed?: number; sh
       <instancedMesh ref={balls} args={[BALL, mat, counts.balls]} castShadow={shadows} receiveShadow frustumCulled={false} />
       <instancedMesh ref={heads} args={[HEAD, mat, counts.heads]} castShadow={shadows} receiveShadow frustumCulled={false} />
       {faces ? <instancedMesh ref={brows} args={[CYL, INK, people.length * 2]} frustumCulled={false} /> : null}
+      {faces ? <instancedMesh ref={mouths} args={[CYL, INK, people.length * 2]} frustumCulled={false} /> : null}
     </>
   );
 };

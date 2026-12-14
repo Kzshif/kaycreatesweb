@@ -7,6 +7,12 @@ export const FPS = 30;
 /** Shots start and end on whole frames (every frame has its own plate since v4). */
 const snap = (s: number) => Math.round(s * FPS);
 
+/**
+ * A spoken line's mouth, measured from its recording (tools/mouth.py): one value per frame from the
+ * line's start. open from the loudness, wide and round from how bright the sound is.
+ */
+export type MouthTrack = { open: number[]; wide: number[]; round: number[] };
+
 export type TimedLine = {
   id: string;
   shot: string;
@@ -17,6 +23,8 @@ export type TimedLine = {
   gain: number;
   fx?: string;
   silent?: boolean;
+  /** Added after timing, from the recording; only for lines a figure on screen may speak. */
+  mouth?: MouthTrack;
 };
 export type TimedShot = { id: string; scene: string; index: number; start: number; end: number; from: number; frames: number };
 export type TimedCue = { sound: string; t: number; gain: number; pan: number; shot: string };

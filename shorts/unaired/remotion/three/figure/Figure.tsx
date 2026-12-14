@@ -1,5 +1,5 @@
 // A stick figure that lives in the 3D world: paper-white tubes that catch light and cast shadows,
-// a head with brows only (never eyes), hair that reads at a glance, and the one object or garment that makes the
+// a head with brows and one mouth (never eyes), hair that reads at a glance, and the one object or garment that makes the
 // silhouette readable at a glance, lit in the district colour. Breathing and weight shifts come
 // from the frame number, so every render of a frame is identical.
 import React, { useContext, useMemo, useRef } from 'react';
@@ -8,7 +8,8 @@ import { getInputProps, useCurrentFrame } from 'remotion';
 import * as THREE from 'three';
 import { C, districtHex, mix } from '../../kit/tokens';
 import { hash } from '../../kit/noise';
-import { add, dot, layer, len, norm, Pose, qRot, scale, solve, sub, V, type Brows, type Skeleton } from './rig';
+import { add, dot, layer, len, norm, Pose, qRot, scale, solve, sub, V, type Brows, type Mouth, type Skeleton } from './rig';
+import { Speech, voiceMouth } from './speech';
 import { HANGING, hairParts, look as getLook, type Hair as HairKind, type Kit, type Look } from './looks';
 import { CameraPos } from '../Stage';
 
@@ -168,7 +169,7 @@ const Chain: React.FC<{ pts: V[]; r0: number; r1: number; n: number; mat: Mat; p
   );
 };
 
-type Mats = { paper: Mat; skin: Mat; top: Mat; sleeve: Mat; bottom: Mat; shoe: Mat; hair: Mat; hairShell: Mat; hairInner: Mat; ink: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat; apron: Mat; violet: Mat; silver: Mat };
+type Mats = { paper: Mat; skin: Mat; top: Mat; sleeve: Mat; bottom: Mat; shoe: Mat; hair: Mat; hairShell: Mat; hairInner: Mat; ink: Mat; mouth: Mat; accent: Mat; glint: Mat; cloth: Mat; dark: Mat; wool: Mat; metal: Mat; scarf: Mat; brass: Mat; apron: Mat; violet: Mat; silver: Mat };
 
 /**
  * A rim of light round the hair's outline, as a back light gives it: without one, dark hair on a dark set
@@ -217,6 +218,8 @@ const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
     const hairInner = new THREE.MeshStandardMaterial({ color: mix(pal.hair, '#050506', 0.5), roughness: 0.85, metalness: 0, side: THREE.BackSide });
     // Brows: ink on light skin; pure black on deep skin, where #141416 would sink into the face.
     const ink = new THREE.MeshStandardMaterial({ color: lum(pal.skin) < 0.12 ? '#020203' : '#141416', roughness: 0.95 });
+    // Inside an open mouth: a deep warm dark, drawn just in front of the skin.
+    const mouth = new THREE.MeshStandardMaterial({ color: lum(pal.skin) < 0.12 ? '#0A0304' : '#2A0E10', roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const accent = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.6, emissive: new THREE.Color(accentHex), emissiveIntensity: 0.55 });
     const glint = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3, metalness: 0.3, emissive: new THREE.Color(accentHex), emissiveIntensity: 3.2, toneMapped: false });
     const cloth = new THREE.MeshStandardMaterial({ color: lk.coat?.tone ?? '#3B3B41', roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
@@ -233,7 +236,7 @@ const useMats = (lk: Look, glow: number, accentHex: string): Mats =>
     const violet = new THREE.MeshStandardMaterial({ color: v, roughness: 0.5, emissive: new THREE.Color(v), emissiveIntensity: 1.7, toneMapped: false });
     // Polished Capitol silver: takes the room's light and keeps a little of its own.
     const silver = new THREE.MeshStandardMaterial({ color: '#C9CBD0', roughness: 0.2, metalness: 0.92, emissive: new THREE.Color('#C9CBD0'), emissiveIntensity: 0.22 });
-    return { paper, skin, top, sleeve, bottom, shoe, hair, hairShell, hairInner, ink, accent, glint, cloth, dark, wool, metal, scarf, brass, apron, violet, silver };
+    return { paper, skin, top, sleeve, bottom, shoe, hair, hairShell, hairInner, ink, mouth, accent, glint, cloth, dark, wool, metal, scarf, brass, apron, violet, silver };
   }, [lk, glow, accentHex]);
 
 // ------------------------------------------------------------------ the face: brows only
@@ -376,6 +379,106 @@ const BrowPair: React.FC<{ b: Brows; r: number; weight: number; arch: number; sp
       if (rr < r * 0.004) continue;
       out.push(<Tube key={`${s}${k}`} a={pts[k]} b={pts[k + 1]} r={rr} mat={mat} shadow={false} />);
     }
+  }
+  return <>{out}</>;
+};
+
+// ------------------------------------------------------------------ the mouth
+/**
+ * One mouth, low on the face: a line when it is shut, one dark shape when it opens. Never a dot and
+ * never a pair, so with the brows above it the face reads as a face and nothing on it as an eye. It
+ * sits on the front of the face and turns with the head, MOUTH_DROP below the middle of the face as
+ * the lens sees it, so from any height of camera it stays in the lower part of the face (as the brows
+ * stay in the upper third). Like the brows it fades before the outline: a dark nub on the edge of a
+ * head in profile is how an eye is drawn.
+ */
+const MOUTH_N = 11;
+const MOUTH_DROP = 0.46;
+/** A point on the face (the head is an ellipsoid, ky taller than wide), `lift` proud of it, x and y in head radii. */
+const onFace = (x: number, y: number, r: number, ky: number, lift: number): V => {
+  const z = Math.sqrt(Math.max(0.02, 1 - x * x - (y / ky) * (y / ky)));
+  return [x * r * lift, y * r * lift, z * r * lift];
+};
+/** The mouth's height on the head (head radii): MOUTH_DROP below the middle of the face disc along the screen's up. */
+const mouthBand = (eye: V, up: V, ky: number): number | undefined => {
+  const d = norm(eye);
+  const u = sub(up, scale(d, dot(up, d)));
+  if (len(u) < 1e-3) return undefined;
+  const n = norm(u);
+  const target = -Math.sin(MOUTH_DROP);
+  let best: number | undefined;
+  let bestErr = Infinity;
+  for (let y = -0.97 * ky; y <= 0.45 * ky; y += 0.01) {
+    const err = Math.abs(dot(onFace(0, y, 1, ky, 1), n) - target);
+    if (err < bestErr) {
+      bestErr = err;
+      best = y;
+    }
+  }
+  return best;
+};
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+
+const MouthShape: React.FC<{ m: Mouth; r: number; weight: number; y0: number; ky: number; eye?: V; ink: Mat; fill: Mat }> = ({ m, r, weight, y0, ky, eye, ink, fill }) => {
+  // The open mouth's fill: three rows (upper lip, middle, lower lip) of MOUTH_N points, one geometry
+  // per figure, rewritten on every render from the frame's mouth.
+  const geo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MOUTH_N * 3 * 3), 3));
+    const idx: number[] = [];
+    for (let row = 0; row < 2; row++)
+      for (let k = 0; k < MOUTH_N - 1; k++) {
+        const a = row * MOUTH_N + k;
+        idx.push(a, a + MOUTH_N, a + 1, a + 1, a + MOUTH_N, a + MOUTH_N + 1);
+      }
+    g.setIndex(idx);
+    return g;
+  }, []);
+  const open = clamp(m.open ?? 0, 0, 1);
+  const smile = clamp(m.smile ?? 0, -1, 1);
+  const wide = clamp(m.wide ?? 0, 0, 1);
+  const round = clamp(m.round ?? 0, 0, 1);
+  const tight = clamp(m.tight ?? 0, 0, 1);
+  const asym = clamp(m.asym ?? 0, -1, 1);
+  const hw = clamp(0.22 + 0.08 * wide + 0.05 * Math.max(0, smile) - 0.06 * round - 0.06 * tight, 0.1, 0.36);
+  const us = Array.from({ length: MOUTH_N }, (_, k) => (2 * k) / (MOUTH_N - 1) - 1);
+  // The line of the lips: corners up for a smile, down for a frown, one side up for a half-smile.
+  const mid = us.map((u) => y0 + smile * 0.13 * (u * u - 0.3) + asym * 0.06 * u);
+  const centre = us.map((u, k) => onFace(u * hw, mid[k], r, ky, 1.012));
+  const keep0 = centre.map((p) => browKept(p, r * 0.02, r, eye, ky));
+  const whole = browWhole(keep0);
+  if (whole <= 0) return null;
+  const sweep = browSweep(centre, () => r * 0.02, r, eye);
+  const shown = smooth01((sweep / r - 0.1) / 0.1);
+  if (shown <= 0) return null;
+  const vis = keep0.map((k) => k * whole * shown);
+  // Open: the jaw drops, so the lower lip moves most; the corners stay shut. An "o" is narrower and
+  // rounder, never a circle (always wider than tall).
+  const gap = us.map((u, k) => open * (0.22 + 0.06 * round) * Math.pow(Math.max(0, 1 - u * u), 0.6 - 0.15 * round) * vis[k]);
+  const upper = us.map((u, k) => onFace(u * hw, mid[k] + 0.28 * gap[k], r, ky, 1.012));
+  const lower = us.map((u, k) => onFace(u * hw, mid[k] - gap[k], r, ky, 1.012));
+  const lineR = (k: number) => r * weight * (0.028 - 0.012 * us[k] * us[k]) * (1 - 0.3 * tight) * (1 - 0.35 * Math.min(1, open * 3)) * vis[k];
+  const out: React.ReactNode[] = [];
+  const lips = open > 0.03 ? [upper, lower] : [upper];
+  lips.forEach((pts, li) => {
+    for (let k = 0; k < MOUTH_N - 1; k++) {
+      const rr = Math.min(lineR(k), lineR(k + 1));
+      if (rr < r * 0.004) continue;
+      out.push(<Tube key={`${li}${k}`} a={pts[k]} b={pts[k + 1]} r={rr} mat={ink} shadow={false} />);
+    }
+  });
+  if (open > 0.03) {
+    const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+    us.forEach((u, k) => {
+      const rows = [mid[k] + 0.28 * gap[k], mid[k] - 0.36 * gap[k], mid[k] - gap[k]];
+      rows.forEach((y, row) => {
+        const p = onFace(u * hw, y, r, ky, 1.006);
+        pos.setXYZ(row * MOUTH_N + k, p[0], p[1], p[2]);
+      });
+    });
+    pos.needsUpdate = true;
+    geo.computeBoundingSphere();
+    out.push(<mesh key="fill" geometry={geo} material={fill} />);
   }
   return <>{out}</>;
 };
@@ -777,6 +880,8 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
   let browBase: number | undefined;
   let lensInHead: V | undefined;
   let hairTip = 0;
+  // Without a lens to go by, an eye-level camera is assumed and only a bowed head is allowed for.
+  let mouthY: number | undefined = -Math.sin(MOUTH_DROP) * (flat ? 1.0 : 1.06) + Math.min(0.5, Math.max(0, p.head?.pitch ?? 0)) * 0.4;
   if (camPos) {
     const v = new THREE.Vector3(camPos[0] - at[0], camPos[1] - at[1], camPos[2] - at[2])
       .applyAxisAngle(Y_AXIS, -facing)
@@ -792,10 +897,39 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
       const ev = Math.asin(THREE.MathUtils.clamp(v.y / Math.max(1e-6, v.length()), -1, 1));
       browBase = Math.sin(THREE.MathUtils.clamp(BROW_ELEVATION + ev, 0.09, 0.87));
     }
+    mouthY = mouthBand(lensInHead, [up.x, up.y, up.z], flat ? 1.0 : 1.06);
     const clears = Math.min(...parts.filter((k) => !HANGING.has(k)).map((k) => HAIR_CLEARS[k] ?? Infinity));
     hairTip = Math.max(0, Math.asin(Math.min(1, browBase)) - clears);
   }
   const headKy = flat ? 1.0 : 1.06;
+
+  // The mouth: how the look sets its lips at rest and the acting (both in the pose), what the brows
+  // say (worried brows turn the corners down, a furrow presses the lips thin, brows flown up drop the
+  // jaw), a lip pressed now and then, and the breath (hard breathing parts the lips). While one of
+  // their own lines is spoken, the voice moves it and the expression shows through a little.
+  const speech = useContext(Speech);
+  const bw = p.brows ?? {};
+  const pant = Math.min(0.24, Math.max(0, (breath - 1.1) * 0.22));
+  const pressT = 6 + seed * 5;
+  const pz = (((t + seed * 13) % pressT) - pressT / 2) / 0.2;
+  const press = Math.exp(-pz * pz);
+  const expr: Mouth =
+    layer(
+      { mouth: p.mouth },
+      { mouth: { smile: -0.5 * (bw.inner ?? 0) - 0.2 * (bw.furrow ?? 0), tight: 0.6 * (bw.furrow ?? 0) + 0.3 * Math.max(0, -(bw.inner ?? 0)) + 0.3 * press, open: 0.25 * Math.max(0, (bw.lift ?? 0) - 0.35) + pant * (0.65 + 0.35 * ph) } },
+    ).mouth ?? {};
+  const said = voiceMouth(speech, who);
+  const mouth: Mouth = said
+    ? {
+        open: (expr.open ?? 0) * (1 - said.talk) + (said.mouth.open ?? 0) * said.talk,
+        wide: (expr.wide ?? 0) * (1 - said.talk) + (said.mouth.wide ?? 0) * 0.9 * said.talk,
+        round: (expr.round ?? 0) * (1 - said.talk) + (said.mouth.round ?? 0) * said.talk,
+        smile: (expr.smile ?? 0) * (1 - 0.5 * said.talk),
+        tight: (expr.tight ?? 0) * (1 - said.talk),
+        asym: (expr.asym ?? 0) * (1 - 0.4 * said.talk),
+      }
+    : expr;
+  const mouthW = (0.85 + 0.15 * Math.min(1.5, Math.max(0.5, lk.brow))) * (lum(lk.palette.skin) < 0.12 ? 1.15 : 1);
   // Hair that hangs keeps most of its fall when the head tips: undo 70% of the head's tilt from upright
   // (not its turn), about the middle of the head.
   const hang = (() => {
@@ -856,6 +990,8 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
       <group position={sk.head.c} quaternion={headQ}>
         <mesh geometry={HEAD} material={mats.skin} scale={[hr, hr * headKy, hr]} castShadow={shadows} receiveShadow />
         <BrowPair b={p.brows ?? {}} r={hr} weight={lk.brow * (lum(lk.palette.skin) < 0.12 ? 1.25 : 1)} arch={lk.arch ?? 1} split={!!lk.split} mat={mats.ink} pitch={p.head?.pitch ?? 0} base={browBase} eye={lensInHead} ky={headKy} />
+        {/* Under a hood the face stays in shadow: nothing of the person shows. */}
+        {lk.kit.includes('hood') || mouthY === undefined ? null : <MouthShape m={mouth} r={hr} weight={mouthW} y0={mouthY} ky={headKy} eye={lensInHead} ink={mats.ink} fill={mats.mouth} />}
         {lk.kit.includes('hood') ? null : (
           <>
             <group rotation={[-hairTip, 0, 0]}>

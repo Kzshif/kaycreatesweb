@@ -12,7 +12,7 @@ export function shotAt(sc: Script, tl: Timeline, frame: number): ShotCtx {
     shot,
     t: (frame - ts.from) / tl.fps,
     dur: ts.frames / tl.fps,
-    lines: tl.lines.filter((l) => l.shot === shot.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0, who: l.who })),
+    lines: tl.lines.filter((l) => l.shot === shot.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0, who: l.who, mouth: l.mouth })),
     index: ts.index,
     frame,
   };

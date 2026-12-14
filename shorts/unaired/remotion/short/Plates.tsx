@@ -10,6 +10,7 @@ import { SCENES } from '../scenes';
 import { ShotLight, shotLight } from '../three/Stage';
 import { isPlated } from '../scenes/plated';
 import { shotAt } from './locate';
+import { Speech } from '../three/figure/speech';
 
 export type PlatesProps = {
   file: string;
@@ -29,7 +30,9 @@ export const Plates: React.FC<PlatesProps> = ({ file, timeline }) => {
     <AbsoluteFill style={{ background: '#0C0C0E' }}>
       {Scene ? (
         <ShotLight.Provider value={shotLight(ctx.shot.set)}>
-          <Scene ctx={ctx} width={width} height={height} />
+          <Speech.Provider value={{ t: ctx.t, lines: ctx.lines }}>
+            <Scene ctx={ctx} width={width} height={height} />
+          </Speech.Provider>
         </ShotLight.Provider>
       ) : null}
     </AbsoluteFill>

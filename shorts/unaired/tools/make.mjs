@@ -198,9 +198,12 @@ export const stages = {
     const lines = readJson(out(sc.file, 'lines.json'));
     const tl = resolve(sc, Object.fromEntries(Object.entries(lines).map(([id, v]) => [id, v.seconds])));
     const old = fs.existsSync(out(sc.file, 'timeline.json')) ? readJson(out(sc.file, 'timeline.json')) : null;
-    // Keep the word timings only if no line moved.
-    if (old?.words && JSON.stringify(old.lines) === JSON.stringify(tl.lines)) tl.words = old.words;
+    // Keep the word timings only if no line moved (mouth tracks are measured again below).
+    const bare = (ls) => ls.map(({ mouth, ...l }) => l);
+    if (old?.words && JSON.stringify(bare(old.lines)) === JSON.stringify(tl.lines)) tl.words = old.words;
     writeJson(out(sc.file, 'timeline.json'), tl);
+    // How each spoken line moves its speaker's mouth, from its recording.
+    py([path.join(UNAIRED, 'tools/mouth.py'), out(sc.file, 'timeline.json'), out(sc.file)]);
     console.log(`  ${tl.seconds.toFixed(2)}s, ${tl.shots.length} shots, ${tl.lines.length} lines, ${tl.cues.length} cues`);
     const problems = [];
     if (tl.seconds < 45 || tl.seconds > 90) problems.push(`length ${tl.seconds.toFixed(1)}s is outside 45-90s`);
@@ -265,6 +268,8 @@ export const stages = {
     for (let i = 1; i < words.length; i++) if (words[i].start < words[i - 1].end && words[i].line === words[i - 1].line) words[i - 1].end = words[i].start;
     tl.words = words;
     writeJson(tlPath, tl);
+    // The mouths again, now from the words as they were heard.
+    py([path.join(UNAIRED, 'tools/mouth.py'), tlPath, out(sc.file)]);
     // A figure heard as digits ("38") for a number written as words ("Thirty-eight") is the same word.
     const miss = (heard.mismatches ?? []).filter((m) => sameWords(m.script, m.heard ?? '') === false).map((m) => `said "${m.heard ?? ''}" for "${m.script}"`);
     const same = (heard.mismatches ?? []).length - miss.length;
