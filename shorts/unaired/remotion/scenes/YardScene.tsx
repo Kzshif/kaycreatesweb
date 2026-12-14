@@ -10,8 +10,8 @@ import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
 import { Sky } from '../three/env';
 import { Motes } from '../three/fx';
 import { Figure, type FigureProps } from '../three/figure/Figure';
-import { Crowd, type Extra } from '../three/figure/Crowd';
-import { ARMS_FOLDED } from '../three/figure/looks';
+import { Crowd, districtTops, type Extra, type Wear } from '../three/figure/Crowd';
+import { ARMS_FOLDED, BOOK } from '../three/figure/looks';
 import type { Pose } from '../three/figure/rig';
 import { BENCH, BLOCKS, PILLAR, mirrorX, stepAt, Yard, YARD } from '../three/sets/Yard';
 import { actAs, camAt, kitFor, lensAt, pulses, setting, type Actor, type ShotCtx } from './acting';
@@ -150,7 +150,30 @@ const VIEWS: Record<string, View> = {
 // Sitting on a seat about knee height: thighs forward, shins down.
 const SIT: Pose = { legL: { fwd: 1.42, out: 0.08, bend: 1.45 }, legR: { fwd: 1.42, out: 0.08, bend: 1.45 } };
 
-/** The other sixteen tributes, keeping to the walls. Seeded, so they stand in the same place in every shot. */
+/**
+ * The other sixteen tributes, keeping to the walls: the roster's sixteen who are not drawn as leads in
+ * this file (bible/roster23.csv), at their own heights, in their district's colour (muted, so the leads
+ * stay the only saturated ones), with the hair the roster gives them. The five drawn in full in File 005
+ * keep that file's skin and hair. Seeded, so each stands in the same place in every shot.
+ */
+const TRIBUTES: (Wear & { heightCm: number; d: string })[] = [
+  { d: '1', heightCm: 174, style: 'crop', skin: BOOK['orrin-lune'].palette.skin, hair: BOOK['orrin-lune'].palette.hair }, // Orrin Lune
+  { d: '2', heightCm: 170, style: 'bun', skin: BOOK['petra-holm'].palette.skin, hair: BOOK['petra-holm'].palette.hair, sleeves: 'short' }, // Petra Holm
+  { d: '3', heightCm: 160, style: 'bun', skin: BOOK['ada-rook'].palette.skin, hair: BOOK['ada-rook'].palette.hair }, // Ada Rook
+  { d: '3', heightCm: 152, style: 'crop', skin: '#E8BF9F', hair: '#5E3F2A' }, // Fenn Ohlin
+  { d: '4', heightCm: 165, style: 'long', skin: '#C49A6C', hair: '#3A281C' }, // Maren Holt
+  { d: '4', heightCm: 180, style: 'crop', skin: BOOK['skerry-dunn'].palette.skin, hair: BOOK['skerry-dunn'].palette.hair }, // Skerry Dunn
+  { d: '6', heightCm: 159, style: 'long', skin: BOOK['lina-spur'].palette.skin, hair: BOOK['lina-spur'].palette.hair }, // Lina Spur
+  { d: '6', heightCm: 160, style: 'bare', skin: '#6A4230', hair: '#17130F' }, // Rollo Brask
+  { d: '7', heightCm: 155, style: 'bun', skin: '#D9A982', hair: '#74391F' }, // Briony Fell
+  { d: '8', heightCm: 163, style: 'crop', skin: '#8E5C3B', hair: '#4A3F52' }, // Odile Mire (her headscarf)
+  { d: '9', heightCm: 166, style: 'long', skin: '#E8BF9F', hair: '#D2B06A', sleeves: 'short' }, // Sorrel Gant
+  { d: '9', heightCm: 145, style: 'crop', skin: '#B27E55', hair: '#2A1D14' }, // Hob Tiller
+  { d: '10', heightCm: 170, style: 'crop', skin: '#C49A6C', hair: '#3A281C' }, // Abe Crowe
+  { d: '11', heightCm: 152, style: 'long', skin: '#4B2F22', hair: '#17130F' }, // Lettie Marsh
+  { d: '11', heightCm: 182, style: 'crop', skin: '#D9A982', hair: '#5E3F2A' }, // Rufus Hale
+  { d: '12', heightCm: 168, style: 'crop', skin: '#F2D7C2', hair: '#17130F' }, // Cole Pritchard
+];
 const EXTRAS: Extra[] = (() => {
   const spots: [number, number, number, boolean][] = [
     // x, z, facing, sitting against the wall
@@ -171,18 +194,22 @@ const EXTRAS: Extra[] = (() => {
     [-6.2, 4.5, Math.PI * 0.75, true],
     [0.6, 4.3, Math.PI, false],
   ];
-  return spots.map(([x, z, facing, sits], i) => ({
-    at: [x, 0, z] as V3,
-    facing,
-    heightCm: 150 + Math.round(((i * 37) % 41) + ((i * 13) % 7)),
-    shade: 0.3 + ((i * 7) % 5) * 0.06,
-    pose: sits
-      ? { lean: -0.12, legL: { fwd: 1.45, out: 0.15, bend: 1.35 }, legR: { fwd: 1.45, out: 0.12, bend: 1.3 }, armL: { fwd: 0.9, bend: 0.9 }, armR: { fwd: 0.9, bend: 0.9 } }
-      : i % 3 === 0
-        ? ARMS_FOLDED
-        : { side: ((i % 4) - 1.5) * 0.03, head: { pitch: 0.12 } },
-    id: 300 + i,
-  }));
+  return spots.map(([x, z, facing, sits], i) => {
+    const { d, heightCm, ...wear } = TRIBUTES[i];
+    return {
+      at: [x, 0, z] as V3,
+      facing,
+      heightCm,
+      shade: 0.12 + ((i * 7) % 5) * 0.04,
+      wear: { ...wear, top: districtTops([d])[0] },
+      pose: sits
+        ? { lean: -0.12, legL: { fwd: 1.45, out: 0.15, bend: 1.35 }, legR: { fwd: 1.45, out: 0.12, bend: 1.3 }, armL: { fwd: 0.9, bend: 0.9 }, armR: { fwd: 0.9, bend: 0.9 } }
+        : i % 3 === 0
+          ? ARMS_FOLDED
+          : { side: ((i % 4) - 1.5) * 0.03, head: { pitch: 0.12 } },
+      id: 300 + i,
+    };
+  });
 })();
 
 export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }> = ({ ctx, width, height }) => {
@@ -570,6 +597,7 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
       exposure={night ? 1.25 : 1.05}
       cam={cam}
       lens={lens}
+      air={night ? { kind: 'mist', density: 0.8, seed: 45 } : { kind: 'dust', density: 1, seed: 45 }}
     >
       {night ? (
         <Sky horizon="#141A24" zenith="#05060A" ground="#07080A" glow="#5D6E8A" glowDir={[MOON[0] / lp, MOON[1] / lp, MOON[2] / lp]} glowSize={0.25} env={0.35} />
@@ -597,7 +625,7 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
       {/* A lens further back than the front wall's inner face (4.6 m) flies that wall. */}
       <Yard mirror={shown.includes('cameo') && viewKey === 'pillar' ? fig('cameo') : null} flyFront={cam.pos[2] > YARD.halfZ - 0.45} />
       {shown.map((s) => fig(s))}
-      {view.extras && !night ? <Crowd people={EXTRAS} glow={0.1} seed={23} /> : null}
+      {view.extras && !night ? <Crowd people={EXTRAS} glow={0.1} seed={23} faces={{ from: cam.pos, range: 7 }} /> : null}
       <Motes box={[-6, 0.3, -4.5, 6, 5.5, 4.5]} count={night ? 90 : 220} frame={f} seed={night ? 52 : 51} size={0.012} opacity={night ? 0.35 : 0.5} fall={0.0003} color={night ? '#B9C6DA' : '#EAE3D2'} />
     </Stage>
   );

@@ -12,7 +12,7 @@ import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
 import { Sky } from '../three/env';
 import { Motes } from '../three/fx';
 import { Figure } from '../three/figure/Figure';
-import { Crowd } from '../three/figure/Crowd';
+import { Crowd, DRESS } from '../three/figure/Crowd';
 import { LecternCard, STAGE, TourSquare, tourCrowd } from '../three/sets/Tour';
 import { actAs, camAt, kitOff, lensAt, setting, type ShotCtx } from './acting';
 
@@ -74,7 +74,7 @@ export const TourScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
   const cardDown = setting<string>(shot, 'card', 'auto') !== 'none' && ilse.hold.R !== 'card';
 
   return (
-    <Stage width={width} height={height} background="#232428" fog={{ color: '#55585E', density: viewKey === 'wide' ? 0.018 : 0.03 }} exposure={1.0} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#232428" fog={{ color: '#55585E', density: viewKey === 'wide' ? 0.018 : 0.03 }} exposure={1.0} cam={cam} lens={lens} air={{ kind: 'snow', density: 1, seed: 43, wind: [0.18, 0, 0.05] }}>
       <Sky horizon="#6A6E75" zenith="#2A2D33" ground="#18181B" glow="#B5AFA3" glowDir={[-0.35, 0.12, -1]} glowSize={0.5} env={0.55} />
       <hemisphereLight args={['#8A8F97', '#2A2A2D', 0.32]} />
       {/* A low, cool winter key from high front-right; the lamps give the only warm light. */}
@@ -93,7 +93,7 @@ export const TourScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
         shadow-normalBias={0.02}
       />
       <TourSquare frame={f} />
-      {viewKey === 'wide' ? <Crowd people={CROWD} glow={0.07} seed={18} /> : null}
+      {viewKey === 'wide' ? <Crowd people={CROWD} glow={0.07} seed={18} dress={DRESS.coats} /> : null}
       <Figure
         who="ilse-sett"
         at={ilse.mark}

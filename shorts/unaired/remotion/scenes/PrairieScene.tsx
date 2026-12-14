@@ -6,7 +6,7 @@
 import React from 'react';
 import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
 import { Sky } from '../three/env';
-import { Motes } from '../three/fx';
+import { Birds, Motes } from '../three/fx';
 import { Figure } from '../three/figure/Figure';
 import { Grass, PrairieLand, grassField, prairieHeight } from '../three/sets/Prairie';
 import { actAs, camAt, kitOff, lensAt, setting, type Actor, type ShotCtx } from './acting';
@@ -102,7 +102,9 @@ export const PrairieScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
   );
 
   return (
-    <Stage width={width} height={height} background="#3A352E" fog={{ color: '#7A6F5E', density: 0.004 }} exposure={1.12} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#3A352E" fog={{ color: '#7A6F5E', density: 0.004 }} exposure={1.12} cam={cam} lens={lens} air={{ kind: 'seeds', density: 1.2, seed: 39, wind: [0.35, 0.02, 0.1] }}>
+      {/* A loose flock over the grain. */}
+      <Birds anchor={camAt(shot.cam, 0, view.cam)} frame={f} count={7} distance={55} radius={12} size={1.05} color="#24211D" seed={61} />
       <Sky horizon="#9A8C74" zenith="#262830" ground="#1E1C19" glow="#E2C69A" glowDir={SUN} glowSize={0.35} env={0.6} />
       <hemisphereLight args={['#9C927F', '#2A2620', 0.75]} />
       {/* What is left of the sky behind the camera: a soft fill so the grass and faces model. */}

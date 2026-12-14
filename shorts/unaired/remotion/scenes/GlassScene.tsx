@@ -95,7 +95,7 @@ export const GlassScene: React.FC<{ ctx: ShotCtx; width: number; height: number 
     ctx,
   );
   return (
-    <Stage width={width} height={height} background="#09090B" fog={{ color: '#2C2A26', density: 0.002 }} exposure={1.0} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#09090B" fog={{ color: '#2C2A26', density: 0.002 }} exposure={1.0} cam={cam} lens={lens} air={{ kind: 'dust', density: 0.5, opacity: 0.3, seed: 34 }}>
       <Sky horizon="#2C2A26" zenith="#060608" ground="#0A0A0C" glow="#4A463B" glowDir={[0, -0.02, -1]} glowSize={0.5} env={0.5} />
       <hemisphereLight args={['#2A2A30', '#08080A', 0.14]} />
       <directionalLight position={[0.5, 2.5, -10]} intensity={0.8} color="#9EA5AD" />

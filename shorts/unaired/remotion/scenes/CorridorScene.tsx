@@ -146,7 +146,7 @@ export const CorridorScene: React.FC<{ ctx: ShotCtx; width: number; height: numb
   );
 
   return (
-    <Stage width={width} height={height} background="#0B0B0D" fog={{ color: '#16171A', density: 0.045 }} exposure={1.1} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#0B0B0D" fog={{ color: '#16171A', density: 0.045 }} exposure={1.1} cam={cam} lens={lens} air={{ kind: 'dust', density: 0.8, opacity: 0.4, seed: 32 }}>
       <Sky horizon="#2A2B30" zenith="#121316" ground="#0A0A0C" env={0.45} />
       <hemisphereLight args={['#5A5D66', '#0C0C0E', 0.3]} />
       {/* The hall's fixtures, every 6 m. Down the hall they burn brighter: the walls there are lit, so

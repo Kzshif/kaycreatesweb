@@ -54,7 +54,7 @@ export const PlatformScene: React.FC<{ ctx: ShotCtx; width: number; height: numb
     <Figure who={who} at={a.mark} facing={a.facing} pose={a.pose} breath={a.breath} hold={a.hold} free={a.free} without={off(who.split('@')[0])} line={0.7} {...extra} />
   );
   return (
-    <Stage width={width} height={height} background="#959AA1" fog={{ color: '#A0A5AC', density: 0.012 }} exposure={1.0} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#959AA1" fog={{ color: '#A0A5AC', density: 0.012 }} exposure={1.0} cam={cam} lens={lens} air={{ kind: 'grit', density: 0.6, opacity: 0.3, seed: 38, wind: [0.25, 0, 0] }}>
       <Sky horizon="#AAB0B7" zenith="#5A616C" ground="#2B2C2F" glow="#E2CFA8" glowDir={[1, 0.3, 0.3]} glowSize={0.5} env={0.6} />
       <Sun dir={[1, 0.42, 0.28]} around={[around[0], 0, around[2]]} r={shadowReach(shotDepth(cam, lens), cam.fov, 4, 20)} intensity={2.1} color="#EBD9B4" />
       <group>
@@ -62,7 +62,7 @@ export const PlatformScene: React.FC<{ ctx: ShotCtx; width: number; height: numb
         <TurbineRidge from={[-160, 0, -230]} to={[150, 0, -245]} count={10} h={48} frame={f} mat={far.turbine} light={far.beacon} seed={7} />
       </group>
       <RailPlatform />
-      <Crowd people={KEEPERS} glow={0.14} seed={31} />
+      <Crowd people={KEEPERS} glow={0.14} seed={31} life={0.25} />
       {fig('tally-brenn', tally, { glow: 0.2 })}
       {fig('hollis-vale', hollis, { glow: 0.14 })}
       {/* Steam from under the car, low and drifting along the platform edge. */}

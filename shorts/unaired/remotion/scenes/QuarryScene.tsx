@@ -13,9 +13,9 @@ import React from 'react';
 import * as THREE from 'three';
 import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
 import { Sky } from '../three/env';
-import { FogBank, LightShaft, Motes } from '../three/fx';
+import { Birds, FogBank, LightShaft, Motes } from '../three/fx';
 import { Figure, type FigureProps } from '../three/figure/Figure';
-import { Crowd, type Extra } from '../three/figure/Crowd';
+import { Crowd, districtTops, type Dress, type Extra } from '../three/figure/Crowd';
 import { look } from '../three/figure/looks';
 import { layer, solve, type Pose, type Skeleton } from '../three/figure/rig';
 import { hash } from '../kit/noise';
@@ -144,7 +144,9 @@ const skeletonOf = (who: string, a: Actor, frame: number): Skeleton => {
 };
 const jointOf = (sk: Skeleton, a: Actor, joint: keyof Skeleton['j']): V3 => addV(a.mark, rotY(sk.j[joint] as V3, a.facing));
 
-// The other tributes: generic paper figures, by height from the roster.
+// The other tributes, by height from the roster, each in their district's colour (muted, so the leads
+// stay the only saturated ones) and the dark arena trousers everyone was issued.
+const ARENA: Dress = { tops: districtTops(['1', '3', '3', '4', '4', '6', '6', '7', '8', '9', '9', '10', '11', '11', '12']), bottoms: ['#2B2C31', '#33312D', '#2E3036'], short: 0.3 };
 const HEIGHTS = [151, 166, 179, 143, 170, 183, 160, 175, 148, 168, 181, 156, 172, 163];
 /** At nine: on the rim near the ladders, a few still coming down them. */
 const RIM_PEOPLE: Extra[] = [
@@ -375,7 +377,8 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
   const viewKey = setting<string>(shot, 'view', 'drain');
   const view = VIEWS[viewKey] ?? VIEWS.drain;
   const u = t / dur;
-  let cam = camAt(shot.cam ?? (view.to ? { from: view.cam, to: view.to, ease: view.ease } : undefined), u, view.cam);
+  const path = shot.cam ?? (view.to ? { from: view.cam, to: view.to, ease: view.ease } : undefined);
+  let cam = camAt(path, u, view.cam);
   const amount = setting<number>(shot, 'shake', view.shake ?? 0);
   if (amount > 0) {
     const h = handheld(f, amount, 3);
@@ -793,7 +796,7 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
       <LightShaft from={[SUN[0] * 70 + 10, SUN[1] * 70, SUN[2] * 70 + 20]} to={[14, waterY, 22]} radius={8} opacity={0.06} />
       <LightShaft from={[SUN[0] * 70 + 30, SUN[1] * 70, SUN[2] * 70]} to={[30, waterY, 2]} radius={6} opacity={0.045} />
       <Motes box={[cam.pos[0] - 6, cam.pos[1] - 3, cam.pos[2] - 8, cam.pos[0] + 6, cam.pos[1] + 3, cam.pos[2] + 2]} count={110} frame={f} size={0.035} opacity={0.3} />
-      {people.length ? <Crowd people={people} glow={0.12} seed={23} faces={{ from: cam.pos, range: 9 }} /> : null}
+      {people.length ? <Crowd people={people} glow={0.12} seed={23} faces={{ from: cam.pos, range: 9 }} dress={ARENA} /> : null}
     </>
   );
   const under = (
@@ -810,8 +813,10 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
   );
 
   return (
-    <Stage width={width} height={height} background={view.under ? '#06120F' : '#45474B'} fog={{ color: fogColor, density: view.fog }} exposure={view.under ? 1.15 : 1.02} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background={view.under ? '#06120F' : '#45474B'} fog={{ color: fogColor, density: view.fog }} exposure={view.under ? 1.15 : 1.02} cam={cam} lens={lens} air={view.under ? { kind: 'mist', density: 0.7, opacity: 0.12, color: '#B9DCCB', seed: 40 } : { kind: 'grit', density: 1, seed: 40, wind: [0.3, 0, 0.12] }}>
       {view.under ? under : day}
+      {/* Three birds circling high over the arena. */}
+      {view.under ? null : <Birds anchor={camAt(path, 0, view.cam)} frame={f} count={3} distance={50} radius={10} size={1.5} color="#26272B" seed={71} />}
       {props}
       {figs}
     </Stage>

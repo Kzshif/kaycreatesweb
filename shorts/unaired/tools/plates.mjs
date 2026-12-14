@@ -130,10 +130,13 @@ export async function plates(sc, tl, { scale = PLATE_SCALE, only = null, concurr
   for (const j of jobs) for (const f of j.missing) owner.set(f, j);
   const serveUrl = await getBundle({ log });
   const puppeteerInstance = await getBrowser();
-  const inputProps = { file: sc.file, timeline: tl, size };
+  // track: every figure logs where its head is on screen (Figure.tsx), kept per shot in heads.json for
+  // the compositor's focus brackets.
+  const inputProps = { file: sc.file, timeline: tl, size, track: true };
   const composition = await selectComposition({ serveUrl, id: 'Plates', inputProps, puppeteerInstance, ...common() });
   const t0 = Date.now();
   let done = 0;
+  const heads = new Map(); // frame -> { who: [x, y, r, depth] }
   await renderFrames({
     composition,
     serveUrl,
@@ -161,10 +164,28 @@ export async function plates(sc, tl, { scale = PLATE_SCALE, only = null, concurr
       fs.renameSync(tmp, path.join(j.dir, `${frame}.jpg`));
     },
     onBrowserLog: (l) => {
+      if (l.text.startsWith('UGHEAD ')) {
+        try {
+          const h = JSON.parse(l.text.slice(7));
+          if (!heads.has(h.f)) heads.set(h.f, {});
+          heads.get(h.f)[h.who] = [h.x, h.y, h.r, h.d];
+        } catch {
+          // a truncated line: that frame simply has no brackets
+        }
+        return;
+      }
       if (l.type === 'error' && !/SwiftShader|deprecated|PCFSoftShadowMap/.test(l.text)) log(`  browser error: ${l.text.slice(0, 200)}`);
     },
     ...common(),
   });
+  for (const j of jobs) {
+    if (!j.missing.length) continue;
+    const file = path.join(j.dir, 'heads.json');
+    const all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+    for (const f of j.missing) if (heads.has(f)) all[f] = heads.get(f);
+    fs.writeFileSync(`${file}.part`, JSON.stringify(all));
+    fs.renameSync(`${file}.part`, file);
+  }
   return { rendered: frames.length, cached, seconds: (Date.now() - t0) / 1000 };
 }
 

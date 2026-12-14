@@ -392,7 +392,7 @@ export const DayTwoScene: React.FC<{ ctx: ShotCtx; width: number; height: number
   );
 
   return (
-    <Stage width={width} height={height} background={view.dusk ? '#1B1C21' : '#45474B'} fog={{ color: view.dusk ? '#2C2B2F' : '#4A4C50', density: fogDensity }} exposure={view.dusk ? 1.12 : 1.02} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background={view.dusk ? '#1B1C21' : '#45474B'} fog={{ color: view.dusk ? '#2C2B2F' : '#4A4C50', density: fogDensity }} exposure={view.dusk ? 1.12 : 1.02} cam={cam} lens={lens} air={{ kind: 'mist', density: 1.2, seed: 33, wind: [0.12, 0, 0.04] }}>
       {view.dusk ? dusk : day}
       {view.open ? <QuarryOpen waterBelow={4} frame={f} /> : <Quarry waterBelow={4} frame={f} />}
       {view.open ? <Tunnel /> : null}

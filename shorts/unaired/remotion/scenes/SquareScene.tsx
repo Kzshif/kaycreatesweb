@@ -9,11 +9,11 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { Stage, type V3 } from '../three/Stage';
 import { Sky } from '../three/env';
-import { FogBank, Motes } from '../three/fx';
+import { Birds, FogBank, Motes } from '../three/fx';
 import { mountains } from '../three/terrain';
 import { TurbineRidge } from '../three/sets/District5';
 import { BALL, MIC, ReapingSquare, ROPE_Z, SQUARE, penZ, squareCrowd } from '../three/sets/Square';
-import { Crowd } from '../three/figure/Crowd';
+import { Crowd, DRESS } from '../three/figure/Crowd';
 import { Figure } from '../three/figure/Figure';
 import { actAs, camAt, kitOff, lensAt, pulses, setting, shotDepth, type Actor, type ShotCtx } from './acting';
 import { Sun, shadowReach } from './Sun';
@@ -67,7 +67,8 @@ const SEATED = { legL: { fwd: 1.5, bend: 1.5 }, legR: { fwd: 1.45, bend: 1.4 }, 
 
 export const SquareScene: React.FC<{ ctx: ShotCtx; width: number; height: number }> = ({ ctx, width, height }) => {
   const { shot, t, dur, frame: f } = ctx;
-  const cam = camAt(shot.cam, t / dur, { pos: [-2.2, 3.4, -15.5], look: [-4, 1.2, 10], fov: 40 });
+  const home = { pos: [-2.2, 3.4, -15.5] as V3, look: [-4, 1.2, 10] as V3, fov: 40 };
+  const cam = camAt(shot.cam, t / dur, home);
   // Only the district lights should bloom; paper catching the dawn should not.
   const lens = lensAt(shot.lens, t / dur, { focus: [-2.4, 1.5, -7], range: 22, bokeh: 1.6, bloom: 0.45, bloomThreshold: 0.94, vignette: 0.55 });
   const depth = shotDepth(cam, lens);
@@ -130,7 +131,9 @@ export const SquareScene: React.FC<{ ctx: ShotCtx; width: number; height: number
   );
 
   return (
-    <Stage width={width} height={height} background="#8D939B" fog={{ color: '#9A9FA6', density: 0.021 }} exposure={1.0} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#8D939B" fog={{ color: '#9A9FA6', density: 0.021 }} exposure={1.0} cam={cam} lens={lens} air={{ kind: 'dust', density: 0.9, opacity: 0.45, seed: 41, wind: [0.06, 0, 0.03] }}>
+      {/* Dawn birds wheeling over the square. */}
+      <Birds anchor={camAt(shot.cam, 0, home)} frame={f} count={5} distance={42} radius={9} size={1.4} seed={51} />
       <Sky horizon="#A3A8AF" zenith="#4E5560" ground="#2B2C2F" glow="#DCC9A4" glowDir={[0.5, 0.07, -1]} glowSize={0.5} env={0.65} />
       {/* Dawn behind the Justice Building: low, warm, throwing the square's shadows toward the families. */}
       <Sun dir={[55, 20, -105]} around={[around[0], 0, around[2]]} r={reach} intensity={1.9} color="#E8D7B6" />
@@ -140,9 +143,9 @@ export const SquareScene: React.FC<{ ctx: ShotCtx; width: number; height: number
         <TurbineRidge from={[-140, 0, 245]} to={[120, 0, 232]} count={9} h={50} frame={f} mat={far.turbine} light={far.beacon} seed={4} />
       </group>
       <ReapingSquare />
-      <Crowd people={people.kids} glow={0.1} seed={21} faces={{ from: cam.pos, range: 11 }} />
-      <Crowd people={people.families} glow={0.08} seed={22} faces={{ from: cam.pos, range: 11 }} />
-      <Crowd people={people.keepers} glow={0.16} seed={23} />
+      <Crowd people={people.kids} glow={0.1} seed={21} faces={{ from: cam.pos, range: 11 }} dress={DRESS.reaping} life={1.2} />
+      <Crowd people={people.families} glow={0.08} seed={22} faces={{ from: cam.pos, range: 11 }} dress={DRESS.families} />
+      <Crowd people={people.keepers} glow={0.16} seed={23} life={0.25} />
       {fig('tally-brenn', tally, { glow: 0.2 })}
       {fig('margit-brenn', margit, { glow: 0.14 })}
       {fig('nim-brenn@8', nim, { glow: 0.16 })}

@@ -129,7 +129,7 @@ export const TorRoomScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
     </mesh>
   );
   return (
-    <Stage width={width} height={height} background="#060608" fog={{ color: '#0F1115', density: 0.02 }} exposure={1.1} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#060608" fog={{ color: '#0F1115', density: 0.02 }} exposure={1.1} cam={cam} lens={lens} air={{ kind: 'dust', density: 1, seed: 42 }}>
       <hemisphereLight args={['#2A303A', '#070708', 0.25]} />
       <WindowLight />
       {/* Floor, ceiling, and three walls; the back one with its window. */}

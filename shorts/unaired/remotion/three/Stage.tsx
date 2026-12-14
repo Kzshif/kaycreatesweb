@@ -4,8 +4,10 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { BloomEffect, DepthOfFieldEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { ThreeCanvas } from '@remotion/three';
+import { useCurrentFrame } from 'remotion';
 import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { Air, type AirT } from './fx';
 
 export type V3 = [number, number, number];
 
@@ -107,6 +109,27 @@ export const shotLight = (set?: Record<string, unknown>): ShotLightT => {
   return { lift: n(set?.lift), fill: n(set?.fill) };
 };
 
+/**
+ * A held camera is never quite still: the line of sight drifts a fraction of a degree (about 0.25 deg
+ * of pan, 0.2 of tilt, 0.15 of roll) on slow, uneven waves of 7 to 20 seconds. Slow enough never to
+ * read as shake, enough that no frame sits dead. A pure function of the frame.
+ */
+export const handheld = (cam: Cam, frame: number): Cam => {
+  const t = frame / 30;
+  const n = (a: number, b: number, c: number) => Math.sin(t * a + c) * 0.62 + Math.sin(t * b + c * 1.7) * 0.38;
+  const pos = new THREE.Vector3(...cam.pos);
+  const look = new THREE.Vector3(...cam.look);
+  const fwd = look.clone().sub(pos);
+  const dist = fwd.length();
+  fwd.normalize();
+  const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+  if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+  right.normalize();
+  const up = new THREE.Vector3().crossVectors(right, fwd);
+  look.addScaledVector(right, dist * 0.0045 * n(0.9, 0.53, 1.3)).addScaledVector(up, dist * 0.0035 * n(0.71, 0.37, 4.1));
+  return { ...cam, look: [look.x, look.y, look.z], roll: (cam.roll ?? 0) + 0.0025 * n(0.47, 0.29, 2.2) };
+};
+
 export const Stage: React.FC<{
   width: number;
   height: number;
@@ -115,9 +138,15 @@ export const Stage: React.FC<{
   fog?: { color: string; density: number };
   exposure?: number;
   lens?: Lens;
+  /** What hangs in the air: dust, grit, snow, mist or seeds (fx.tsx Air). */
+  air?: AirT;
+  /** A locked-off camera: no handheld drift. */
+  steady?: boolean;
   children: React.ReactNode;
-}> = ({ width, height, cam, background, fog, exposure = 1, lens, children }) => {
+}> = ({ width, height, cam: framed, background, fog, exposure = 1, lens, air, steady, children }) => {
   const light = useContext(ShotLight);
+  const frame = useCurrentFrame();
+  const cam = steady ? framed : handheld(framed, frame);
   const exp = exposure * (light.lift ?? 1);
   return (
     <ThreeCanvas
@@ -136,6 +165,7 @@ export const Stage: React.FC<{
       <CameraRig cam={cam} />
       {light.fill ? <hemisphereLight args={['#C3C6CD', '#2A2A2F', light.fill]} /> : null}
       <CameraPos.Provider value={cam.pos}>{children}</CameraPos.Provider>
+      {air ? <Air {...air} cam={cam} frame={frame} height={height} /> : null}
       {lens ? <LensPass lens={lens} exposure={exp} /> : null}
     </ThreeCanvas>
   );

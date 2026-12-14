@@ -7,6 +7,10 @@
 
   check.py sheet <out.png> <label>=<image> ...
       A contact sheet of the check stills, with the button zones tinted so overlaps are plain to see.
+
+  check.py motion <spec.json> <report.json>
+      Smoothness of the 3D shots: every frame has its own plate, and neither the plates nor the uploaded
+      video repeat or blend frames (the v1-v3 fault: half the frames drawn, the rest blended between).
 """
 import json
 import pathlib
@@ -80,11 +84,100 @@ def sheet(out: str, items: list[str]) -> None:
     print(f"  {out}")
 
 
+# Frames skipped at each end of a shot: the transitions into and out of it.
+EDGE = 8
+# Mean frame-to-frame difference (luma levels at 135x240) under which a shot is too still to judge.
+STILL = 0.12
+# Two consecutive frames this close are the same picture.
+SAME = 0.01
+# A shot whose odd and even frame steps differ by more than this factor (smaller / larger) moves in a
+# stutter: every second frame repeats or is blended from its neighbours.
+ALTERNATE = 0.35
+SMALL = (135, 240)
+
+
+def _judge(frames: list) -> dict:
+    """Steps (each frame against the one before) and residuals (each frame against the mean of its two
+    neighbours). A repeated frame makes every second step zero; a frame blended from its neighbours makes
+    every second residual zero. Real motion keeps both even from frame to frame."""
+    f = np.stack(frames)
+    d = np.abs(f[1:] - f[:-1]).mean(axis=(1, 2))
+    r = np.abs(f[1:-1] - (f[:-2] + f[2:]) / 2).mean(axis=(1, 2))
+    if len(d) < 8:
+        return {"steps": int(len(d)), "still": True}
+
+    def ratio(x: np.ndarray) -> float:
+        a, b = float(np.median(x[1::2])), float(np.median(x[0::2]))
+        return round(min(a, b) / max(a, b), 3) if max(a, b) > 0 else 1.0
+
+    # How much the shot moves: the larger of the odd and even step medians, so a shot whose every second
+    # frame repeats still counts as moving (its repeats are the fault, not stillness).
+    move = max(float(np.median(d[1::2])), float(np.median(d[0::2])))
+    return {
+        "steps": int(len(d)),
+        "move": round(move, 3),
+        "ratio": min(ratio(d), ratio(r)),
+        "step_ratio": ratio(d),
+        "blend_ratio": ratio(r),
+        "repeats": int((d < SAME).sum()),
+        "still": move < STILL,
+    }
+
+
+def motion(spec_path: str, report: str) -> None:
+    import subprocess
+
+    spec = json.loads(pathlib.Path(spec_path).read_text())
+    w, h = SMALL
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", spec["video"], "-vf", f"scale={w}:{h}:flags=area,format=gray", "-f", "rawvideo", "-"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    video = np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.float32)
+    shots, problems = [], []
+    for s in spec["shots"]:
+        a, n = s["from"], s["frames"]
+        lo, hi = a + EDGE, a + n - EDGE
+        r = {"id": s["id"], "from": a, "frames": n}
+        if hi - lo < 10:
+            r["skipped"] = "too short to judge"
+            shots.append(r)
+            continue
+        names = [pathlib.Path(s["dir"]) / f"{f}.jpg" for f in range(a, a + n)]
+        missing = [a + i for i, p in enumerate(names) if not p.exists()]
+        r["missing"] = len(missing)
+        if missing:
+            problems.append(f"{s['id']} has no plate for {len(missing)} of its {n} frames (first {missing[0]})")
+        else:
+            imgs = []
+            for p in names[lo - a : hi - a]:
+                im = Image.open(p)
+                im.draft("L", (w * 2, h * 2))
+                imgs.append(np.asarray(im.convert("L").resize(SMALL, Image.BILINEAR), np.float32))
+            r["plates"] = _judge(imgs)
+        r["video"] = _judge(list(video[lo:hi]))
+        for k in ("plates", "video"):
+            j = r.get(k)
+            if not j or j["still"]:
+                continue
+            if j["repeats"] > max(1, j["steps"] // 50):
+                problems.append(f"{s['id']} {k}: {j['repeats']} of {j['steps']} frames repeat the one before")
+            if j["ratio"] < ALTERNATE:
+                problems.append(f"{s['id']} {k}: every second frame repeats or blends (odd/even ratio: steps {j['step_ratio']}, blends {j['blend_ratio']})")
+        shots.append(r)
+    pathlib.Path(report).write_text(json.dumps({"frames": int(len(video)), "shots": shots, "problems": problems}, indent=1))
+    judged = [r for r in shots if r.get("video") and not r["video"]["still"]]
+    print(f"  {len(shots)} 3D shots, {len(judged)} moving enough to judge, {len(problems)} problems")
+
+
 if __name__ == "__main__":
     cmd, *rest = sys.argv[1:]
     if cmd == "zones":
         zones(*rest)
     elif cmd == "sheet":
         sheet(rest[0], rest[1:])
+    elif cmd == "motion":
+        motion(*rest)
     else:
         sys.exit(__doc__)

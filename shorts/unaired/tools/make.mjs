@@ -130,6 +130,52 @@ function lumaOf(images, list, vf = '') {
   return ys;
 }
 
+/**
+ * Pacing, measured on the timeline. The hook: the first line has ended by HOOK_BY seconds. The story (up to
+ * the end card) carries speech or a designed sound for at least COVER_MIN of its length: a cue counts for
+ * 0.8 s (a cannon for 2 s), and a cue quieter than -24 dB not at all. No stretch of dead air (no speech, no
+ * such sound) lasts over DEAD_MAX, bar one that overlaps the turn, where the held beat is the point.
+ */
+export const HOOK_BY = 3;
+export const COVER_MIN = 0.8;
+export const DEAD_MAX = 2.2;
+
+export function pacing(sc, tl) {
+  const union = (iv) => {
+    const outv = [];
+    for (const [a, b] of [...iv].sort((x, y) => x[0] - y[0])) {
+      if (b <= a) continue;
+      if (outv.length && a <= outv[outv.length - 1][1]) outv[outv.length - 1][1] = Math.max(outv[outv.length - 1][1], b);
+      else outv.push([a, b]);
+    }
+    return outv;
+  };
+  const len = (iv) => iv.reduce((n, [a, b]) => n + b - a, 0);
+  const endShot = tl.shots.find((s) => s.scene === 'end');
+  const T = endShot ? endShot.start : tl.seconds;
+  const clip = ([a, b]) => [Math.max(0, a), Math.min(T, b)];
+  const speech = union(tl.lines.map((l) => clip([l.start, l.end])));
+  const sound = tl.cues.filter((c) => c.gain > -24).map((c) => clip([c.t, c.t + (c.sound === 'cannon' ? 2 : 0.8)]));
+  const covered = union([...speech, ...sound]);
+  const dead = [];
+  let prev = 0;
+  for (const [a, b] of [...covered, [T, T]]) {
+    if (a - prev > 0.01) dead.push({ from: prev, to: a, secs: a - prev });
+    prev = Math.max(prev, b);
+  }
+  const turns = tl.shots.filter((s) => sc.shots[s.index]?.turn).map((s) => [s.start, s.end]);
+  const atTurn = dead.filter((d) => turns.some(([a, b]) => d.to > a && d.from < b)).sort((x, y) => y.secs - x.secs)[0];
+  const long = dead.filter((d) => d !== atTurn && d.secs > DEAD_MAX);
+  const firstEnd = tl.lines.length ? Math.min(...tl.lines.map((l) => l.end)) : Infinity;
+  const problems = [];
+  if (firstEnd > HOOK_BY) problems.push(`the first line ends at ${firstEnd.toFixed(2)}s: the hook must land by ${HOOK_BY}s`);
+  const cover = len(covered) / T;
+  if (cover < COVER_MIN) problems.push(`speech or sound covers ${(cover * 100).toFixed(0)}% of the story (needs ${COVER_MIN * 100}%)`);
+  for (const d of long) problems.push(`dead air for ${d.secs.toFixed(1)}s at ${tc(d.from)}-${tc(d.to)}`);
+  const longest = [...dead].sort((x, y) => y.secs - x.secs).slice(0, 3);
+  return { story: T, firstEnd, speech: len(speech) / T, cover, longest, atTurn, problems };
+}
+
 export function darkness(file, tl) {
   const samples = [];
   for (const s of tl.shots) {
@@ -411,6 +457,23 @@ export const stages = {
     const dark = darkness(sc.file, tl);
     for (const d of dark.runs) problems.push(`picture near black for ${d.secs.toFixed(1)}s at ${tc(d.from)}-${tc(d.to)} (${d.shots.join(', ')}; mean luma ${d.mean.toFixed(1)}, ${(d.lit * 100).toFixed(1)}% lit, black is 16)`);
     lines.push('## Darkness (the 3D picture twice a second; luma, black is 16)', '', `- ${dark.samples} samples; median ${dark.median.toFixed(1)}, darkest ${dark.min.toFixed(1)} at ${tc(dark.minAt)}`, `- fails when the mean is under ${DARK_FLOOR} and under ${LIT_MIN * 100}% of the picture is lit (luma ${LIT_LUMA}+) for a second or more`, `- ${dark.runs.length ? `${dark.runs.length} stretches fail: ${dark.runs.map((d) => `${tc(d.from)}-${tc(d.to)}`).join(', ')}` : 'no stretch fails'}`, '');
+
+    // 7. Pacing: the hook lands, the story never stalls (the timeline: speech and designed sound).
+    const pace = pacing(sc, tl);
+    problems.push(...pace.problems);
+    lines.push('## Pacing (the timeline, up to the end card)', '', `- first line ends at ${pace.firstEnd.toFixed(2)} s (hook by ${HOOK_BY} s)`, `- speech fills ${(pace.speech * 100).toFixed(0)}% of the ${pace.story.toFixed(1)} s story; speech or designed sound ${(pace.cover * 100).toFixed(0)}% (needs ${COVER_MIN * 100}%)`, `- longest quiet: ${pace.longest.map((d) => `${d.secs.toFixed(1)} s at ${tc(d.from)}`).join(', ') || 'none'}${pace.atTurn ? ` (the ${pace.atTurn.secs.toFixed(1)} s at ${tc(pace.atTurn.from)} is the held beat at the turn)` : ''}; fails over ${DEAD_MAX} s`, '');
+
+    // 8. Smoothness: each 3D frame its own plate, and no repeated or blended frames in plates or upload.
+    const moving = tl.shots.filter((s) => !['card', 'end'].includes(s.scene) && fs.existsSync(out(sc.file, 'plates', s.id)) && !sc.shots[s.index]?.set?.freeze);
+    const spec = path.join(dir, 'motion-spec.json');
+    writeJson(spec, { video: final, shots: moving.map((s) => ({ id: s.id, from: s.from, frames: s.frames, dir: out(sc.file, 'plates', s.id) })) });
+    py([path.join(UNAIRED, 'tools/check.py'), 'motion', spec, path.join(dir, 'motion.json')]);
+    fs.rmSync(spec, { force: true });
+    const mo = readJson(path.join(dir, 'motion.json'));
+    problems.push(...mo.problems);
+    const judged = mo.shots.filter((r) => r.video && !r.video.still);
+    const worst = judged.reduce((m, r) => Math.min(m, r.video.ratio, r.plates?.ratio ?? 1), 1);
+    lines.push('## Smoothness (3D shots, every frame)', '', `- ${mo.shots.length} shots; ${judged.length} move enough to judge; lowest odd/even step ratio ${worst.toFixed(2)} (a stutter is under ${0.35})`, `- ${mo.problems.length ? mo.problems.join('; ') : 'every frame has its own plate; none repeats or blends'}`, '');
 
     lines.push('## Problems', '', ...(problems.length ? problems.map((p) => `- ${p}`) : ['- none found by the automatic checks']), '');
     fs.writeFileSync(path.join(dir, 'report.md'), lines.join('\n'));

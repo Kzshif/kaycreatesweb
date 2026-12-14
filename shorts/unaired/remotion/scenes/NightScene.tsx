@@ -148,7 +148,7 @@ export const NightScene: React.FC<{ ctx: ShotCtx; width: number; height: number 
   const flicker = 0.82 + 0.18 * Math.sin(f * 0.9) * Math.sin(f * 0.37 + 1);
 
   return (
-    <Stage width={width} height={height} background="#08090C" fog={{ color: '#121419', density: view.fog }} exposure={1.12} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#08090C" fog={{ color: '#121419', density: view.fog }} exposure={1.12} cam={cam} lens={lens} air={{ kind: 'mist', density: 1.1, seed: 37, wind: [0.08, 0, 0] }}>
       <Sky horizon="#1B1E25" zenith="#050608" ground="#040405" glow="#3C3F48" glowDir={[-0.3, 0.5, -0.8]} glowSize={0.4} env={0.25} />
       <hemisphereLight args={['#2C3240', '#0A0B0E', night === 1 ? 0.34 : 0.12]} />
       {/* The fog's own faint glow when a face is up: a wide, soft wash from over the bowl. */}

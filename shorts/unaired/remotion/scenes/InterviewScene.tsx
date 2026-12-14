@@ -78,7 +78,7 @@ export const InterviewScene: React.FC<{ ctx: ShotCtx; width: number; height: num
   );
   const aemilia = actAs('aemilia-quoin', { mark: [BOX[0], BOX[1], BOX[2]], facing: 0.15, breath: 0.5, pose: { head: { pitch: 0.25 } }, hold: {} }, (shot.act ?? {}).aemilia, ctx);
   return (
-    <Stage width={width} height={height} background="#050506" fog={{ color: '#121214', density: 0.03 }} exposure={1.05} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#050506" fog={{ color: '#121214', density: 0.03 }} exposure={1.05} cam={cam} lens={lens} air={{ kind: 'dust', density: 0.9, seed: 36, beams: [{ from: [0.6, 7.5, 2.2], to: [CHAIR[0], STAGE_Y, CHAIR[2]], radius: 1.05 }] }}>
       <hemisphereLight args={['#22232A', '#050506', 0.12]} />
       <KeyLight />
       <LightShaft from={[0.6, 7.5, 2.2]} to={[CHAIR[0], STAGE_Y, CHAIR[2]]} radius={1.05} opacity={0.08} />

@@ -107,6 +107,18 @@ const probing = (): boolean => {
     return false;
   }
 };
+/**
+ * Head tracking for the broadcast overlay (tools/plates.mjs renders with input prop `track`): every
+ * figure but the Archivist logs where its head lands on screen each frame, so the compositor can lock
+ * focus brackets onto whoever speaks. Nothing is drawn differently.
+ */
+const tracking = (): boolean => {
+  try {
+    return Boolean((getInputProps() as { track?: unknown }).track);
+  } catch {
+    return false;
+  }
+};
 
 type Mat = THREE.Material;
 
@@ -950,8 +962,9 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
   // (x of its width, y and radius of its height), with each one's distance from the lens.
   const root = useRef<THREE.Group>(null);
   const probe = useMemo(probing, []);
+  const track = useMemo(tracking, []) && !who.includes('archivist');
   useFrame(({ camera }) => {
-    if (!probe || !root.current) return;
+    if ((!probe && !track) || !root.current) return;
     const cam = camera as THREE.PerspectiveCamera;
     root.current.updateWorldMatrix(true, false);
     cam.updateMatrixWorld();
@@ -966,6 +979,11 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
       return [(n.x + 1) / 2, (1 - n.y) / 2, depth > 0.02 ? (rad * k) / depth : 0, depth];
     };
     const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
+    if (track) {
+      const [x, y, r, d] = P(sk.head.c, hr * 1.04).map(r4);
+      console.log(`UGHEAD ${JSON.stringify({ f: frame, who, x, y, r, d })}`);
+    }
+    if (!probe) return;
     const segs = sk.segments.map((sg) => {
       const a = P(sg.a, sg.r * line);
       const b = P(sg.b, sg.r * line);

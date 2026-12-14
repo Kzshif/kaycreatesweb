@@ -37,6 +37,18 @@ export function servePlates(dir) {
   });
 }
 
+/** Where every figure's head is on screen, per shot and frame (plates.mjs keeps it in heads.json): the focus lock. */
+export const loadHeads = (file) => {
+  const dir = platesDir(file);
+  const out = {};
+  if (!fs.existsSync(dir)) return out;
+  for (const d of fs.readdirSync(dir)) {
+    const f = path.join(dir, d, 'heads.json');
+    if (fs.existsSync(f)) out[d] = JSON.parse(fs.readFileSync(f, 'utf8'));
+  }
+  return out;
+};
+
 /** Render the Short's picture (or a frame range of it) to MP4 without sound. */
 export async function picture(sc, tl, { frameRange, output, log = console.log } = {}) {
   const server = await servePlates(platesDir(sc.file));
@@ -46,7 +58,7 @@ export async function picture(sc, tl, { frameRange, output, log = console.log } 
     let last = -1;
     await video({
       id: 'Short',
-      props: { file: sc.file, timeline: tl, plates: server.url },
+      props: { file: sc.file, timeline: tl, plates: server.url, heads: loadHeads(sc.file) },
       output: out,
       frameRange,
       onProgress: (p) => {
@@ -71,7 +83,7 @@ export async function pictureStills(sc, tl, frames, { dir, log = () => {} } = {}
     const outDir = dir ?? path.join(OUT, sc.file, 'check');
     for (const frame of frames) {
       const output = path.join(outDir, `f${String(frame).padStart(5, '0')}.png`);
-      await still({ id: 'Short', props: { file: sc.file, timeline: tl, plates: server.url }, frame, output, log });
+      await still({ id: 'Short', props: { file: sc.file, timeline: tl, plates: server.url, heads: loadHeads(sc.file) }, frame, output, log });
       made.push(output);
     }
   } finally {
@@ -89,7 +101,7 @@ export async function wordFrames(sc, tl, frames, { dir, log = () => {} } = {}) {
   fs.mkdirSync(dir, { recursive: true });
   const serveUrl = await getBundle({ log });
   const puppeteerInstance = await getBrowser();
-  const inputProps = { file: sc.file, timeline: tl, plates: null, layer: 'words' };
+  const inputProps = { file: sc.file, timeline: tl, plates: null, layer: 'words', heads: loadHeads(sc.file) };
   const composition = await selectComposition({ serveUrl, id: 'Short', inputProps, puppeteerInstance, ...common() });
   await renderFrames({
     composition,

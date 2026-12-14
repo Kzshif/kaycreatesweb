@@ -24,6 +24,7 @@ import { FxLayer, fxAt } from './fx';
 import { Fallen } from '../kit/Fallen';
 import type { Stamp } from '../kit/FileCard';
 import { shotAt } from './locate';
+import { Lock, Rec, shakeAt, type HeadsT } from './hud';
 
 export type ShortProps = {
   file: string;
@@ -33,6 +34,8 @@ export type ShortProps = {
   /** 'words': only what is written on screen (cards, marks, captions) on black, with no picture and
    * no finish, for the check that keeps every word out of YouTube's button zones. */
   layer?: 'all' | 'words';
+  /** Where each figure's head is on screen, per shot and frame (plates' heads.json), for the focus lock. */
+  heads?: HeadsT;
 };
 
 type Burst = { at: number; len: number; amount: number };
@@ -115,7 +118,8 @@ const TapeMarks: React.FC<{ sc: Script; shot: Shot; ts: TimedShot; tl: Timeline;
   });
   return (
     <div style={{ position: 'absolute', left: SAFE.left, top: SAFE.top + 4, fontFamily: TYPE.record, color: C.parchment, textShadow: '0 1px 6px rgba(0,0,0,0.9)' }}>
-      <div style={{ fontSize: 22, letterSpacing: '0.16em', opacity: 0.5 }}>
+      <div style={{ fontSize: 22, letterSpacing: '0.16em', opacity: 0.55, display: 'flex', alignItems: 'center' }}>
+        <Rec t={frame / tl.fps} />
         G{sc.game}·{sc.file}&nbsp;&nbsp;{tc(frame, tl.fps)}
       </div>
       {slates.map((sl, i) => {
@@ -137,6 +141,33 @@ const TapeMarks: React.FC<{ sc: Script; shot: Shot; ts: TimedShot; tl: Timeline;
       })}
     </div>
   );
+};
+
+/**
+ * The shot's name tags as windows of absolute seconds (with 0.3 s either side). While one is up the
+ * focus lock stays down, since the tag already names the speaker; after it, the lock acquires afresh.
+ */
+const tagWindows = (shot: Shot, ts: TimedShot, tl: Timeline): [number, number][] => {
+  const tags = (shot.overlays ?? []).filter((o) => o.kind === 'tag');
+  if (!tags.length) return [];
+  const dur = ts.frames / tl.fps;
+  const t0 = ts.from / tl.fps;
+  const local = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: l.start - t0, end: l.end - t0 }));
+  return tags.map((o) => {
+    const s = atIn(o.at, local, dur);
+    const e = o.until !== undefined ? atIn(o.until, local, dur) : Math.min(dur, s + 2.8);
+    return [t0 + s - 0.3, t0 + e + 0.3];
+  });
+};
+
+/** The focus lock for a plated shot: none while a tag is up, and it re-acquires once the tag has gone. */
+const ShotLock: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: number; heads?: HeadsT }> = ({ shot, ts, tl, frame, heads }) => {
+  if (!isPlated(shot.scene)) return null;
+  const t = frame / tl.fps;
+  const wins = tagWindows(shot, ts, tl);
+  if (wins.some(([a, b]) => t >= a && t <= b)) return null;
+  const since = Math.max(-Infinity, ...wins.filter(([, b]) => b < t).map(([, b]) => b));
+  return <Lock tl={tl} ts={ts} frame={frame} heads={heads} freeze={Boolean(shot.set?.freeze)} since={since} />;
 };
 
 /** Name tags in a shot: each up from its `at` for 2.8 s (or to its `until`). */
@@ -201,7 +232,7 @@ const Cards: React.FC<{ shot: Shot; ts: TimedShot; tl: Timeline; frame: number; 
   );
 };
 
-const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; next?: Shot; plates: string | null; damage: Burst[]; words: boolean }> = ({ sc, tl, ts, next, plates, damage, words }) => {
+const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; next?: Shot; plates: string | null; damage: Burst[]; words: boolean; heads?: HeadsT }> = ({ sc, tl, ts, next, plates, damage, words, heads }) => {
   const local = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const frame = ts.from + local;
@@ -214,6 +245,7 @@ const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; next?: Shot;
         {isPlated(shot.scene) ? <TapeMarks sc={sc} shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
         {isPlated(shot.scene) ? <FaceRecords shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
         {isPlated(shot.scene) ? <Tags shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+        <ShotLock shot={shot} ts={ts} tl={tl} frame={frame} heads={heads} />
         <Cards shot={shot} ts={ts} tl={tl} frame={frame} bare />
       </AbsoluteFill>
     );
@@ -234,14 +266,19 @@ const ShotView: React.FC<{ sc: Script; tl: Timeline; ts: TimedShot; next?: Shot;
   else if (shot.scene === 'record') picture = <RecordShot sc={sc} shot={shot} tl={tl} from={ts.from} frames={ts.frames} />;
   else if (shot.scene === 'static') picture = <StaticShot />;
   const fx = fxAt(local, ts.frames, shot.enter, next?.enter);
+  // A cannon jolts the whole feed (the captions, drawn outside it, hold still and stay readable).
+  const shake = shakeAt(tl, frame);
   return (
     <Finish glitch={g}>
-      <FxLayer fx={fx} hex={districtHex(sc.district)} id={ts.id} width={width}>
-        {picture}
-        {isPlated(shot.scene) ? <TapeMarks sc={sc} shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
-        {isPlated(shot.scene) ? <FaceRecords shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
-        {isPlated(shot.scene) ? <Tags shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
-      </FxLayer>
+      <AbsoluteFill style={shake ? { transform: shake } : undefined}>
+        <FxLayer fx={fx} hex={districtHex(sc.district)} id={ts.id} width={width}>
+          {picture}
+          {isPlated(shot.scene) ? <TapeMarks sc={sc} shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+          {isPlated(shot.scene) ? <FaceRecords shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+          {isPlated(shot.scene) ? <Tags shot={shot} ts={ts} tl={tl} frame={frame} /> : null}
+          <ShotLock shot={shot} ts={ts} tl={tl} frame={frame} heads={heads} />
+        </FxLayer>
+      </AbsoluteFill>
       <Cards shot={shot} ts={ts} tl={tl} frame={frame} />
     </Finish>
   );
@@ -260,7 +297,7 @@ const Words: React.FC<{ sc: Script; tl: Timeline; chunks: Chunk[] }> = ({ sc, tl
   );
 };
 
-export const Short: React.FC<ShortProps> = ({ file, timeline, plates, layer = 'all' }) => {
+export const Short: React.FC<ShortProps> = ({ file, timeline, plates, layer = 'all', heads }) => {
   const sc = FILES[file];
   if (!sc || !timeline) throw new Error(`A Short needs a script and a timeline (file ${file})`);
   const tl = timeline;
@@ -271,7 +308,7 @@ export const Short: React.FC<ShortProps> = ({ file, timeline, plates, layer = 'a
       <Type>
         {tl.shots.map((ts, i) => (
           <Sequence key={ts.id} from={ts.from} durationInFrames={ts.frames} layout="none">
-            <ShotView sc={sc} tl={tl} ts={ts} next={tl.shots[i + 1] ? sc.shots[tl.shots[i + 1].index] : undefined} plates={plates} damage={damage} words={layer === 'words'} />
+            <ShotView sc={sc} tl={tl} ts={ts} next={tl.shots[i + 1] ? sc.shots[tl.shots[i + 1].index] : undefined} plates={plates} damage={damage} words={layer === 'words'} heads={heads} />
           </Sequence>
         ))}
         <Words sc={sc} tl={tl} chunks={chunks} />

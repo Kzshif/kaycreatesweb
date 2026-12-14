@@ -8,7 +8,7 @@ import React from 'react';
 import * as THREE from 'three';
 import { Stage } from '../three/Stage';
 import { Figure } from '../three/figure/Figure';
-import { LightShaft, Motes } from '../three/fx';
+import { LightShaft } from '../three/fx';
 import { Sky } from '../three/env';
 import { GoodbyeRoom } from '../three/sets/Room';
 import { TurbineRidge } from '../three/sets/District5';
@@ -71,7 +71,7 @@ export const GoodbyeScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
   );
 
   return (
-    <Stage width={width} height={height} background="#2B2D31" fog={{ color: '#7E8187', density: 0.0035 }} exposure={1.05} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#2B2D31" fog={{ color: '#7E8187', density: 0.0035 }} exposure={1.05} cam={cam} lens={lens} air={{ kind: 'dust', density: 3, seed: 35, beams: [{ from: [1.2, 4.2, -7.5], to: [-0.1, 0, 0.4], radius: 1.05 }] }}>
       <Sky horizon="#A7ABB2" zenith="#454A54" ground="#1A1A1D" glow="#D8CDB6" glowDir={[0.3, 0.12, -1]} glowSize={0.45} env={0.45} />
       {/* Dawn through the window: a cool key from outside, cutting the window onto the floor. */}
       <directionalLight
@@ -105,7 +105,6 @@ export const GoodbyeScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
       {present('nim', true) ? fig('nim-brenn@8', nim, { glow: 0.16 }) : null}
       {present('tertius', false) ? fig('tertius-bloom', tertius, { glow: 0.14 }) : null}
       <LightShaft from={[1.2, 4.2, -7.5]} to={[-0.1, 0, 0.4]} radius={1.05} opacity={0.09} />
-      <Motes box={[-0.6, 0.4, -2.2, 1.4, 2.8, 0.4]} count={220} frame={f} size={0.012} opacity={0.5} fall={0.0015} />
     </Stage>
   );
 };

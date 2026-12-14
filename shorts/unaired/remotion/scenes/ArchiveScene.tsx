@@ -2,7 +2,7 @@
 // a clean ring in the dust at eye level on the right. Views (shot.set.view): 'push', one slow move
 // down the aisle into the gap. A script's own cam overrides the view. No one is drawn here.
 import React from 'react';
-import { Stage, type Cam, type Lens } from '../three/Stage';
+import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
 import { Sky } from '../three/env';
 import { LightShaft, Motes } from '../three/fx';
 import { AISLE, ArchiveAisle, slotAt, type Slot } from '../three/sets/Archive';
@@ -28,7 +28,7 @@ export const ArchiveScene: React.FC<{ ctx: ShotCtx; width: number; height: numbe
   const cam = camAt(shot.cam ?? { ...view.cam, ease: 'inOut' }, t / dur, view.cam.from);
   const lens = lensAt(shot.lens, t / dur, view.lens);
   return (
-    <Stage width={width} height={height} background="#0C0C0E" fog={{ color: '#0E0E10', density: 0.085 }} exposure={1.05} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background="#0C0C0E" fog={{ color: '#0E0E10', density: 0.085 }} exposure={1.05} cam={cam} lens={lens} air={{ kind: 'dust', density: 1.3, seed: 31, beams: [0, 1, 2].map((i) => ({ from: [0, AISLE.ceiling - 1.6, AISLE.z0 - 1.6 - i * AISLE.lampEvery] as V3, to: [0, 0, AISLE.z0 - 1.6 - i * AISLE.lampEvery] as V3, radius: 1.15 })) }}>
       <Sky horizon="#1D1C1A" zenith="#0B0B0C" ground="#0A0A0B" glow="#3A352C" glowDir={[0, 1, 0]} glowSize={0.6} env={0.5} />
       <hemisphereLight args={['#2A2824', '#0A0A0B', 0.12]} />
       <ArchiveAisle gap={GAP} />

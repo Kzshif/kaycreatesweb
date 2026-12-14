@@ -202,7 +202,7 @@ export const TunnelScene: React.FC<{ ctx: ShotCtx; width: number; height: number
   // the quarry itself, lit by day two's sun.
   const mouthGlow = <pointLight position={inTunnel(0.25, 0, 1.6)} intensity={view.outside ? 4.5 : 2.2} distance={view.outside ? 9 : 6} decay={2} color="#AEB6C2" castShadow={false} />;
   return (
-    <Stage width={width} height={height} background={view.outside ? '#5A5C60' : '#0A0B0D'} fog={{ color: view.outside ? '#6A6C70' : '#0B0C0F', density: view.fog }} exposure={view.outside ? 1.18 : 1.1} cam={cam} lens={lens}>
+    <Stage width={width} height={height} background={view.outside ? '#5A5C60' : '#0A0B0D'} fog={{ color: view.outside ? '#6A6C70' : '#0B0C0F', density: view.fog }} exposure={view.outside ? 1.18 : 1.1} cam={cam} lens={lens} air={view.outside ? { kind: 'mist', density: 0.8, seed: 44 } : { kind: 'dust', density: 0.9, opacity: 0.45, seed: 44 }}>
       {view.outside ? (
         <>
           <Sky horizon="#8C8E92" zenith="#3A3B40" ground="#1C1D20" glow="#A09A8C" glowDir={SUN2} glowSize={0.45} env={0.12} />
