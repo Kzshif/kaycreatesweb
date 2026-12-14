@@ -61,6 +61,12 @@ export async function picture(sc, tl, { frameRange, output, log = console.log } 
       props: { file: sc.file, timeline: tl, plates: server.url, heads: loadHeads(sc.file) },
       output: out,
       frameRange,
+      // Every 3D picture here comes from a plate, so the compositor draws only 2D layers and needs no
+      // WebGL. Under SwiftShader ('swangle') every tab composites through the one GPU process, in turn;
+      // under ANGLE each tab rasterises its own frame, in parallel. Same pictures: on 001's cards,
+      // transitions, glitch and captions, a mean difference of 1 level in 255 (99th percentile 8 or less).
+      // UNAIRED_VIDEO_GL overrides it.
+      gl: process.env.UNAIRED_VIDEO_GL || 'angle',
       onProgress: (p) => {
         const pc = Math.floor(p * 10);
         if (pc !== last) {

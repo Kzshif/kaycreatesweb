@@ -105,10 +105,14 @@ export async function still({ id = 'Still', props, frame = 0, output, scale = 1,
   return Date.now() - t0;
 }
 
-/** Render a composition (or a frame range of it) to MP4 without audio. */
-export async function video({ id, props, output, frameRange, onProgress, concurrency = cores() }) {
+/**
+ * Render a composition (or a frame range of it) to MP4 without audio. gl sets Chrome's GL mode for this
+ * render alone; without it the render uses SHORTS_GL like every other.
+ */
+export async function video({ id, props, output, frameRange, onProgress, concurrency = cores(), gl }) {
   const serveUrl = await getBundle();
-  const composition = await selectComposition({ serveUrl, id, inputProps: props, ...common() });
+  const opts = gl ? { ...common(), chromiumOptions: { ...common().chromiumOptions, gl } } : common();
+  const composition = await selectComposition({ serveUrl, id, inputProps: props, ...opts });
   fs.mkdirSync(path.dirname(output), { recursive: true });
   const tmp = `${output}.rendering.mp4`;
   await renderMedia({
@@ -128,7 +132,7 @@ export async function video({ id, props, output, frameRange, onProgress, concurr
     overwrite: true,
     timeoutInMilliseconds: 240000,
     onProgress: ({ progress }) => onProgress?.(progress),
-    ...common(),
+    ...opts,
   });
   fs.renameSync(tmp, output);
   return output;
