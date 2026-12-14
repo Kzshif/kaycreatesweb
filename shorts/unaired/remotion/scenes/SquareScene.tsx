@@ -1,9 +1,10 @@
 // The reaping square, District 5, at dawn: every square shot of a file. The set, the crowd and the
 // light are the style board's; who stands where, the camera and the acting come from the shot.
 //
-// Slots: tally (front row of the sixteens, aisle end), margit and nim (at the families' rope),
-// tertius (on the stage: at the microphone, or at the girls' ball with set.tertius = 'ball'),
-// hollis (seated on the stage, as victors are), archivist (back row, at the edge of the families).
+// Slots: tally (front row of the sixteens, aisle end), davin (front row of the boys' thirteens, aisle
+// end), margit and nim (at the families' rope), tertius (on the stage: at the microphone, at the girls'
+// ball with set.tertius = 'ball', at the boys' with 'ballB'), hollis (seated on the stage, as victors
+// are), archivist (back row, at the edge of the families).
 // Settings: tap (Tally's fingers tap on every line start), nimTap (Nim taps a steady count).
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
@@ -30,17 +31,20 @@ const far = {
 /** Where everyone stands. The crowd leaves them room. */
 export const MARK = {
   tally: [-2.45, 0, penZ(16) + 0.6] as V3,
+  // District 5's boy: the girls' side mirrored, two pens further back.
+  davin: [2.45, 0, penZ(13) + 0.6] as V3,
   margit: [-1.2, 0, ROPE_Z + 0.4] as V3,
   // Far enough from her mother that Nim reaches up and across to hold her hand, as an eight-year-old does.
   nim: [-0.45, 0, ROPE_Z + 0.36] as V3,
   archivist: [-7.6, 0, SQUARE.onlookers + 4.1] as V3,
   // On the stage (its floor is 1.5 m up): beside the girls' ball, behind the microphone, in a chair.
   ball: [-BALL.x + BALL.r + 0.21, SQUARE.stage.h, BALL.z + 0.08] as V3,
+  ballB: [BALL.x - BALL.r - 0.21, SQUARE.stage.h, BALL.z + 0.08] as V3,
   mic: [MIC.x, SQUARE.stage.h, MIC.z - 0.42] as V3,
   chair: [1.5, SQUARE.stage.h, SQUARE.stage.z - 2.1 + 0.12] as V3,
 };
 const near = (p: { at: V3 }, m: V3, r: number) => Math.hypot(p.at[0] - m[0], p.at[2] - m[2]) < r;
-const PEOPLE = squareCrowd({ skip: (p) => near(p, MARK.tally, 0.6) || near(p, MARK.margit, 0.6) || near(p, MARK.nim, 0.5) || near(p, MARK.archivist, 0.9) });
+const PEOPLE = squareCrowd({ skip: (p) => near(p, MARK.tally, 0.6) || near(p, MARK.davin, 0.6) || near(p, MARK.margit, 0.6) || near(p, MARK.nim, 0.5) || near(p, MARK.archivist, 0.9) });
 
 /** Distance in plan from a point to the camera's path through a shot. */
 const toPath = (q: V3, a: V3, b: V3) => {
@@ -102,13 +106,18 @@ export const SquareScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     ctx,
   );
 
-  // The escort: at the microphone by default, at the girls' ball for the draw.
-  const atBall = setting<string>(shot, 'tertius', 'mic') === 'ball';
+  // Davin keeps still and breathes fast: a small boy in a big coat.
+  const davin = actAs('davin-strake', { mark: MARK.davin, facing: Math.PI, breath: 1.8, pose: { head: { pitch: 0.14 } }, hold: {} }, keys.davin, ctx);
+
+  // The escort: at the microphone by default, at the girls' ball or the boys' for the draws.
+  const where = setting<string>(shot, 'tertius', 'mic');
   const tertius = actAs(
     'tertius-bloom',
-    atBall
+    where === 'ball'
       ? { mark: MARK.ball, facing: -Math.PI / 2, breath: 1, pose: { head: { pitch: -0.1 } }, hold: {} }
-      : { mark: MARK.mic, facing: 0, breath: 1, pose: { head: { pitch: 0.12 } }, hold: {} },
+      : where === 'ballB'
+        ? { mark: MARK.ballB, facing: Math.PI / 2, breath: 1, pose: { head: { pitch: -0.1 } }, hold: {} }
+        : { mark: MARK.mic, facing: 0, breath: 1, pose: { head: { pitch: 0.12 } }, hold: {} },
     keys.tertius,
     ctx,
   );
@@ -147,6 +156,7 @@ export const SquareScene: React.FC<{ ctx: ShotCtx; width: number; height: number
       <Crowd people={people.families} glow={0.08} seed={22} faces={{ from: cam.pos, range: 11 }} dress={DRESS.families} />
       <Crowd people={people.keepers} glow={0.16} seed={23} life={0.25} />
       {fig('tally-brenn', tally, { glow: 0.2 })}
+      {ctx.sc.cast.includes('davin-strake') ? fig('davin-strake', davin, { glow: 0.16 }) : null}
       {fig('margit-brenn', margit, { glow: 0.14 })}
       {fig('nim-brenn@8', nim, { glow: 0.16 })}
       {fig('tertius-bloom', tertius, { glow: 0.16 })}

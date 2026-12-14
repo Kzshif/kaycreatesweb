@@ -62,18 +62,31 @@ export const Lock: React.FC<{
 
   const lt = t - Math.max(line.start - 0.12, since);
   const p = Math.min(1, Math.max(0, lt / 0.32));
-  const alpha =
-    Math.min(1, lt / 0.1) *
-    Math.min(1, Math.max(0, (line.end + 0.3 - t) / 0.25));
-  if (alpha <= 0) return null;
   const hunt = (1 - p) * 8;
   const cx = x * W + Math.sin(frame * 2.7) * hunt;
   const cy = y * H + Math.cos(frame * 3.1) * hunt;
+  const settled = Math.max(48, Math.min(250, r * H * 1.6));
   const half =
-    Math.max(48, Math.min(250, r * H * 1.6)) *
-    (1 + 0.85 * (1 - snap(p))) *
-    (1 + 0.02 * Math.sin(t * 5.2));
-  const arm = Math.max(18, half * 0.36);
+    settled * (1 + 0.85 * (1 - snap(p))) * (1 + 0.02 * Math.sin(t * 5.2));
+  // The brackets live inside the safe area, clear of the top bar and the buttons: the box is clamped to
+  // it (inset by its glow), and where clamping would cut away much of the settled box (a face at the
+  // frame's edge) the lock fades out rather than drawing brackets across the face.
+  const M = 16;
+  const clampX = (v: number) => Math.min(SAFE.right - M, Math.max(SAFE.left + M, v));
+  const clampY = (v: number) => Math.min(SAFE.bottom - M, Math.max(SAFE.top + M, v));
+  const x0 = clampX(cx - half), x1 = clampX(cx + half);
+  const y0 = clampY(cy - half), y1 = clampY(cy + half);
+  const keep =
+    ((clampX(cx + settled) - clampX(cx - settled)) * (clampY(cy + settled) - clampY(cy - settled))) /
+    (4 * settled * settled);
+  const u = Math.min(1, Math.max(0, (keep - 0.78) / 0.14));
+  const alpha =
+    Math.min(1, lt / 0.1) *
+    Math.min(1, Math.max(0, (line.end + 0.3 - t) / 0.25)) *
+    u * u * (3 - 2 * u);
+  const bw = x1 - x0, bh = y1 - y0;
+  if (alpha <= 0 || bw < 40 || bh < 40) return null;
+  const arm = Math.max(14, Math.min(half * 0.36, bw / 2 - 2, bh / 2 - 2));
   const lk = who2look(key);
   const district = lk?.district;
   const col =
@@ -86,10 +99,10 @@ export const Lock: React.FC<{
   // The label sits above the brackets, or under them when that would leave the top of the safe area,
   // and never runs into the buttons down the right or along the bottom.
   const lw = 34 + label.length * CHAR;
-  const above = cy - half - 50;
+  const above = y0 - 50;
   const top =
-    above >= SAFE.top + 70 ? above : Math.min(cy + half + 16, SAFE.bottom - 44);
-  const left = Math.max(SAFE.left, Math.min(SAFE.right - lw, cx - half));
+    above >= SAFE.top + 70 ? above : Math.min(y1 + 16, SAFE.bottom - 44);
+  const left = Math.max(SAFE.left, Math.min(SAFE.right - lw, x0));
   const typed = Math.min(label.length, Math.floor(Math.max(0, lt - 0.12) * 60));
   const edge = (pos: React.CSSProperties): React.CSSProperties => ({
     position: "absolute",
@@ -113,10 +126,10 @@ export const Lock: React.FC<{
       <div
         style={{
           position: "absolute",
-          left: cx - half,
-          top: cy - half,
-          width: half * 2,
-          height: half * 2,
+          left: x0,
+          top: y0,
+          width: bw,
+          height: bh,
           filter: `drop-shadow(0 0 5px ${rgba(C.black, 0.85)}) drop-shadow(0 0 12px ${rgba(col, 0.35)})`,
         }}
       >

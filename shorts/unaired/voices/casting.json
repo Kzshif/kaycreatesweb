@@ -14,8 +14,8 @@
       "id": "narrator",
       "name": "The Narrator",
       "district": null,
-      "pick": "A",
-      "why": "Highest-graded voice offered for the part (B-); clear and measured. Capitol vowels suit a voice reading Capitol files.",
+      "pick": "D",
+      "why": "v5: the most natural voice not already given to a lead (Kokoro grades it A-), a touch slower than speech. Warmer and less mechanical than A (B-), which read as robotic over a whole file. A stays here for a British read.",
       "who": "Never named on screen. Reads the file cards and the records.",
       "brief": "A young woman. Low, steady, careful. Archival calm, never dramatic.",
       "colour": "#E9E1CF",
@@ -44,6 +44,13 @@
           },
           "lang": "en-us",
           "speed": 0.9
+        },
+        "D": {
+          "mix": {
+            "af_bella": 1
+          },
+          "lang": "en-us",
+          "speed": 0.94
         }
       }
     },
@@ -208,8 +215,8 @@
       "id": "nim-brenn",
       "name": "Nim Brenn",
       "district": "5",
-      "pick": "B",
-      "why": "Built on the second-best voice (A-), so it survives the child processing best; 250 Hz is an eight-year-old's range.",
+      "pick": "A",
+      "why": "v5: B's voice (A-) now carries the narrator, who speaks in every file, so Nim moves to A. She speaks a few words a file, and the child processing hides most of the difference.",
       "who": "District 5 · eight · Tally's little sister",
       "brief": "A small, clear child's voice, counting.",
       "colour": "#F4D03F",

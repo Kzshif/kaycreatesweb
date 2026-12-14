@@ -8,6 +8,10 @@
 // first second. The people speak only the lines that matter. Name tags the first time someone matters.
 // The goodbye room and the train step are restaged so no two people tangle on screen (stagecheck).
 //
+// v5: two tributes are reaped, as in every district: after Tally the escort draws the boys' ball, and
+// Davin Strake, 13, joins her on the stage. The file stays Tally's. The narration says more: how many
+// times her name was in the ball and why, the promise she made Nim, and the mentor's record.
+//
 // Camera language for this file: lateral dollies along the rows, a locked-off goodbye room, one
 // push-in on the back row (seasons.md).
 import type { Script } from './types';
@@ -33,12 +37,12 @@ export const F001: Script = {
   publish: {
     titles: ["The 23rd Hunger Games Reaping They Never Aired (Fan-Made)", "The Hunger Games Reaping Nobody Saw | Part 1 (Fan-Made)", "She Swore She'd Never Touch It | Hunger Games (Fan-Made)"],
     blurb:
-      'District 5, reaping day of the 23rd Hunger Games. Tally Brenn counts under her breath to keep the fear down, until a name stops the count. In the goodbye room her mother holds out the one thing Tally swore she would never touch.',
+      'District 5, reaping day of the 23rd Hunger Games. Tally Brenn counts under her breath to keep the fear down, until a name stops the count. Then the boys\' ball: Davin Strake, thirteen. In the goodbye room her mother holds out the one thing Tally swore she would never touch.',
     hashtags: ['#HungerGames', '#FanMade', '#TheUnairedGames'],
-    pinned: "District 5 reaped Tally Brenn, 16. Would you have volunteered in her place? And who was standing in the back row of the square? Watch their hands in the last shot.",
+    pinned: "District 5 reaped Tally Brenn, 16, and Davin Strake, 13. Would you have volunteered for either of them? And who was standing in the back row of the square? Watch their hands in the last shot.",
   },
-  cast: ['tally-brenn', 'margit-brenn', 'nim-brenn@8', 'tertius-bloom', 'hollis-vale', 'archivist'],
-  continuity: [{ who: 'tally-brenn', kit: 'key', from: 's16', note: 'She takes the key in the goodbye room (s12) and holds it; on the platform she wears it on its cord, and from then on.' }],
+  cast: ['tally-brenn', 'davin-strake', 'margit-brenn', 'nim-brenn@8', 'tertius-bloom', 'hollis-vale', 'archivist'],
+  continuity: [{ who: 'tally-brenn', kit: 'key', from: 's19', note: 'She takes the key in the goodbye room (s12) and holds it; on the platform she wears it on its cord, and from then on.' }],
   // v4: no padding. The narration carries the file from the first frame to the last; the one held
   // silence is the turn (s12), where she takes the key. (v2 held every shot 0.7 s past its lines and
   // the file sat silent for 36 of its 79 seconds: it read as paused.)
@@ -97,20 +101,22 @@ export const F001: Script = {
       hold: 0.15,
       lines: [
         { id: 'l04', who: 'narrator', text: 'Tally Brenn was sixteen.' },
-        { id: 'l05', who: 'narrator', text: 'When she was scared, she counted.', after: 0.2 },
+        { id: 'l32', who: 'narrator', text: 'Her name was in the ball seventeen times.', after: 0.2, note: 'Plain arithmetic. Five for her age, twelve more for three rations a year since her father died.' },
+        { id: 'l39', who: 'narrator', text: 'Extra slips, traded for grain.', after: 0.15 },
+        { id: 'l05', who: 'narrator', text: 'When she was scared, she counted.', after: 0.25 },
       ],
-      // The dolly passes the row in the first half of the shot and finds Tally on 'sixteen'; it holds on
+      // The dolly passes the row in the first third of the shot and finds Tally on 'sixteen'; it holds on
       // her for the rest, and her name tag goes up once she is there. (Over the whole shot she only came
       // into the frame at its very end, and her tag sat over a stranger's face.)
       cam: {
         from: { pos: [-5.0, 1.42, -8.3], look: [-4.1, 1.32, -7.3], fov: 36 },
         to: { pos: [-3.2, 1.42, -8.4], look: [-2.45, 1.36, -7.3], fov: 34 },
         ease: 'out',
-        span: [0, 0.5],
+        span: [0, 0.3],
       },
-      lens: { from: { focus: [-4.1, 1.35, -7.3], range: 1.2, bokeh: 2.2 }, to: { focus: [-2.45, 1.35, -7.3], range: 1.0, bokeh: 2.2 }, ease: 'out', span: [0, 0.5] },
+      lens: { from: { focus: [-4.1, 1.35, -7.3], range: 1.2, bokeh: 2.2 }, to: { focus: [-2.45, 1.35, -7.3], range: 1.0, bokeh: 2.2 }, ease: 'out', span: [0, 0.3] },
       act: { tally: [{ at: 0, pose: { head: { pitch: 0.12 } }, breath: 1.4 }] },
-      overlays: [{ at: 'l05', kind: 'tag', who: 'tally-brenn', text: 'TALLY BRENN', sub: '16 · DISTRICT 5', until: 'end' }],
+      overlays: [{ at: 'l32', kind: 'tag', who: 'tally-brenn', text: 'TALLY BRENN', sub: '16 · DISTRICT 5', until: 'end' }],
     },
     {
       id: 's04',
@@ -140,7 +146,11 @@ export const F001: Script = {
       sound: 'Margit humming the turbines’ low note under the wind.',
       lead: 0.1,
       hold: 0.2,
-      lines: [{ id: 'l09', who: 'narrator', text: 'Her sister Nim, too young to be reaped, counted with her.' }],
+      lines: [
+        { id: 'l09', who: 'narrator', text: 'Her sister Nim, eight, counted with her.' },
+        { id: 'l33', who: 'narrator', text: 'Nim’s first reaping was four years away.', after: 0.25, note: 'Warmer. This is what she stands to lose.' },
+        { id: 'l40', who: 'narrator', text: 'Tally had promised to be there.', after: 0.15 },
+      ],
       cues: [{ at: 0.2, sound: 'hum', gain: -15 }],
       cam: {
         from: { pos: [-0.66, 1.2, 9.7], look: [-0.85, 0.95, 12.3], fov: 48 },
@@ -160,7 +170,7 @@ export const F001: Script = {
       dur: 2.6,
       lead: 0.15,
       hold: 0.2,
-      lines: [{ id: 'l11', who: 'narrator', text: 'On the stage, the escort drew one name.' }],
+      lines: [{ id: 'l11', who: 'narrator', text: 'On the stage, the escort reached into the girls’ ball.' }],
       cues: [
         { at: 0.85, sound: 'rustle', gain: -12 },
         { at: 0.0, sound: 'pa-hum', gain: -18 },
@@ -205,10 +215,7 @@ export const F001: Script = {
       dur: 3.0,
       lead: 0.6,
       hold: 0.2,
-      lines: [
-        { id: 'l13', who: 'narrator', text: 'The count stopped.', note: 'Almost under the swell. A short silence before it.' },
-        { id: 'l31', who: 'narrator', text: 'Nobody volunteered.', after: 0.35, note: 'Flat. The district looked at its feet.' },
-      ],
+      lines: [{ id: 'l13', who: 'narrator', text: 'The count stopped.', note: 'Almost under the swell. A short silence before it.' }],
       cues: [{ at: 0.1, sound: 'swell', gain: -8 }],
       cam: {
         from: { pos: [-3.35, 1.5, -8.5], look: [-2.45, 1.44, -7.3], fov: 32 },
@@ -225,6 +232,96 @@ export const F001: Script = {
     },
     {
       id: 's09',
+      // The boys' ball: the girls' draw (s06) mirrored, from the boys' side of the aisle.
+      scene: 'square',
+      what: 'The escort crosses to the boys’ ball, reaches in, draws one slip and reads it where he stands.',
+      camera: 'From the boys’ pens, looking up at the stage: the girls’ draw mirrored. A slight push.',
+      sound: 'Slips rustling in glass. The microphone breathing. His voice through the loudspeakers.',
+      lead: 0.15,
+      hold: 0.35,
+      lines: [
+        { id: 'l34', who: 'narrator', text: 'Then the boys’ ball.' },
+        { id: 'l35', who: 'tertius-bloom', text: 'Davin Strake.', fx: 'pa', after: 0.7, note: 'The same bright voice. No catch this time.' },
+      ],
+      cues: [
+        { at: 0.55, sound: 'rustle', gain: -12 },
+        { at: 0.0, sound: 'pa-hum', gain: -18 },
+      ],
+      cam: {
+        from: { pos: [2.6, 1.7, -12.6], look: [3.05, 2.75, -18.9], fov: 24 },
+        to: { pos: [2.62, 1.71, -12.95], look: [3.05, 2.77, -18.9], fov: 23.5 },
+        ease: 'inOut',
+      },
+      lens: { from: { focus: [2.95, 2.9, -18.85], range: 2.5, bokeh: 1.6 } },
+      act: {
+        tertius: [
+          { at: 0.1, over: 0.6, free: ['armL'], pose: { lean: 0.22, armL: { fwd: 1.14, out: -0.15, bend: 0.46, twist: -0.32 }, head: { pitch: 0.38 } } },
+          { at: 'l35.start-0.95', over: 0.75, pose: { lean: 0, armL: { fwd: 0.41, out: -0.09, bend: 2.14, twist: -0.3 }, head: { pitch: 0.25 } }, hold: { L: 'slip' } },
+          { at: 'l35.end', over: 0.5, pose: { head: { pitch: 0.12 } } },
+        ],
+      },
+      set: { tertius: 'ballB' },
+    },
+    {
+      id: 's10',
+      // District 5's boy. One shot of him, then the file goes back to Tally.
+      scene: 'square',
+      what: 'Davin Strake in the front row of the boys’ thirteens: small, in his father’s coat, the sleeves rolled. He looks up at the stage and breathes too fast.',
+      camera: 'Close, from the empty aisle in front of him, a little below his eyes. A slow push.',
+      sound: 'Wind. The murmur, held down.',
+      lead: 0.15,
+      hold: 0.3,
+      lines: [
+        { id: 'l36', who: 'narrator', text: 'Davin was thirteen, in his father’s coat.' },
+        { id: 'l41', who: 'narrator', text: 'He’d rolled the sleeves four times.', after: 0.2 },
+      ],
+      cam: {
+        from: { pos: [1.62, 1.28, 1.48], look: [2.45, 1.3, 2.6], fov: 32 },
+        to: { pos: [1.7, 1.28, 1.58], look: [2.45, 1.31, 2.6], fov: 30 },
+        ease: 'inOut',
+      },
+      lens: { from: { focus: [2.45, 1.3, 2.6], range: 0.7, bokeh: 2.6 } },
+      act: {
+        davin: [
+          { at: 0, pose: { head: { pitch: -0.16 }, brows: { inner: 1.1, lift: 0.5, outer: -0.1 } }, breath: 2.3 },
+          { at: 'l41.end-0.9', over: 0.9, pose: { head: { pitch: -0.04 }, brows: { inner: 0.95, lift: 0.3, outer: 0 } }, breath: 1.7 },
+        ],
+      },
+      overlays: [{ at: 'l36', kind: 'tag', who: 'davin-strake', text: 'DAVIN STRAKE', sub: '13 · DISTRICT 5', until: 'end' }],
+      // From the aisle: nobody between the lens and him.
+      set: { sight: [2.45, 1.0, 2.6] },
+    },
+    {
+      id: 's11',
+      // The two of them on the stage, from behind: the whole district in front of them, and nobody moves.
+      scene: 'square',
+      what: 'From behind them on the stage: Tally and Davin side by side at the front edge, the microphone between them, the whole square of children and families facing them in the fog. Nobody moves.',
+      camera: 'From the back of the stage at standing height, over their heads to the square. A slow push.',
+      sound: 'Wind. The murmur drops to nothing.',
+      lead: 0.3,
+      hold: 0.45,
+      lines: [{ id: 'l31', who: 'narrator', text: 'Nobody volunteered. Not for either of them.', note: 'Flat. The district looked at its feet.' }],
+      // Seen from behind, the world's -x is the frame's right: Tally (girls' side) stands right of the
+      // microphone, Davin left of it, both clear of the buttons on the right edge. The lens sits a little
+      // to the girls' side so neither of them lines up with a Peacekeeper in the line below the stage.
+      // The escort has stepped back out of the frame and Hollis's chair is behind the lens.
+      cam: {
+        from: { pos: [-1.2, 3.45, -22.15], look: [3.0, 1.5, -6], fov: 42 },
+        to: { pos: [-1.18, 3.42, -21.85], look: [3.0, 1.5, -6], fov: 41 },
+        ease: 'inOut',
+      },
+      lens: { from: { focus: [0, 2.4, -17.4], range: 3.5, bokeh: 1.4, bloom: 0.5, bloomThreshold: 0.88, vignette: 0.6 } },
+      act: {
+        tally: [{ at: 0, mark: [-0.43, 1.5, -17.4], facing: 0.04, pose: { head: { pitch: 0.12 } }, breath: 1.2 }],
+        davin: [
+          { at: 0, mark: [0.5, 1.5, -17.4], facing: -0.04, pose: { head: { pitch: 0.16 } }, breath: 2.0 },
+          { at: 'l31.end-0.5', over: 0.8, pose: { head: { pitch: 0.3 } } },
+        ],
+        tertius: [{ at: 0, mark: [2.4, 1.5, -18.7], facing: 0.25 }],
+      },
+    },
+    {
+      id: 's12',
       scene: 'goodbye',
       enter: { kind: 'whip' },
       what: 'The goodbye room. Margit holds out a brass pump key on a cord. Tally stands with both hands down. Nim stands back by the wall, watching.',
@@ -240,7 +337,7 @@ export const F001: Script = {
       overlays: [{ at: 0.1, kind: 'slate', text: 'JUSTICE BUILDING · ROOM 2' }],
     },
     {
-      id: 's10',
+      id: 's13',
       scene: 'goodbye',
       what: 'Side on: Tally on the left, her mother on the right, the key hanging between them in the window light.',
       camera: 'Side on, chest height, a slow push toward the key.',
@@ -261,7 +358,7 @@ export const F001: Script = {
       set: { nim: 'off', lift: 1.5, fill: 0.6 },
     },
     {
-      id: 's11',
+      id: 's14',
       scene: 'goodbye',
       what: 'Margit, close. Brows level. She does not lower her hand.',
       camera: 'Locked off, close, over Tally’s shoulder.',
@@ -281,7 +378,7 @@ export const F001: Script = {
       set: { captionY: 1460 },
     },
     {
-      id: 's12',
+      id: 's15',
       // The file's one held silence: the beat before she takes the key.
       scene: 'goodbye',
       what: 'Tally, close, the key hanging in front of her. A long beat. Then she reaches out and closes her hand round it.',
@@ -307,7 +404,7 @@ export const F001: Script = {
       set: { nim: 'off' },
     },
     {
-      id: 's13',
+      id: 's16',
       scene: 'goodbye',
       what: 'Nim grips Tally’s sleeve. Tally crouches to her height.',
       camera: 'Locked off, side on, low.',
@@ -323,7 +420,7 @@ export const F001: Script = {
       set: { margit: 'back' },
     },
     {
-      id: 's14',
+      id: 's17',
       // Nim takes up the count.
       scene: 'goodbye',
       what: 'Nim, close and alone in the frame, starts counting.',
@@ -344,7 +441,7 @@ export const F001: Script = {
       set: { margit: 'back', tally: 'off' },
     },
     {
-      id: 's15',
+      id: 's18',
       scene: 'goodbye',
       what: 'By the door the escort crouches and gives Nim the folded slip with her sister’s name on it.',
       camera: 'Locked off, toward the door.',
@@ -368,7 +465,7 @@ export const F001: Script = {
       set: { margit: 'off', tally: 'off', door: 1, lift: 1.5, fill: 0.6 },
     },
     {
-      id: 's16',
+      id: 's19',
       // The train step.
       scene: 'platform',
       enter: { kind: 'whip', dir: -1 },
@@ -377,12 +474,15 @@ export const F001: Script = {
       sound: 'Steam, the engine idling, a whistle far down the line. Her two steps on the stone.',
       lead: 0.15,
       hold: 0.5,
-      lines: [{ id: 'l26', who: 'narrator', text: 'Her mentor, Hollis Vale, hadn’t brought a tribute home in six years.' }],
+      lines: [
+        { id: 'l26', who: 'narrator', text: 'Her mentor, Hollis Vale, had trained twelve tributes in six years.' },
+        { id: 'l38', who: 'narrator', text: 'None of them came home.', after: 0.3, note: 'Level. Then she takes his hand anyway.' },
+      ],
       cues: [
         { at: 0, sound: 'steam', gain: -11 },
-        { at: 'l26.end+0.1', sound: 'whistle', gain: -16 },
-        { at: 'l26.end-0.4', sound: 'step-stone', gain: -17, pan: -0.15 },
-        { at: 'l26.end+0.05', sound: 'step-stone', gain: -15, pan: -0.1 },
+        { at: 'l38.end+0.1', sound: 'whistle', gain: -16 },
+        { at: 'l38.end-0.4', sound: 'step-stone', gain: -17, pan: -0.15 },
+        { at: 'l38.end+0.05', sound: 'step-stone', gain: -15, pan: -0.1 },
       ],
       cam: {
         from: { pos: [-0.35, 1.38, 3.1], look: [0.35, 1.44, -0.1], fov: 50 },
@@ -394,8 +494,8 @@ export const F001: Script = {
         tally: [
           { at: 0, mark: [1.08, 0, 0.86], facing: -2.46, pose: { head: { yaw: -1.1, pitch: 0.05 }, brows: { inner: 0.8, lift: 0.1 } } },
           { at: 'l26.start+1.2', over: 0.8, pose: { head: { yaw: 0, pitch: -0.1 } } },
-          { at: 'l26.end-0.5', over: 0.9, mark: [0.8, 0, 0.42], pose: { lean: 0.05, head: { pitch: -0.15 } } },
-          { at: 'l26.end-0.3', over: 0.8, free: ['armR'], pose: { armR: { fwd: 1.56, out: 0, bend: 1.06, twist: -0.09 } } },
+          { at: 'l38.end-0.5', over: 0.9, mark: [0.8, 0, 0.42], pose: { lean: 0.05, head: { pitch: -0.15 } } },
+          { at: 'l38.end-0.3', over: 0.8, free: ['armR'], pose: { armR: { fwd: 1.56, out: 0, bend: 1.06, twist: -0.09 } } },
         ],
         hollis: [{ at: 0, mark: [0.05, 0.32, -0.26] }],
       },
@@ -405,7 +505,7 @@ export const F001: Script = {
       ],
     },
     {
-      id: 's17',
+      id: 's20',
       scene: 'square',
       enter: { kind: 'glitch' },
       what: 'The back row of the square, through the fog. A figure in a long ash coat, hood up, knots a thread without looking at it. Then it turns away.',
@@ -433,7 +533,7 @@ export const F001: Script = {
       glitch: [{ at: 'end-0.45', len: 0.5, amount: 0.9 }],
     },
     {
-      id: 's18',
+      id: 's21',
       scene: 'end',
       enter: { kind: 'redact' },
       what: 'The file card again, stamped. The question, then where the file continues.',

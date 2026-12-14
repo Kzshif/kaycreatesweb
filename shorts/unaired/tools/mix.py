@@ -65,7 +65,9 @@ DRONE_GAPS, DRONE_UNDER = -12.0, -22.0  # under the score as well as the words s
 MUSIC_LU, MUSIC_UNDER = -7.0, -8.0
 # The least the score may sit under the voice while someone speaks (dB, RMS over the spoken stretches).
 MUSIC_CLEAR = 12.0
-# The voice in its place: (reverb seconds, wet mix). The narrator is close and dry, in the archive.
+# The voice in its place: (reverb seconds, wet mix). The narrator is close, in a small dead booth: just
+# enough air that the voice sits in the film instead of on top of it (bone dry, it read as synthetic).
+NARRATOR_ROOM = (0.3, 0.05)
 ROOM = {"square": (0.9, 0.09), "goodbye": (0.45, 0.12), "platform": (0.7, 0.1), "card": (0.25, 0.04), "end": (0.25, 0.04),
         "yard": (1.6, 0.16), "corridor": (0.9, 0.1), "glassroom": (0.6, 0.08), "interview": (1.2, 0.1), "torroom": (0.4, 0.06),
         "quarry": (1.8, 0.13)}
@@ -284,6 +286,8 @@ def main(outdir):
             x = fx_radio(x)
         elif ln["who"] != "narrator":
             x = in_room(x, scene)
+        else:
+            x = sound.reverb(x, NARRATOR_ROOM[0], NARRATOR_ROOM[1], seed=331, bright=4200, pre=0.012)
         add(voice, x.astype(np.float32), ln["start"], ln.get("gain", 0))
     with tempfile.TemporaryDirectory() as d:
         v_lufs, _ = loudness(voice, d, "v")
