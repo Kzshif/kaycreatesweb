@@ -53,7 +53,7 @@ if [ ! -x .venv/bin/python ]; then
   say "creating Python venv"
   python3 -m venv .venv
 fi
-if ! .venv/bin/python -c "import faster_whisper, kokoro_onnx, soundfile, numpy" >/dev/null 2>&1; then
+if ! .venv/bin/python -c "import faster_whisper, kokoro_onnx, soundfile, numpy, scipy" >/dev/null 2>&1; then
   say "installing Python packages"
   .venv/bin/pip install -q --disable-pip-version-check -r requirements.txt
 else
