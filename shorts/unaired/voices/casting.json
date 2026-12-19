@@ -1,7 +1,7 @@
 {
   "engine": "Kokoro-82M v1.0 via kokoro-onnx 0.6.1. Apache-2.0. Runs locally: no account, no key, no cost.",
-  "note": "Every candidate uses its own Kokoro stock voice: no stock voice is offered for two roles, so any set of picks gives nine distinct voices. Voices were placed by measured pitch: the lowest female voices for the mother, the highest for the child, the deepest male voices for Tor. pitch is in semitones (ffmpeg rubberband); formant 'preserved' keeps an adult voice natural, 'shifted' raises the formants too, for a child. Roles cast after the first round (Wynn, from File 005) are offered only voices no other role has picked, so the picks stay distinct; tools/voices.py checks this.",
-  "picked_by": "Picked 2026-12-08 on Kokoro's published quality grades, measured pitch against each character's age, and voice-fingerprint distance between characters who share scenes. The owner may change any pick.",
+  "note": "Every candidate uses its own Kokoro stock voice: no stock voice is offered for two roles, so any set of picks gives nine distinct voices. Voices were placed by measured pitch: the lowest female voices for the mother, the highest for the child, the deepest male voices for Tor. pitch is in semitones (ffmpeg rubberband); formant 'preserved' keeps an adult voice natural, 'shifted' raises the formants too, for a child. Roles cast after the first round (Wynn, from File 005) are offered only voices no other role has picked, so the picks stay distinct; tools/voices.py checks this. A candidate's mix may blend stock voices by weight; every voice in a picked blend belongs to that role alone. Pitch with formant 'shifted' is done by tape speed (no phase vocoder).",
+  "picked_by": "Picked 2026-12-08 on Kokoro's published quality grades, measured pitch against each character's age, and voice-fingerprint distance between characters who share scenes. The owner may change any pick. v6 (2026-12-19): the narrator is a blend, Davin Strake is cast, every pitch move is by tape speed, and every candidate was auditioned through tools/voice.py's performance (phrasing, breaths, delivery).",
   "accents": {
     "rule": "Accent follows home: every district speaks with American vowels (lang en-us), the Capitol with British (en-gb). Families and districts therefore always match, whatever voice is picked. The narrator is free.",
     "district": "en-us",
@@ -14,58 +14,57 @@
       "id": "narrator",
       "name": "The Narrator",
       "district": null,
-      "pick": "D",
-      "why": "v5: the most natural voice not already given to a lead (Kokoro grades it A-), a touch slower than speech. Warmer and less mechanical than A (B-), which read as robotic over a whole file. A stays here for a British read.",
+      "pick": "C",
+      "why": "v6: a blend, af_bella 0.65 with af_kore 0.35, measured 184 Hz against af_bella's 208: lower and warmer, 2.7 semitones clear of Tally (216 Hz), every word heard by Whisper. Read through the performance engine (phrasing, real pauses, breaths) it moves 3.9 semitones against 3.0 for the v5 read. B (with af_nicole) is breathier and slower; A is the v5 voice.",
       "who": "Never named on screen. Reads the file cards and the records.",
-      "brief": "A young woman. Low, steady, careful. Archival calm, never dramatic.",
+      "brief": "A young woman telling you something she should not. Low, close, careful; never dramatic.",
       "colour": "#E9E1CF",
       "lines": [
-        "Game twenty-three. File one. District Five.",
-        "This footage was never broadcast."
+        "This footage was never meant to leave the archive.",
+        "She counted because counting was the one thing nobody could take."
       ],
       "candidates": {
         "A": {
-          "mix": {
-            "bf_emma": 1
-          },
-          "lang": "en-gb",
-          "speed": 1.0
-        },
-        "B": {
-          "mix": {
-            "af_nicole": 1
-          },
-          "lang": "en-us",
-          "speed": 0.92
-        },
-        "C": {
-          "mix": {
-            "af_kore": 1
-          },
-          "lang": "en-us",
-          "speed": 0.9
-        },
-        "D": {
           "mix": {
             "af_bella": 1
           },
           "lang": "en-us",
           "speed": 0.94
+        },
+        "B": {
+          "mix": {
+            "af_bella": 0.7,
+            "af_nicole": 0.3
+          },
+          "lang": "en-us",
+          "speed": 0.93
+        },
+        "C": {
+          "mix": {
+            "af_bella": 0.65,
+            "af_kore": 0.35
+          },
+          "lang": "en-us",
+          "speed": 0.93
         }
-      }
+      },
+      "deliveries": [
+        null,
+        "soft"
+      ]
     },
     {
       "id": "tally-brenn",
       "name": "Tally Brenn",
       "district": "5",
       "pick": "A",
-      "why": "Kokoro's best voice (grade A) for the lead, unprocessed. 197 Hz sits in a sixteen-year-old's range.",
+      "why": "Kokoro's best voice (grade A) for the lead, unblended. 216 Hz through the v6 engine, a sixteen-year-old's range. B lightens it with af_sky.",
       "who": "District 5 · sixteen · the lead",
       "brief": "Low and steady, a slight rasp. Quiet. Never shouts until File 9.",
       "colour": "#F4D03F",
       "lines": [
-        "I said I'd never touch it.",
-        "Count to sixty. Then breathe."
+        "Don't look at the stage, Nim. Look at me.",
+        "I'm not scared. I'm just counting."
       ],
       "candidates": {
         "A": {
@@ -77,19 +76,17 @@
         },
         "B": {
           "mix": {
-            "af_sarah": 1
-          },
-          "lang": "en-us",
-          "speed": 0.95
-        },
-        "C": {
-          "mix": {
-            "af_river": 1
+            "af_heart": 0.8,
+            "af_sky": 0.2
           },
           "lang": "en-us",
           "speed": 0.95
         }
-      }
+      },
+      "deliveries": [
+        "soft",
+        "tight"
+      ]
     },
     {
       "id": "tor-ashlar",
@@ -175,54 +172,53 @@
       "id": "margit-brenn",
       "name": "Margit Brenn",
       "district": "5",
-      "pick": "B",
-      "why": "The lowest (147 Hz): clearly older and more tired than her daughter.",
+      "pick": "A",
+      "why": "v6: af_alloy a semitone down by tape speed (formants with it, so she sounds older and fuller, with no phase-vocoder edge). B adds af_nova for more weight.",
       "who": "District 5 · forty-one · Tally and Nim's mother",
       "brief": "Low, unhurried, tired. A hum under it.",
       "colour": "#F4D03F",
       "lines": [
-        "Then don't use it.",
-        "Carry it."
+        "Eat something. You'll need it more than I will.",
+        "He'd want you to carry it. That's all."
       ],
       "candidates": {
         "A": {
-          "mix": {
-            "af_sky": 1
-          },
-          "lang": "en-us",
-          "speed": 0.88,
-          "pitch": -2
-        },
-        "B": {
           "mix": {
             "af_alloy": 1
           },
           "lang": "en-us",
           "speed": 0.9,
-          "pitch": -1
+          "pitch": -1,
+          "formant": "shifted"
         },
-        "C": {
+        "B": {
           "mix": {
-            "af_nova": 1
+            "af_alloy": 0.7,
+            "af_nova": 0.3
           },
           "lang": "en-us",
-          "speed": 0.88,
-          "pitch": -1
+          "speed": 0.9,
+          "pitch": -1,
+          "formant": "shifted"
         }
-      }
+      },
+      "deliveries": [
+        null,
+        "warm"
+      ]
     },
     {
       "id": "nim-brenn",
       "name": "Nim Brenn",
       "district": "5",
       "pick": "A",
-      "why": "v5: B's voice (A-) now carries the narrator, who speaks in every file, so Nim moves to A. She speaks a few words a file, and the child processing hides most of the difference.",
+      "why": "bf_alice raised 2.5 semitones by tape speed: a child's pitch (281 Hz) and a child's formants, with none of the metallic edge the phase vocoder gave. B is af_jessica, raised further.",
       "who": "District 5 · eight · Tally's little sister",
       "brief": "A small, clear child's voice, counting.",
       "colour": "#F4D03F",
       "lines": [
-        "Fifty-eight. Fifty-nine.",
-        "Sixty."
+        "Fifty-nine. Sixty. Now you breathe, Tally.",
+        "You promised you'd be there."
       ],
       "candidates": {
         "A": {
@@ -236,15 +232,6 @@
         },
         "B": {
           "mix": {
-            "af_bella": 1
-          },
-          "lang": "en-us",
-          "speed": 1.0,
-          "pitch": 4.5,
-          "formant": "shifted"
-        },
-        "C": {
-          "mix": {
             "af_jessica": 1
           },
           "lang": "en-us",
@@ -256,7 +243,7 @@
       "at_other_ages": {
         "16": {
           "mix": {
-            "af_bella": 1
+            "bf_alice": 1
           },
           "lang": "en-us",
           "speed": 1.0,
@@ -264,20 +251,24 @@
           "formant": "shifted",
           "note": "Game 31: the same voice, eight years older, with only a slight lift."
         }
-      }
+      },
+      "deliveries": [
+        "soft",
+        "breaking"
+      ]
     },
     {
       "id": "tertius-bloom",
       "name": "Tertius Bloom",
       "district": "Capitol",
       "pick": "A",
-      "why": "Best-graded (C), unprocessed; the brightest of the three Capitol readings.",
+      "why": "Best-graded (C), unblended; the brightest Capitol reading. B blends in bm_lewis for a rounder lilt.",
       "who": "The Capitol · thirty-one · District 5's escort",
       "brief": "A bright Capitol lilt, with a catch on names.",
       "colour": "#E9E1CF",
       "lines": [
-        "Tally Brenn.",
-        "Only paper. Keep it."
+        "Smile, District Five! The whole Capitol is watching.",
+        "Tally Brenn. Come up, dear, don't be shy."
       ],
       "candidates": {
         "A": {
@@ -289,21 +280,17 @@
         },
         "B": {
           "mix": {
-            "bm_lewis": 1
+            "bm_fable": 0.7,
+            "bm_lewis": 0.3
           },
           "lang": "en-gb",
-          "speed": 1.0,
-          "pitch": 1
-        },
-        "C": {
-          "mix": {
-            "am_eric": 1
-          },
-          "lang": "en-gb",
-          "speed": 1.05,
-          "pitch": 2
+          "speed": 1.02
         }
-      }
+      },
+      "deliveries": [
+        null,
+        "pa"
+      ]
     },
     {
       "id": "hollis-vale",
@@ -311,11 +298,12 @@
       "district": "5",
       "pick": "A",
       "why": "Best-graded (C), unprocessed; soft and dry. Its fingerprint is far from Tertius, who shares his scenes.",
-      "who": "District 5 · twenty-four · victor of the 16th, Tally's mentor",
-      "brief": "A young man who sounds older. Soft, dry, tired.",
+      "who": "District 5 · mid-twenties · victor of the 16th, Tally's mentor",
+      "brief": "A young man who sounds older. Dry, quiet, gallows humour; never raises his voice.",
       "colour": "#F4D03F",
       "lines": [
-        "Find the one who knows what you don't."
+        "Twelve tributes. Twelve funerals. I'm told I'm very consistent.",
+        "Eat. Sleep. Don't make friends. Especially not with me."
       ],
       "candidates": {
         "A": {
@@ -327,18 +315,63 @@
         },
         "B": {
           "mix": {
-            "bm_daniel": 1
+            "bm_george": 0.6,
+            "am_echo": 0.4
           },
           "lang": "en-us",
-          "speed": 0.9,
-          "pitch": -1
+          "speed": 0.92
+        }
+      },
+      "deliveries": [
+        "flat",
+        null
+      ]
+    },
+    {
+      "id": "davin-strake",
+      "name": "Davin Strake",
+      "district": "5",
+      "pick": "A",
+      "why": "am_puck (grade C+) raised 3 semitones by tape speed: 148 Hz, a voice that has only started to break, with a boy's formants. Whisper heard every word of it; C (am_liam, livelier) kept hearing an s that is not there (name: names, street: streets) and B (with af_river) sits too close to Tally. It stands clear of Tally (216 Hz, a girl's timbre), Nim (281 Hz) and the narrator (184 Hz). Scared lines carry their delivery: tight, whisper, breaking.",
+      "who": "District 5 · thirteen · the boy reaped with Tally",
+      "brief": "A scared thirteen-year-old whose voice has only started to break. Quick, breathy, polite; tries to sound useful.",
+      "colour": "#F4D03F",
+      "lines": [
+        "I can read every meter on our street. Is that useful?",
+        "My dad's coat still smells like the turbine room."
+      ],
+      "deliveries": [
+        "tight",
+        "whisper"
+      ],
+      "candidates": {
+        "A": {
+          "mix": {
+            "am_puck": 1
+          },
+          "lang": "en-us",
+          "speed": 1.02,
+          "pitch": 3,
+          "formant": "shifted"
+        },
+        "B": {
+          "mix": {
+            "am_puck": 0.6,
+            "af_river": 0.4
+          },
+          "lang": "en-us",
+          "speed": 1.02,
+          "pitch": 1.5,
+          "formant": "shifted"
         },
         "C": {
           "mix": {
-            "am_echo": 1
+            "am_liam": 1
           },
           "lang": "en-us",
-          "speed": 0.9
+          "speed": 1.02,
+          "pitch": 3.5,
+          "formant": "shifted"
         }
       }
     },

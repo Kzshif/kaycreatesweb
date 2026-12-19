@@ -6,6 +6,13 @@
                                 pitch is measured so the chosen voices can be told apart
   voices.py reel [role...]      build the casting reel, a 1080x1920 MP4 to choose from (for a role cast
                                 later, a reel of only its candidates)
+  voices.py audition <dir> [role...]
+                                every candidate of these roles (or all) performing its casting lines, with
+                                their deliveries, as <dir>/voice-<role>-<letter>.mp3 at -14 LUFS
+
+Samples and auditions are performed by tools/voice.py, as the Short's own lines are, so a candidate
+sounds here as it will in the film. A pick may blend stock voices ("mix": {"af_bella": 0.7, ...}); every
+voice in a picked blend belongs to that role alone.
 
 Run with the project's Python from shorts/:  .venv/bin/python unaired/tools/voices.py samples
 Output goes to unaired/output/voice-casting/ (never stored in git).
@@ -44,9 +51,11 @@ def casting():
 # ---------------------------------------------------------------- rendering
 
 def style_for(k, mix):
+    """The style of a voice or a weighted blend of voices (weights are normalised to sum to one)."""
+    total = sum(float(w) for w in mix.values())
     style = None
     for name, weight in mix.items():
-        s = k.get_voice_style(name) * float(weight)
+        s = k.get_voice_style(name) * (float(weight) / total)
         style = s if style is None else style + s
     return style.astype(np.float32)
 
@@ -85,24 +94,31 @@ def level(src, dst):
     return {"lufs": out_lufs, "true_peak_db": out_peak}
 
 
-def render(k, lines, cand, pause, dst):
-    style = style_for(k, cand["mix"])
+_VOICE = None
+
+
+def performer():
+    """tools/voice.py, loaded by path: pipeline/ (on the path for transcribe) has a voice.py of its own,
+    and voice.py imports this file, so it is loaded only when a take is made."""
+    global _VOICE
+    if _VOICE is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("unaired_voice", Path(__file__).with_name("voice.py"))
+        _VOICE = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_VOICE)
+    return _VOICE
+
+
+def render(k, lines, cand, pause, dst, deliveries=None, who=""):
+    SR, perform = performer().SR, performer().perform  # the pipeline's own performance
+    deliveries = deliveries or [None] * len(lines)
     parts = []
-    sr = 24000
-    for line in lines:
-        a, sr = k.create(line, voice=style, speed=cand.get("speed", 1.0), lang=cand.get("lang", "en-us"))
-        parts += [a, np.zeros(int(sr * pause), np.float32)]
+    for line, dl in zip(lines, deliveries):
+        parts += [perform(k, line, cand, 1.0, dl, 0.0, who), np.zeros(int(SR * pause), np.float32)]
     x = np.concatenate(parts[:-1])
-    chain = []
-    if cand.get("pitch"):
-        ratio = 2 ** (float(cand["pitch"]) / 12)
-        chain.append(f"rubberband=pitch={ratio:.5f}:formant={cand.get('formant', 'preserved')}")
-    chain += ["aresample=48000", "pan=stereo|c0=c0|c1=c0"]  # the videos carry the voice on both channels
     with tempfile.TemporaryDirectory() as d:
-        raw, pre = Path(d) / "raw.wav", Path(d) / "pre.wav"
-        sf.write(str(raw), x, sr, subtype="FLOAT")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", ",".join(chain),
-                        "-c:a", "pcm_f32le", str(pre)], check=True)
+        pre = Path(d) / "pre.wav"
+        sf.write(str(pre), np.stack([x, x], axis=1), SR, subtype="FLOAT")  # the videos carry the voice on both channels
         return level(pre, dst)
 
 
@@ -271,7 +287,7 @@ def cmd_samples(only=()):
         text = " ".join(role["lines"])
         for letter, cand in role["candidates"].items():
             dst = CLIPS / f"{role['id']}-{letter}.wav"
-            level = render(k, role["lines"], cand, c["pause_between_lines"], dst)
+            level = render(k, role["lines"], cand, c["pause_between_lines"], dst, role.get("deliveries"), role["id"])
             # decode with ffmpeg, as pipeline/transcribe.py does (this PyAV build rejects faster-whisper's own decoder)
             pcm = np.frombuffer(subprocess.run(
                 ["ffmpeg", "-loglevel", "error", "-i", str(dst), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
@@ -491,9 +507,32 @@ def cmd_reel(only=()):
     print(f"wrote {out} ({len(track) / sr:.1f}s, {len(segments)} cards)")
 
 
+def cmd_audition(outdir, only=()):
+    from kokoro_onnx import Kokoro
+
+    c = casting()
+    problems = cast_problems(c, set(only) if only else None)
+    if problems:
+        sys.exit("casting.json:\n" + "\n".join(f"  - {p}" for p in problems))
+    roles = [r for r in c["roles"] if not only or r["id"] in only]
+    out = Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    k = Kokoro(str(KOKORO / "kokoro-v1.0.onnx"), str(KOKORO / "voices-v1.0.bin"))
+    for role in roles:
+        for letter, cand in role["candidates"].items():
+            mp3 = out / f"voice-{role['id']}-{letter}.mp3"
+            with tempfile.TemporaryDirectory() as d:
+                wav = Path(d) / "take.wav"
+                lv = render(k, role["lines"], cand, c["pause_between_lines"], wav, role.get("deliveries"), role["id"])
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-c:a", "libmp3lame", "-q:a", "2", str(mp3)], check=True)
+            print(f"{mp3.name:<34} {' + '.join(f'{n} {w:g}' for n, w in cand['mix'].items()):<34} {lv['lufs']:.1f} LUFS {lv['true_peak_db']:.1f} dBTP")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "samples":
+    if cmd == "audition" and len(sys.argv) > 2:
+        cmd_audition(sys.argv[2], sys.argv[3:])
+    elif cmd == "samples":
         cmd_samples(sys.argv[2:])
     elif cmd == "reel":
         cmd_reel(sys.argv[2:])

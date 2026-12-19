@@ -14,7 +14,7 @@ import { Birds, FogBank, Motes } from '../three/fx';
 import { mountains } from '../three/terrain';
 import { TurbineRidge } from '../three/sets/District5';
 import { BALL, MIC, ReapingSquare, ROPE_Z, SQUARE, penZ, squareCrowd } from '../three/sets/Square';
-import { Crowd, DRESS } from '../three/figure/Crowd';
+import { Crowd, DRESS, crowdReactions, type CrowdSet } from '../three/figure/Crowd';
 import { Figure } from '../three/figure/Figure';
 import { actAs, camAt, kitOff, lensAt, pulses, setting, shotDepth, type Actor, type ShotCtx } from './acting';
 import { Sun, shadowReach } from './Sun';
@@ -134,6 +134,9 @@ export const SquareScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     keys.archivist,
     ctx,
   );
+  // The crowd's reactions this shot (set.crowd): heads turning to a name, relief, eyes on their feet.
+  const cs = (shot.set?.crowd ?? {}) as CrowdSet;
+  const react = { t, list: crowdReactions(cs, ctx, { mic: [MIC.x, 2.9, MIC.z], ball: [-BALL.x, 2.6, BALL.z], ballB: [BALL.x, 2.6, BALL.z], tally: MARK.tally, davin: MARK.davin }) };
   const off = (who: string) => kitOff(ctx.sc, who, ctx.index);
   const fig = (who: string, a: Actor, extra: Partial<React.ComponentProps<typeof Figure>> = {}) => (
     <Figure who={who} at={a.mark} facing={a.facing} pose={a.pose} breath={a.breath} hold={a.hold} free={a.free} without={off(who.split('@')[0])} {...extra} />
@@ -152,9 +155,9 @@ export const SquareScene: React.FC<{ ctx: ShotCtx; width: number; height: number
         <TurbineRidge from={[-140, 0, 245]} to={[120, 0, 232]} count={9} h={50} frame={f} mat={far.turbine} light={far.beacon} seed={4} />
       </group>
       <ReapingSquare />
-      <Crowd people={people.kids} glow={0.1} seed={21} faces={{ from: cam.pos, range: 11 }} dress={DRESS.reaping} life={1.2} />
-      <Crowd people={people.families} glow={0.08} seed={22} faces={{ from: cam.pos, range: 11 }} dress={DRESS.families} />
-      <Crowd people={people.keepers} glow={0.16} seed={23} life={0.25} />
+      <Crowd people={people.kids} glow={0.1} seed={21} faces={{ from: cam.pos, range: 11 }} dress={DRESS.reaping} life={1.2 * (cs.life ?? 1)} frame={f} react={react} murmur={cs.murmur} />
+      <Crowd people={people.families} glow={0.08} seed={22} faces={{ from: cam.pos, range: 11 }} dress={DRESS.families} life={cs.life} frame={f} react={react} murmur={cs.murmur} />
+      <Crowd people={people.keepers} glow={0.16} seed={23} life={0.25} frame={f} react={react} stance="attention" />
       {fig('tally-brenn', tally, { glow: 0.2 })}
       {ctx.sc.cast.includes('davin-strake') ? fig('davin-strake', davin, { glow: 0.16 }) : null}
       {fig('margit-brenn', margit, { glow: 0.14 })}

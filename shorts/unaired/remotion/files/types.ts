@@ -33,6 +33,8 @@ export type Line = {
   silent?: boolean;
   /** How the voice reaches us: through the square's loudspeakers, or a radio. */
   fx?: 'pa' | 'radio';
+  /** How the line is acted (tools/voice.py DELIVERY): its pace, level, pauses, breath and colour. */
+  delivery?: 'whisper' | 'soft' | 'warm' | 'tight' | 'breaking' | 'shout' | 'urgent' | 'flat' | 'pa';
 };
 
 /** A sound effect from the channel's own library (unaired/sound/), placed in a shot. */
