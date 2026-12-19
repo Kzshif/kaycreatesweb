@@ -7,6 +7,11 @@
 // v2: told by the narrator, and it says plainly what File 2 only hinted: Ilse is Ivo's sister, and
 // "she got sick" is the letter's story. The two in the grass sit back to back with their heads apart.
 //
+// v5: the long wait made visible. Three jump cuts down the same feed as dusk goes to full dark, the
+// feed's clock in the slate, and the two of them not moved an inch. Ilse's lines acted (soft, warm,
+// soft); the card goes down into a held silence, one cough in the crowd before it. No new facts: every
+// beat stages a line the file already had.
+//
 // Camera language for this file: static, surveillance-style frames; one slow push into the gap on
 // the shelf (seasons.md). No handheld drift anywhere: this is footage nobody was meant to keep.
 import type { Script } from './types';
@@ -39,7 +44,7 @@ export const F003: Script = {
     pinned: "On her Victory Tour, Ilse Sett put down the card the Capitol gave her and said a name. Would you have read the card? And what was she about to say after “He—”? Theories below.",
   },
   cast: ['ilse-sett', 'emmer-hask'],
-  // v4: no padding. The narration carries the fragment; the one held silence is the turn (s07), the card laid down.
+  // v4: no padding. The narration carries the fragment; the one held silence is the turn (s09), the card laid down.
   shots: [
     {
       id: 's01',
@@ -95,16 +100,39 @@ export const F003: Script = {
       camera: 'The same mast camera on its longest lens: flat, deep focus, locked off. A jolt of the zoom at the cut.',
       sound: 'The wind, closer.',
       lead: 0.25,
-      hold: 0.8,
-      lines: [
-        { id: 'l05', who: 'narrator', text: 'These two did.', note: 'Quiet. Let the picture do it.' },
-        { id: 'l30', who: 'narrator', text: 'Back to back, for hours.', after: 0.4, note: 'Plain. The grass is the only thing moving.' },
-      ],
+      hold: 0.45,
+      lines: [{ id: 'l05', who: 'narrator', text: 'These two did.', note: 'Quiet. Let the picture do it.' }],
       set: { view: 'feed-close' },
+      overlays: [{ at: 0.15, kind: 'slate', text: 'FEED 3 · 19:42' }],
       glitch: [{ at: 0, len: 0.12, amount: 0.3 }],
     },
     {
       id: 's05',
+      scene: 'prairie',
+      // A jump in the tape (the glitch cut brings its own burst of noise in the mix).
+      enter: { kind: 'glitch' },
+      what: 'A jump in the tape. The same frame, the light gone blue. Neither of them has moved.',
+      camera: 'The same: locked off on the longest lens.',
+      sound: 'The tape jumps. The wind, lower.',
+      lead: 0.3,
+      hold: 0.5,
+      lines: [{ id: 'l30', who: 'narrator', text: 'Back to back, for hours.', note: 'Plain. The grass is the only thing moving.' }],
+      set: { view: 'feed-close', late: 0.55 },
+      overlays: [{ at: 0.1, kind: 'slate', text: 'FEED 3 · 22:17 · NO MOVEMENT' }],
+    },
+    {
+      id: 's06',
+      scene: 'prairie',
+      enter: { kind: 'glitch' },
+      what: 'Another jump. Full dark, a cold moon on the grass. The two of them exactly where they were.',
+      camera: 'The same: locked off on the longest lens.',
+      sound: 'The tape jumps. Wind, almost nothing.',
+      dur: 1.8,
+      set: { view: 'feed-close', late: 1 },
+      overlays: [{ at: 0.1, until: 1.8, kind: 'slate', text: 'FEED 3 · 01:06 · NO MOVEMENT' }],
+    },
+    {
+      id: 's07',
       scene: 'record',
       enter: { kind: 'flash' },
       what: 'A record slip, typed as we watch: 17TH GAMES. VICTOR: ILSE SETT, DISTRICT 8. ARENA: NEVER NAMED.',
@@ -121,7 +149,7 @@ export const F003: Script = {
       ],
     },
     {
-      id: 's06',
+      id: 's08',
       scene: 'tour',
       enter: { kind: 'whip' },
       what: "District 12 in winter, a year later. A plank stage in front of the Justice Building, snow on the steps. A small crowd in coats. Ilse alone at the lectern, a speech card in her hands, head down.",
@@ -140,22 +168,25 @@ export const F003: Script = {
       act: { ilse: [{ at: 0, pose: { head: { pitch: 0.32 }, armR: { fwd: 0.55, out: 0.1, bend: 1.6, twist: 0.5 } }, hold: { R: 'card' } }] },
     },
     {
-      id: 's07',
+      id: 's09',
       // The card laid face down: the fragment’s turn.
       scene: 'tour',
       what: 'Closer. She reads nothing. She lays the card face down on the lectern and lifts her head to the crowd. The split in her left brow. She says his name.',
       camera: 'Medium, from below the stage and to her left, locked off: the tour feed’s second camera.',
-      sound: 'Her voice through the loudspeakers. The crowd goes silent. At "He—" the feed tears.',
-      lead: 1.2,
+      sound: 'A cough in the crowd, then the card laid down, heard through the microphone. Her voice through the loudspeakers; the square silent. At "He—" the feed tears.',
+      lead: 1.5,
       hold: -0.05,
       turn: true,
       lines: [
-        { id: 'l08', who: 'ilse-sett', text: 'There was a boy from District Nine.', fx: 'pa', note: 'Quiet, careful, deliberate. She has decided.' },
-        { id: 'l09', who: 'ilse-sett', text: 'His name was Emmer Hask.', fx: 'pa', after: 0.5, note: 'Steady. The name is the turn: give it room.' },
-        { id: 'l10', who: 'ilse-sett', text: 'He—', fx: 'pa', after: 0.4, note: 'A breath in, the start of the next sentence. Cut off.' },
+        { id: 'l08', who: 'ilse-sett', text: 'There was a boy from District Nine.', fx: 'pa', delivery: 'soft', note: 'Quiet, careful, deliberate. She has decided.' },
+        { id: 'l09', who: 'ilse-sett', text: 'His name was Emmer Hask.', fx: 'pa', delivery: 'warm', after: 0.5, note: 'Steady. The name is the turn: give it room.' },
+        { id: 'l10', who: 'ilse-sett', text: 'He—', fx: 'pa', delivery: 'soft', after: 0.4, note: 'A breath in, the start of the next sentence. Cut off.' },
       ],
       cues: [
         { at: 0, sound: 'pa-hum', gain: -16 },
+        // Someone in the crowd, then nothing: the card laid down, heard through the microphone.
+        { at: 0.12, sound: 'crowd-cough', gain: -22 },
+        { at: 1.02, sound: 'card-down', gain: -15 },
         { at: 'l10.end-0.05', sound: 'static', gain: -6 },
       ],
       set: { view: 'lectern' },
@@ -174,7 +205,7 @@ export const F003: Script = {
       glitch: [{ at: 'l10.end-0.05', len: 0.3, amount: 1 }],
     },
     {
-      id: 's08',
+      id: 's10',
       scene: 'static',
       what: 'The feed breaks into static. Out of it, the elimination card of the boy she named: EMMER HASK, DISTRICT 9, 17, in a circle; his light goes out and ERASED comes down on it.',
       camera: 'None: the feed is gone.',
@@ -188,7 +219,7 @@ export const F003: Script = {
       overlays: [{ at: 0.45, until: 2.45, kind: 'fallen', who: 'emmer', text: '17TH HUNGER GAMES', sub: 'ERASED' }],
     },
     {
-      id: 's09',
+      id: 's11',
       scene: 'record',
       what: 'The record, typed: VICTORY TOUR SUSPENDED. ILSE SETT, DECEASED, TY18. CAUSE OF DEATH: ILLNESS. STRUCK FROM THE HALL OF VICTORS.',
       camera: 'Flat, on the archive desk.',
@@ -208,7 +239,7 @@ export const F003: Script = {
       ],
     },
     {
-      id: 's10',
+      id: 's12',
       scene: 'tour',
       what: 'The last frame of the feed, held: her left hand on the edge of the lectern. At the wrist, a cord of violet thread, knotted once.',
       camera: 'Close and still: a freeze-frame of the tour feed, the tape slipping.',
@@ -227,7 +258,7 @@ export const F003: Script = {
       glitch: [{ at: 'end-0.5', len: 0.45, amount: 0.8 }],
     },
     {
-      id: 's11',
+      id: 's13',
       scene: 'end',
       enter: { kind: 'redact' },
       what: 'The file card again, stamped. The question, then where the fragment continues.',

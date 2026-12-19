@@ -470,6 +470,44 @@ def chalk_snap():
     return norm(reverb(creak + slap + thump + twang + dust, 1.1, 0.2, 202, 5000))
 
 
+def crowd_cough():
+    """Somebody at the back of a cold square: two dry coughs into a glove, quickly stifled."""
+    r = rng(411)
+    x = np.zeros(int(1.6 * SR))
+    for at, force in ((0.0, 1.0), (0.24, 0.55)):
+        m = int(0.22 * SR)
+        k = np.arange(m) / SR
+        env = np.clip(k / 0.005, 0, 1) * np.exp(-k / 0.05)
+        noise = r.standard_normal(m)
+        # A dry "uh" through the throat: three formants, no water in it.
+        voc = sum(filt(noise, "band", [f * 0.85, f * 1.15], 2) * a for f, a in ((560, 1.0), (1050, 0.55), (2500, 0.2)))
+        f0 = 140 * (1 - 0.2 * k / k[-1])
+        buzz = filt(np.sign(np.sin(2 * np.pi * np.cumsum(f0) / SR)), "low", 1200, 2) * 0.18
+        place(x, (voc + buzz) * env * force, at)
+    # The glove over the mouth and the distance make it dull; then the square's stone answers.
+    x = filt(x, "low", 2200, 2)
+    return norm(reverb(x, 1.3, 0.38, 412, 3200, pre=0.03))
+
+
+def card_down():
+    """A speech card laid face down on a wooden lectern, heard through the microphone on it and the
+    square's loudspeakers: a paper slap, the knock of the wood, and the stone fronts throwing it back."""
+    r = rng(421)
+    n = int(1.2 * SR)
+    k = np.arange(n) / SR
+    s = k - 0.02
+    on = s > 0
+    sp = np.maximum(s, 0)
+    paper = filt(r.standard_normal(n), "band", [1200, 5200], 2) * np.exp(-sp / 0.006) * on * 0.5
+    wood = np.sin(2 * np.pi * 190 * s) * np.exp(-sp / 0.022) * on * 0.7
+    boom = filt(r.standard_normal(n), "low", 140, 2) * np.exp(-sp / 0.03) * on * 1.6
+    # The loudspeakers: a narrow band driven a little, and two slaps back off the buildings.
+    pa = np.tanh(2.2 * filt(paper + wood + boom, "band", [260, 3800], 2)) * 0.8
+    x = pa.copy()
+    for d, g in ((0.13, 0.32), (0.29, 0.16)):
+        place(x, pa * g, d)
+    return norm(reverb(x, 1.1, 0.2, 422, 3500))
+
 def hum_m():
     """A young man humming low over his work, hardly aware of it."""
     t = t_(2.4)
@@ -976,6 +1014,8 @@ LIBRARY = {
     "stylus": (stylus, "A silver stylus clicked once."),
     "thread": (thread, "A thread drawn through fingers, pulled tight."),
     "chalk-snap": (chalk_snap, "A chalk line snapped on cut stone: the cord let go, a puff of dust."),
+    "crowd-cough": (crowd_cough, "One dry cough at the back of a cold square, stifled in a glove."),
+    "card-down": (card_down, "A card laid face down on a lectern, heard through the microphone and the square's loudspeakers."),
     "hum-m": (hum_m, "A young man humming low over his work."),
     "amb-yard": (amb_yard, "Ambience: a stone pit by day, air through a grating, water dripping. Loops."),
     "amb-yard-night": (amb_yard_night, "Ambience: the stone pit at night, a drip, traffic far above. Loops."),

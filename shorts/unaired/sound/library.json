@@ -200,6 +200,18 @@
       "loop": false,
       "what": "A chalk line snapped on cut stone: the cord let go, a puff of dust."
     },
+    "crowd-cough": {
+      "file": "crowd-cough.wav",
+      "seconds": 2.9,
+      "loop": false,
+      "what": "One dry cough at the back of a cold square, stifled in a glove."
+    },
+    "card-down": {
+      "file": "card-down.wav",
+      "seconds": 2.3,
+      "loop": false,
+      "what": "A card laid face down on a lectern, heard through the microphone and the square's loudspeakers."
+    },
     "hum-m": {
       "file": "hum-m.wav",
       "seconds": 2.4,

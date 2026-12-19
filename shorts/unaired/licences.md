@@ -100,6 +100,8 @@ git.
 | `stylus` | A silver stylus clicked once. |
 | `thread` | A thread drawn through fingers, pulled tight. |
 | `chalk-snap` | A chalk line snapped on cut stone: the cord let go, a puff of dust. |
+| `crowd-cough` | One dry cough at the back of a cold square, stifled in a glove. |
+| `card-down` | A card laid face down on a lectern, heard through the microphone and the square's loudspeakers. |
 | `hum-m` | A young man humming low over his work. |
 | `amb-yard` | Ambience: a stone pit by day, air through a grating, water dripping. Loops. |
 | `amb-yard-night` | Ambience: the stone pit at night, a drip, traffic far above. Loops. |
