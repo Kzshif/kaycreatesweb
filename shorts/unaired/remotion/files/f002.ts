@@ -38,7 +38,7 @@ export const F002: Script = {
     { k: 'Contact', v: 'IVO SETT · D8', redact: 'burn' },
   ],
   publish: {
-    titles: ["He Tied a Knot Round Her Wrist | Hunger Games (Fan-Made)", "The Hunger Games Training Footage Nobody Aired (Fan-Made)", "The Capitol's Favourite Knocks on Stone | Hunger Games (Fan-Made)"],
+    titles: ["He Tied a Knot Round Her Wrist | Hunger Games (Fan-Made)", "The Hunger Games Training Footage Nobody Aired (Fan-Made)", "He Knocks on Stone to Hear It Lie | Hunger Games (Fan-Made)"],
     blurb:
       'Training for the 23rd Hunger Games: a stone yard and an hour a day. Tally Brenn looks for the one who knows what she does not, and finds Tor Ashlar knocking on stone to hear if it lies. At night, Ivo Sett of District 8, whose sister won the 17th, ties his mother’s knot round her wrist.',
     hashtags: ['#HungerGames', '#FanMade', '#TheUnairedGames'],
@@ -315,8 +315,12 @@ export const F002: Script = {
       ],
       act: {
         ivo: [
-          { at: 0, pose: { head: { pitch: 0.12, yaw: -0.35 } } },
-          { at: 'l11', over: 0.7, pose: { head: { pitch: 0.32, yaw: -0.2 } } },
+          // Too bright on the first line: his lopsided grin, a little wider than it needs to be.
+          { at: 0, pose: { head: { pitch: 0.12, yaw: -0.35 }, mouth: { smile: 0.1 } } },
+          // The brightness goes: the grin his look wears at rest (smile 0.25, asym 0.25) undone so the
+          // corners turn down and level, and the brows' inner ends up hard. His chin only dips: from this
+          // eye-level camera a head bowed further tips the brows into a V, which reads as anger, not grief.
+          { at: 'l11-0.2', over: 0.7, pose: { head: { pitch: 0.2, yaw: -0.2 }, brows: { inner: 0.95, outer: -0.2, lift: 0.15 }, mouth: { smile: -0.5, asym: -0.25, tight: 0.2 } } },
         ],
       },
       cam: {
