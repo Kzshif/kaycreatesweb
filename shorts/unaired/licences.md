@@ -99,6 +99,7 @@ git.
 | `whistle2` | Two soft whistled notes, falling, and their echo. |
 | `stylus` | A silver stylus clicked once. |
 | `thread` | A thread drawn through fingers, pulled tight. |
+| `chalk-snap` | A chalk line snapped on cut stone: the cord let go, a puff of dust. |
 | `hum-m` | A young man humming low over his work. |
 | `amb-yard` | Ambience: a stone pit by day, air through a grating, water dripping. Loops. |
 | `amb-yard-night` | Ambience: the stone pit at night, a drip, traffic far above. Loops. |

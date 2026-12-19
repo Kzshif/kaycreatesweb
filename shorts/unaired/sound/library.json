@@ -194,6 +194,12 @@
       "loop": false,
       "what": "A thread drawn through fingers, pulled tight."
     },
+    "chalk-snap": {
+      "file": "chalk-snap.wav",
+      "seconds": 2.0,
+      "loop": false,
+      "what": "A chalk line snapped on cut stone: the cord let go, a puff of dust."
+    },
     "hum-m": {
       "file": "hum-m.wav",
       "seconds": 2.4,

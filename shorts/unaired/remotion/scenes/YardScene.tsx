@@ -3,8 +3,10 @@
 // of them on the long block in the middle.
 //
 // Slots: tally, tor, ivo, cameo, ansel, merle, davin, wynn, hollis. Views (shot.set.view): 'block',
-// 'across', 'high', 'pillar', 'bench', 'merle', 'corner', 'steps', 'hollis' (day); 'night', 'knot', 'night2'
-// (night). shot.set.time: 'day' (default) or 'night'.
+// 'across', 'high', 'pillar', 'bench', 'merle', 'davin', 'corner', 'steps', 'hollis' (day); 'night', 'knot',
+// 'night2' (night). shot.set.time: 'day' (default) or 'night'. Other settings: settleAt (Davin stops
+// shaking), chalkAt (Tor's red chalk line snapped across his block; below 0, already there), keyInHand
+// (Tally's father's key off its cord and in her right hand).
 import React from 'react';
 import { Stage, type Cam, type Lens, type V3 } from '../three/Stage';
 import { Sky } from '../three/env';
@@ -33,6 +35,8 @@ const IVO_STEPS: V3 = (() => {
   return [s[0] + 0.1, 0.3, s[2]];
 })();
 const TALLY_EDGE: V3 = [-4.22, 0, 1.52];
+// Sat on the floor against the back wall at Davin's left, shoulder to shoulder with him.
+const TALLY_WALL: V3 = [DAVIN[0] + 0.46, 0, DAVIN[2] + 0.03];
 // Beside her and half a step back, both looking out over the yard (v1 had him over her shoulder, and
 // on a phone his face was a blur behind hers).
 const HOLLIS: V3 = [TALLY_EDGE[0] - 0.3, 0, TALLY_EDGE[2] + 0.34];
@@ -99,6 +103,13 @@ const VIEWS: Record<string, View> = {
     cam: { pos: [DAVIN[0] + 0.4, 0.85, DAVIN[2] + 2.73], look: [DAVIN[0] + 0.3, 0.6, DAVIN[2] + 0.13], fov: 36 },
     lens: { focus: [DAVIN[0] + 0.28, 0.6, DAVIN[2] + 0.13], range: 1.0, bokeh: 3, bloom: 0.7, vignette: 0.7 },
     who: ['merle', 'davin'],
+  },
+  // At their height and square to the wall: the two District 5 kids side by side, both faces to us.
+  davin: {
+    cam: { pos: [DAVIN[0] + 0.23, 0.98, DAVIN[2] + 2.6], look: [DAVIN[0] + 0.23, 0.8, DAVIN[2] + 0.1], fov: 36 },
+    to: { pos: [DAVIN[0] + 0.23, 0.96, DAVIN[2] + 2.36], look: [DAVIN[0] + 0.23, 0.8, DAVIN[2] + 0.1], fov: 35 },
+    lens: { focus: [DAVIN[0] + 0.23, 0.85, DAVIN[2] + 0.12], range: 1.0, bokeh: 3, bloom: 0.7, vignette: 0.7 },
+    who: ['tally', 'davin'],
   },
   // Low, from across the corner: she is small in it, the two walls rising over her.
   corner: {
@@ -212,6 +223,26 @@ const EXTRAS: Extra[] = (() => {
   });
 })();
 
+/** Red chalk snapped across the top of Tor's block, and the puff of chalk the cord throws up. */
+const ChalkLine: React.FC<{ since: number }> = ({ since }) => {
+  const b = BLOCKS.b1;
+  const puff = Math.max(0, 1 - since / 0.6);
+  return (
+    <group position={[b.at[0], b.size[1], b.at[2] + 0.12]}>
+      <mesh position={[0, 0.0009, 0]}>
+        <boxGeometry args={[b.size[0] * 0.985, 0.0016, 0.007]} />
+        <meshStandardMaterial color="#B2452F" roughness={0.95} emissive="#5A1A10" emissiveIntensity={0.25} />
+      </mesh>
+      {puff > 0 ? (
+        <mesh position={[0, 0.012 + (1 - puff) * 0.05, 0]}>
+          <boxGeometry args={[b.size[0] * 0.95, 0.03 + (1 - puff) * 0.05, 0.02 + (1 - puff) * 0.05]} />
+          <meshBasicMaterial color="#C98A72" transparent opacity={0.32 * puff} depthWrite={false} />
+        </mesh>
+      ) : null}
+    </group>
+  );
+};
+
 export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }> = ({ ctx, width, height }) => {
   const { shot, t, dur, frame: f } = ctx;
   const viewKey = setting<string>(shot, 'view', 'high');
@@ -222,12 +253,16 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
   const keys = shot.act ?? {};
   // Cue times may be keyed to a line ('l05.end+0.15'): read them the way the mixer does.
   const cues = (shot.cues ?? []).map((c) => atIn(c.at, ctx.lines, dur));
+  // Tor's chalk line: when it is snapped across his block (below 0: snapped before the shot).
+  const chalkRaw = setting<string | number | null>(shot, 'chalkAt', null);
+  const chalkAt = chalkRaw === null ? null : typeof chalkRaw === 'number' && chalkRaw < 0 ? -1 : atIn(chalkRaw, ctx.lines, dur);
 
   // ---------------------------------------------------------------- the cast, by day and by night
   const actors: Record<string, { who: string; a: Actor; extra?: Partial<FigureProps> }> = {};
   if (!night) {
     // Tor kneels, his ear tipped to the stone. One knuckle knocks, then he listens.
-    const knock = pulses(t, cues.length ? [cues[0] + 0.02] : [0.15], 0.06);
+    // His knuckle on the stone, and the same hand plucking the chalk line.
+    const knock = pulses(t, [...(cues.length ? [cues[0] + 0.02] : [0.15]), ...(chalkAt !== null && chalkAt >= 0 ? [chalkAt] : [])], 0.06);
     actors.tor = {
       who: 'tor-ashlar',
       a: actAs(
@@ -253,7 +288,33 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
       ),
     };
     actors.tally =
-      viewKey === 'hollis'
+      viewKey === 'davin'
+        ? {
+            // On the floor at Davin's left, knees up, turned a little to him.
+            who: 'tally-brenn',
+            a: actAs(
+              'tally-brenn',
+              {
+                mark: TALLY_WALL,
+                facing: -0.12,
+                breath: 1.0,
+                free: ['armL', 'armR', 'legL', 'legR', 'lean', 'head'],
+                pose: {
+                  lean: -0.04,
+                  head: { pitch: 0.12, yaw: -0.35 },
+                  legL: { fwd: 1.5, out: 0.14, bend: 1.7 },
+                  legR: { fwd: 1.5, out: 0.12, bend: 1.75 },
+                  armL: { fwd: 0.95, out: 0.12, bend: 1.2, twist: 0.6 },
+                  armR: { fwd: 0.95, out: 0.12, bend: 1.25, twist: 0.6 },
+                  brows: { inner: 0.3, lift: 0.15 },
+                },
+                hold: {},
+              },
+              keys.tally,
+              ctx,
+            ),
+          }
+        : viewKey === 'hollis'
         ? {
             who: 'tally-brenn',
             a: actAs(
@@ -353,8 +414,12 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
     };
     // Davin against the back wall, shaking until Merle's two clicks; then still.
     const clickTimes = cues.filter((_, i) => (shot.cues ?? [])[i]?.sound === 'click');
-    const settle = clickTimes.length ? Math.min(1, Math.max(0, (t - clickTimes[clickTimes.length - 1]) / 0.8)) : 0;
-    const shake = (1 - settle) * (viewKey === 'merle' ? 1 : 0.4);
+    // He stills after Merle's two clicks, or from the shot's settleAt (File 002: Tally's words).
+    const settleRaw = setting<string | number | null>(shot, 'settleAt', null);
+    const settleFrom = settleRaw !== null ? atIn(settleRaw, ctx.lines, dur) : clickTimes.length ? clickTimes[clickTimes.length - 1] : null;
+    const settle = settleFrom !== null ? Math.min(1, Math.max(0, (t - settleFrom) / 0.8)) : 0;
+    const withTally = viewKey === 'davin';
+    const shake = (1 - settle) * (viewKey === 'merle' || withTally ? 1 : 0.4);
     const tremor = Math.sin(f * 2.7) * 0.5 + Math.sin(f * 4.3 + 1) * 0.5;
     actors.davin = {
       who: 'davin-strake',
@@ -367,7 +432,7 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
           free: ['armL', 'armR', 'legL', 'legR', 'lean', 'head'],
           pose: {
             lean: -0.05,
-            head: { pitch: 0.35 - settle * 0.15, roll: tremor * 0.03 * shake, yaw: -0.25 * settle },
+            head: { pitch: 0.35 - settle * 0.15, roll: tremor * 0.03 * shake, yaw: (withTally ? 0.32 : -0.25) * settle },
             shoulders: { raise: 0.012 * (1 - settle) + tremor * 0.002 * shake, fwd: 0.012 },
             legL: { fwd: 1.6, out: 0.12, bend: 1.9 },
             legR: { fwd: 1.6, out: 0.1, bend: 1.95 },
@@ -528,7 +593,7 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
                 armR: restTR,
                 brows: after ? { inner: 0.3, lift: 0.25 } : { inner: 0.2 },
               },
-          hold: {},
+          hold: setting<boolean>(shot, 'keyInHand', false) ? { R: 'key' } : {},
         },
         keys.tally,
         ctx,
@@ -571,10 +636,16 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
 
   const kit = (who: string) => {
     const k = kitFor(ctx, who);
+    let { without, plus } = k;
     // The knot is tied during the close-up: it is on her wrist from the moment he pulls it tight.
     const tiedAt = setting<number | null>(shot, 'tiedAt', null);
-    if (who === 'tally-brenn' && tiedAt !== null && t < tiedAt) return { without: [...k.without, 'knot-left'], plus: k.plus.filter((x) => x !== 'knot-left') };
-    return k;
+    if (who === 'tally-brenn' && tiedAt !== null && t < tiedAt) {
+      without = [...without, 'knot-left'];
+      plus = plus.filter((x) => x !== 'knot-left');
+    }
+    // Her father's key in her fingers, so not on its cord at her chest as well.
+    if (who === 'tally-brenn' && setting<boolean>(shot, 'keyInHand', false)) without = [...without, 'key'];
+    return { without, plus };
   };
   const fig = (slot: string, extra: Partial<FigureProps> = {}) => {
     const c = actors[slot];
@@ -625,6 +696,7 @@ export const YardScene: React.FC<{ ctx: ShotCtx; width: number; height: number }
       {/* A lens further back than the front wall's inner face (4.6 m) flies that wall. */}
       <Yard mirror={shown.includes('cameo') && viewKey === 'pillar' ? fig('cameo') : null} flyFront={cam.pos[2] > YARD.halfZ - 0.45} />
       {shown.map((s) => fig(s))}
+      {!night && chalkAt !== null && t >= chalkAt ? <ChalkLine since={chalkAt < 0 ? Infinity : t - chalkAt} /> : null}
       {view.extras && !night ? <Crowd people={EXTRAS} glow={0.1} seed={23} faces={{ from: cam.pos, range: 7 }} /> : null}
       <Motes box={[-6, 0.3, -4.5, 6, 5.5, 4.5]} count={night ? 90 : 220} frame={f} seed={night ? 52 : 51} size={0.012} opacity={night ? 0.35 : 0.5} fall={0.0003} color={night ? '#B9C6DA' : '#EAE3D2'} />
     </Stage>

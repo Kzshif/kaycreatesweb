@@ -453,6 +453,23 @@ def thread():
     return norm(reverb(draw + snap, 0.4, 0.1, 192, 6000))
 
 
+def chalk_snap():
+    """A stonecutter's chalk line snapped on a cut block: the cord drawn taut, let go so it slaps the
+    face, a low thump in the stone and a puff of chalk dust after."""
+    r = rng(201)
+    n = int(0.9 * SR)
+    k = np.arange(n) / SR
+    creak = filt(r.standard_normal(n), "band", [900, 3200], 2) * np.clip(k / 0.1, 0, 1) * (k < 0.1) * 0.12
+    s = k - 0.11
+    on = s > 0
+    sp = np.maximum(s, 0)
+    slap = filt(r.standard_normal(n), "band", [400, 5200], 2) * np.exp(-sp / 0.004) * on
+    thump = np.sin(2 * np.pi * 110 * s) * np.exp(-sp / 0.025) * on * 0.8
+    twang = np.sin(2 * np.pi * 330 * s) * np.exp(-sp / 0.06) * on * 0.12
+    dust = filt(r.standard_normal(n), "high", 2500, 2) * np.exp(-np.maximum(s - 0.01, 0) / 0.18) * on * 0.08
+    return norm(reverb(creak + slap + thump + twang + dust, 1.1, 0.2, 202, 5000))
+
+
 def hum_m():
     """A young man humming low over his work, hardly aware of it."""
     t = t_(2.4)
@@ -958,6 +975,7 @@ LIBRARY = {
     "whistle2": (whistle2, "Two soft whistled notes, falling, and their echo."),
     "stylus": (stylus, "A silver stylus clicked once."),
     "thread": (thread, "A thread drawn through fingers, pulled tight."),
+    "chalk-snap": (chalk_snap, "A chalk line snapped on cut stone: the cord let go, a puff of dust."),
     "hum-m": (hum_m, "A young man humming low over his work."),
     "amb-yard": (amb_yard, "Ambience: a stone pit by day, air through a grating, water dripping. Loops."),
     "amb-yard-night": (amb_yard_night, "Ambience: the stone pit at night, a drip, traffic far above. Loops."),

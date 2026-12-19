@@ -803,6 +803,18 @@ const HeldProp: React.FC<{ what: Held; at: V; H: number; r: number; mats: Mats; 
         </>
       );
     }
+    case 'reel': {
+      // A stonecutter's chalk-line reel: a small brass drum in the palm, a hand's length of chalked cord
+      // (the figure's accent: Tor's red chalk) hanging from it and swinging a little.
+      const drum: V = [at[0], at[1] - r * 0.3, at[2] + r * 0.6];
+      const end: V = [drum[0] + Math.sin(swing) * H * 0.02, drum[1] - H * 0.055, drum[2] + H * 0.004];
+      return (
+        <>
+          <mesh geometry={CYL} material={mats.brass} position={drum} rotation={[0, 0, Math.PI / 2]} scale={[H * 0.021, H * 0.013, H * 0.021]} castShadow />
+          <Strand pts={[[drum[0], drum[1] - H * 0.014, drum[2]], [drum[0] + H * 0.003, drum[1] - H * 0.032, drum[2] + H * 0.002], end]} r={r * 0.16} mat={mats.accent} seg={8} shadow={false} />
+        </>
+      );
+    }
     default:
       return null;
   }
@@ -856,7 +868,7 @@ const HAIR_CLEARS: Partial<Record<HairKind, number>> = { 'fringe-flick': 0.6, sw
 const TUFTS = new Set<string>(['cowlick', 'straw', 'spikes3', 'crest', 'topknot', 'loop']);
 
 /** Props a hand can hold. */
-export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus' | 'blade' | 'whet';
+export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus' | 'blade' | 'whet' | 'reel';
 
 export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0, pose, glow = 0.14, breath = 1, cord, shadows = true, without, plus, hold, holdYaw, brass, free, line = 1 }) => {
   const frame = useCurrentFrame();
