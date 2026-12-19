@@ -3,7 +3,7 @@
 // floodlight by the line sweeps the car and the window bars wheel across the faces.
 //
 // Slots: tally (the window seat facing back down the line), davin (the window seat opposite her),
-// hollis (standing in the aisle at the end of the table by default).
+// hollis (standing in the aisle by the empty seat beside Davin, by default).
 // Settings: hollis = 'aisle' | 'seat' (the aisle seat beside Davin, across from Tally) | 'door' | 'off';
 // keeper = 'on' | 'off' (a Peacekeeper at attention by the far door); s0 = where along the line the
 // car is at the Short's first frame, metres (the reservoir lies beside the line while s < 0); speed, m/s.
@@ -107,8 +107,8 @@ export const TrainScene: React.FC<{ ctx: ShotCtx; width: number; height: number 
       : hollisMode === 'door'
         ? { mark: SPOTS.door.at, facing: SPOTS.door.facing, breath: 0.9, pose: { side: -0.05, head: { pitch: 0.08 }, brows: { lift: -0.1, asym: 0.25 } }, hold: {} }
         : {
-            mark: [-1.5, 0, 0.28],
-            facing: Math.PI / 2 + 0.55,
+            mark: [0.58, 0, 0.12],
+            facing: Math.PI + 0.5,
             breath: 0.9,
             free: ['armR'],
             pose: { lean: 0.05, head: { pitch: 0.22, yaw: 0.1 }, armR: { fwd: 0.45, out: 0.1, bend: 0.25 }, brows: { inner: 0.05, lift: -0.12, asym: 0.25 } },
@@ -122,12 +122,12 @@ export const TrainScene: React.FC<{ ctx: ShotCtx; width: number; height: number 
   const lamps = CAR.pendants.filter((x) => x > -5);
 
   return (
-    <Stage width={width} height={height} background="#10131A" fog={{ color: '#1B202A', density: 0.0045 }} exposure={1.02} cam={cam} lens={lens} air={{ kind: 'dust', density: 1.1, opacity: 0.32, seed: 61, beams }}>
-      <Sky horizon="#3A4150" zenith="#0C0F16" ground="#08090B" glow="#C8925F" glowDir={[0.35, 0.04, -1]} glowSize={0.3} env={0.32} />
+    <Stage width={width} height={height} background="#10131A" fog={{ color: '#1B202A', density: 0.0045 }} exposure={1.12} cam={cam} lens={lens} air={{ kind: 'dust', density: 1.1, opacity: 0.32, seed: 61, beams }}>
+      <Sky horizon="#3A4150" zenith="#0C0F16" ground="#08090B" glow="#C8925F" glowDir={[0.35, 0.04, -1]} glowSize={0.3} env={0.5} />
       {/* The leads' pendant: the one light that throws the figures' shadows onto the cloth. */}
       <AimedSpot
         position={[0, CAR.roof - 0.5, CAR.pendantZ]}
-        intensity={7}
+        intensity={14}
         distance={7}
         decay={2}
         angle={1.05}
@@ -139,10 +139,10 @@ export const TrainScene: React.FC<{ ctx: ShotCtx; width: number; height: number 
         aim={[0, 0, -0.75]}
       />
       {lamps.map((x) => (
-        <pointLight key={x} position={[x, CAR.roof - 0.52, CAR.pendantZ]} intensity={x === 0 ? 0.6 : 1.4} distance={4.5} decay={2} color="#EFD2A0" />
+        <pointLight key={x} position={[x, CAR.roof - 0.52, CAR.pendantZ]} intensity={x === 0 ? 1.4 : 3.2} distance={4.5} decay={2} color="#EFD2A0" />
       ))}
       {/* The table lamp: warm, low, under the faces. */}
-      <pointLight position={CAR.lamp} intensity={1.5} distance={3} decay={2} color="#F5D59C" />
+      <pointLight position={CAR.lamp} intensity={1.1} distance={2.6} decay={2} color="#F5D59C" />
       {/* The nearest floodlight by the line, sweeping through the windows as it passes. */}
       <AimedSpot
         position={floodAt}

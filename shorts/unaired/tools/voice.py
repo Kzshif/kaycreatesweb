@@ -52,7 +52,7 @@ from voices import KOKORO, casting, style_for  # noqa: E402
 SR = 48000
 KSR = 24000  # Kokoro's own rate
 # Bump ENGINE when the performance or the polish changes, so every line is made again.
-ENGINE = "perform-2"
+ENGINE = "perform-4"
 # After the voice is made (48 kHz): rumble out, a little chest at 210 Hz, the vocoder's glassy band near
 # 3.3 kHz and the hiss above 7.5 kHz eased, its buzz above 11 kHz rolled off, syllable peaks evened by a
 # slow, light compressor. The de-esser runs after this chain (deess).
@@ -67,7 +67,7 @@ POLISH_CHAIN = [
 SQUEEZE = "acompressor=threshold=0.05:ratio=3.5:attack=5:release=120:knee=3"
 ACTIVE_RMS_DB = -20.0  # every line levelled to this over its voiced samples, then its delivery's level
 # Pauses after each mark, seconds, before a delivery scales them; each varies by +-15% per take.
-PAUSE = {",": 0.2, ";": 0.3, ":": 0.3, "—": 0.32, ".": 0.44, "!": 0.38, "?": 0.46, "…": 0.6}
+PAUSE = {",": 0.15, ";": 0.24, ":": 0.24, "—": 0.26, ".": 0.32, "!": 0.3, "?": 0.36, "…": 0.5}
 # A breath before a line that follows a pause, seconds (the inhale and the beat after it), and its
 # level against the voice. The narrator is close to the microphone, the characters are in a room.
 BREATH_BEFORE = {"narrator": (0.16, -25.0)}
@@ -80,19 +80,19 @@ BREATH_GAP = 0.3  # a line gets its breath when at least this much silence comes
 # Hz, depth) of a shaking voice; drive: strain; punct: the mark every sentence is spoken with; eq:
 # ffmpeg filters after the polish; squeeze: harder compression; exhale: a breath out after the words.
 DELIVERY = {
-    "whisper": {"pace": 0.94, "level": -6.0, "pauses": 1.15, "breath": (0.3, -20.0), "air": 0.8,
+    "whisper": {"pace": 0.97, "level": -6.0, "pauses": 1.15, "breath": (0.3, -20.0), "air": 0.8,
                 "eq": ["highpass=f=240:p=2", "equalizer=f=4200:t=q:w=1.2:g=2"]},
-    "soft": {"pace": 0.96, "level": -3.0, "pauses": 1.1, "breath": (0.26, -22.0), "air": 0.25, "eq": ["treble=g=-1:f=6000"]},
-    "warm": {"pace": 0.95, "level": -1.0, "pauses": 1.12, "breath": (0.26, -24.0),
+    "soft": {"pace": 1.0, "level": -3.0, "pauses": 1.1, "breath": (0.26, -22.0), "air": 0.25, "eq": ["treble=g=-1:f=6000"]},
+    "warm": {"pace": 0.99, "level": -1.0, "pauses": 1.12, "breath": (0.26, -24.0),
              "eq": ["equalizer=f=240:t=q:w=1.0:g=2.2", "treble=g=-1.5:f=5000"]},
     "tight": {"pace": 1.04, "level": -1.5, "pauses": 0.75, "breath": (0.16, -21.0), "squeeze": True,
               "eq": ["highpass=f=120:p=2", "equalizer=f=1800:t=q:w=1.2:g=2"]},
-    "breaking": {"pace": 0.9, "level": -2.5, "pauses": 1.4, "breath": (0.4, -17.0), "air": 0.18,
+    "breaking": {"pace": 0.93, "level": -2.5, "pauses": 1.4, "breath": (0.4, -17.0), "air": 0.18,
                  "tremor": (26, 5.6, 0.12), "exhale": True},
     "shout": {"pace": 1.03, "level": 4.0, "pauses": 0.85, "breath": (0.3, -18.0), "drive": 2.4, "punct": "!",
               "eq": ["highpass=f=130:p=2", "equalizer=f=2600:t=q:w=1.0:g=3"]},
     "urgent": {"pace": 1.08, "level": 0.0, "pauses": 0.7, "breath": (0.18, -21.0)},
-    "flat": {"pace": 0.94, "level": -2.0, "pauses": 1.1, "breath": (0.2, -26.0), "punct": "."},
+    "flat": {"pace": 0.98, "level": -2.0, "pauses": 1.1, "breath": (0.2, -26.0), "punct": "."},
     "pa": {"pace": 0.93, "level": 0.0, "pauses": 1.25, "breath": (0.18, -30.0), "squeeze": True,
            "eq": ["highpass=f=140:p=2", "equalizer=f=2200:t=q:w=1.0:g=2"]},
 }
