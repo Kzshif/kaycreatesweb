@@ -11,6 +11,13 @@
 // is seen side-on and whole; nobody stands in front of anybody; Ivo greets her as someone he knows (he
 // tied the knot on her wrist in File 2).
 //
+// v5: the cannons land on people. The first is Davin, her district partner, thirteen; back on her she
+// says what she told him on the train about his father's coat ("Four rolls."). Then, closer, the
+// narrator gives her own words from File 1 back ("When it gets loud, count to sixty") and she counts
+// under her breath: not the cannons, her breathing; Tor's "Count later. Climb." cuts across it. Tor
+// stops on the ledge because he heard the stone go ("Cracked.", his word from File 2); his hand closes
+// on the wrist with Ivo's knot; and Ivo, finding her, says "Still with us, then?".
+//
 // Camera language for this file: a crane down into the bowl; hand-held on the drop; one underwater
 // beat, green-black; then stillness on the ledge. Different from File 002 (slow, composed) and from
 // File 003 (static surveillance).
@@ -224,12 +231,15 @@ export const F004: Script = {
     {
       id: 's10',
       scene: 'quarry',
-      what: 'Tor Ashlar on the second ledge with a crate under his arm, walking. He stops. His head turns to the water.',
+      what: 'Tor Ashlar on the second ledge with a crate under his arm, walking. He stops. His head turns to the water. He heard the stone go.',
       camera: 'Long lens, low, as he comes toward us; it holds as he stops.',
       sound: 'His steps. Thrashing in the water, off.',
       lead: 0.12,
       hold: 0.3,
-      lines: [{ id: 'l09', who: 'narrator', text: 'Tor Ashlar, the Capitol’s favourite, had his crate.', note: 'Plain, a fact with a weight on it.' }],
+      lines: [
+        { id: 'l09', who: 'narrator', text: 'Tor Ashlar, the Capitol’s favourite, had his crate.', note: 'Plain, a fact with a weight on it.' },
+        { id: 'l34', who: 'tor-ashlar', text: 'Cracked.', after: 0.3, delivery: 'flat', note: 'To himself, turned to the water: he heard the stone go. His word from File 2.' },
+      ],
       cues: [...steps(strikes(6.6, 0, 0.1, 0.95), -13), { at: 1.05, sound: 'splash', gain: -20, pan: -0.5 }],
       overlays: [{ at: 0.15, kind: 'tag', who: 'tor-ashlar', text: 'TOR ASHLAR', sub: '18 · DISTRICT 2', until: 'end' }],
       // The view's lens tipped up a touch: his head comes down to a third of the way, under his name tag
@@ -280,32 +290,65 @@ export const F004: Script = {
     {
       id: 's13',
       scene: 'quarry',
-      what: 'On the ledge, on hands and knees, she coughs up the quarry. Tor stands at the lip beside her. Then the cannons, now the scramble is over. On each one the file stops on the one who died: their face in a circle, district, name, age. Back on her each time, she counts.',
+      what: 'On the ledge, on hands and knees, she coughs up the quarry. Tor stands at the lip beside her. Then the cannons, now the scramble is over. The first is Davin, her district partner, thirteen: his face in a circle. Back on her, she says what she told him on the train. Two more cannons, two more faces.',
       camera: 'Three-quarter, low, from along the ledge: Tally in front of us on the left, Tor at the lip on the right, the water beyond. A very slow push in. Cut away to each card on its cannon.',
       sound: 'Coughing, a ragged breath. Water running off stone. The cannons, one by one, each on a card.',
       lead: 2.4,
-      hold: 0.4,
+      // Room after her line for two more cannons, then a beat back on her.
+      hold: 3.9,
       lines: [
-        { id: 'l12', who: 'tally-brenn', text: 'One.', gain: -3, note: 'Hoarse and wet, but precise. A number, not a feeling.' },
-        { id: 'l13', who: 'tally-brenn', text: 'Two.', gain: -3, after: 2.0 },
-        { id: 'l14', who: 'tally-brenn', text: 'Three.', gain: -3, after: 2.0 },
+        { id: 'l12', who: 'tally-brenn', text: 'Four rolls.', delivery: 'breaking', gain: -3, note: "Barely voiced. What she told Davin about his father's coat on the train: that he had time to grow into it." },
       ],
       cues: [
         { at: 0.2, sound: 'cough', gain: -6 },
         { at: 'l12-1.95', sound: 'cannon', gain: -6 },
-        { at: 'l13-1.95', sound: 'cannon', gain: -7 },
-        { at: 'l14-1.95', sound: 'cannon', gain: -7 },
+        { at: 'l12.end+0.55', sound: 'cannon', gain: -7 },
+        { at: 'l12.end+2.15', sound: 'cannon', gain: -7 },
       ],
       overlays: [
-        // In cannon order. Davin is the boy from her own district.
+        // In cannon order. Davin, her district partner, goes first.
         { at: 'l12-1.95', until: 'l12-0.35', kind: 'fallen', who: 'davin', text: '23RD HUNGER GAMES · DAY 1', remain: 23 },
-        { at: 'l13-1.95', until: 'l13-0.35', kind: 'fallen', who: 'fenn', text: '23RD HUNGER GAMES · DAY 1', remain: 22 },
-        { at: 'l14-1.95', until: 'l14-0.35', kind: 'fallen', who: 'hob', text: '23RD HUNGER GAMES · DAY 1', remain: 21 },
+        { at: 'l12.end+0.55', until: 'l12.end+1.95', kind: 'fallen', who: 'fenn', text: '23RD HUNGER GAMES · DAY 1', remain: 22 },
+        { at: 'l12.end+2.15', until: 'l12.end+3.55', kind: 'fallen', who: 'hob', text: '23RD HUNGER GAMES · DAY 1', remain: 21 },
       ],
       set: { view: 'ledge', captionY: 1480 },
     },
     {
       id: 's14',
+      // Closer: the count she gave her sister, given back to her.
+      scene: 'quarry',
+      what: 'Close and low on her, head down over the wet stone, Tor at the lip behind her. She starts to count under her breath, the way she told her sister to.',
+      camera: 'Close and low in front of her, a slow push in.',
+      sound: 'Water running off stone. Her breathing. Her count, under her breath.',
+      lead: 0.3,
+      hold: 0.35,
+      lines: [
+        { id: 'l13', who: 'narrator', text: 'When it gets loud, count to sixty. She’d told her sister that.', note: 'Quiet. Her own words from File 1, given back to her.' },
+        { id: 'l14', who: 'tally-brenn', text: 'One. Two. Three. Four.', after: 0.35, delivery: 'whisper', note: 'Under her breath, steadying. Not the cannons: her breathing.' },
+      ],
+      cam: {
+        from: { pos: [22.62, -3.1, 45.9], look: [22.27, -3.18, 44.5], fov: 46 },
+        to: { pos: [22.6, -3.11, 45.78], look: [22.27, -3.18, 44.5], fov: 44 },
+      },
+      lens: { from: { focus: [22.27, -3.15, 44.55], range: 0.8, bokeh: 2.6, bloom: 0.55, vignette: 0.72 } },
+      set: { view: 'ledge', coughs: 'none' },
+      // Her head comes up off the stone as she starts to count (a face bowed to the ground from this low
+      // camera shows only its brows, and they read as shut eyes); a small dip on each number.
+      act: {
+        tally: [
+          // Brows set outright, the sad way up (inner ends high, outer low): tipped toward the camera a
+          // worried brow otherwise slants into a scowl.
+          { at: 0, pose: { head: { pitch: -0.7 }, brows: { inner: 1.0, outer: -0.25, lift: 0.15, furrow: 0 } } },
+          { at: 'l13+1.2', over: 1.0, pose: { head: { pitch: -0.85 } } },
+          { at: 'l14', over: 0.25, pose: { head: { pitch: -0.76 } } },
+          { at: 'l14+0.9', over: 0.25, pose: { head: { pitch: -0.82 } } },
+          { at: 'l14+1.9', over: 0.25, pose: { head: { pitch: -0.74 } } },
+          { at: 'l14+2.9', over: 0.3, pose: { head: { pitch: -0.8 } } },
+        ],
+      },
+    },
+    {
+      id: 's15',
       // He turns away; she stays down.
       scene: 'quarry',
       what: 'The reverse, from her eyes: up at Tor against the fog. He does not help her up. He says it down to her, turns, and goes along the ledge. Another cannon.',
@@ -313,29 +356,29 @@ export const F004: Script = {
       sound: 'His voice, low. A fourth cannon, further off. His steps going.',
       lead: 0.15,
       hold: 1.1,
-      lines: [{ id: 'l15', who: 'tor-ashlar', text: 'Count later. Climb.', note: 'Flat and certain, already turning away. Not unkind.' }],
+      lines: [{ id: 'l15', who: 'tor-ashlar', text: 'Count later. Climb.', delivery: 'flat', note: 'Flat and certain, already turning away. Not unkind.' }],
       cues: [{ at: 'l15.end+0.25', sound: 'cannon', gain: -11 }, ...steps([2.03, 2.5], -15)],
       set: { view: 'over', torGoes: 'l15.end+0.1' },
     },
     {
-      id: 's15',
+      id: 's16',
       scene: 'quarry',
       enter: { kind: 'whip', dir: -1 },
       what: 'On the rim, the fog behind. A violet scarf comes toward her through it: Ivo Sett, out of breath. Hands on his knees. He straightens up and grins at her.',
       camera: 'Side-on to the two of them, both turned a little to us: him coming in from the left, her on the right.',
       sound: 'His feet on stone, quick. Breathing hard.',
-      dur: 4.4,
       lead: 0.2,
-      hold: 0.4,
+      hold: 0.5,
       lines: [
         { id: 'l33', who: 'narrator', text: 'Her ally Ivo had been searching for her.', note: 'Warm, a little relieved: for anyone who missed File 2.' },
-        { id: 'l16', who: 'ivo-sett', text: "There you are. You're soaked. Come on.", after: 0.3, note: 'Out of breath, quick and warm: he has been looking for her.' },
+        { id: 'l16', who: 'ivo-sett', text: 'There you are.', after: 0.3, delivery: 'urgent', note: 'Out of breath, relieved: he has been looking for her.' },
+        { id: 'l35', who: 'ivo-sett', text: 'Still with us, then?', after: 0.35, delivery: 'warm', note: 'A grin. The knot on her wrist is still there; so is she. His words from File 2 ("Means you\'re with us").' },
       ],
       cues: steps(strikes(7.4, 0, 0, 1.4), -14),
       set: { view: 'ivo' },
     },
     {
-      id: 's16',
+      id: 's17',
       scene: 'end',
       enter: { kind: 'redact' },
       what: 'The file card again, stamped. The question, then where the file continues.',

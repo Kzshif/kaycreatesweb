@@ -667,8 +667,10 @@ export const QuarryScene: React.FC<{ ctx: ShotCtx; width: number; height: number
     // On hands and knees, coughing up the quarry. Then the cannons, now the scramble is over: she
     // flinches at each one and counts. Tor stands over her by the lip; after his line he goes along T2.
     // 'over' is the reverse: low, from her, up at him.
+    // set.coughs 'none': past the coughing (the close shot of her count), so no fits without a sound.
     const coughAt = cueAt('cough');
-    const c = pulses(t, coughAt.length ? coughAt.slice(0, 3) : viewKey === 'ledge' ? [0.3, 0.75, 1.15] : [], 0.09);
+    const fits = setting<string>(shot, 'coughs', 'auto') === 'none' ? [] : viewKey === 'ledge' ? [0.3, 0.75, 1.15] : [];
+    const c = pulses(t, coughAt.length ? coughAt.slice(0, 3) : fits, 0.09);
     const booms = cueAt('cannon');
     const hit = pulses(t, booms, 0.14);
     const counting = viewKey === 'over' ? 1 : booms.length ? smooth(booms[0] - 0.05, booms[0] + 0.35, t) : smooth(1.6, 2.0, t);

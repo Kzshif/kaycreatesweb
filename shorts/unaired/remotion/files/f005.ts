@@ -17,6 +17,12 @@
 // night-one count ends on Ivo's face as the fog goes dark; the feed is cut as they go into the tunnel.
 // Pacing: 90 s at most, so Ivo's "You count everything?" is held back for a later file, and the
 // pack's line is cut to the stakes ("They were hunting.").
+// v5: her lines were mostly numbers; now the count means something. She counts the first face aloud
+// and the second on her fingers; on Davin's face she does not say the number, she says his name; to
+// Ivo's "You knew him?" she gives what she told Davin on the train ("Four rolls. You've got time."):
+// "I told him he had time." The rest go by over Ivo in silence but for the face tone and her fingers.
+// On night two Tor sees her count and says so; she answers "Somebody should." (The beat held back from
+// Ivo above is Tor's now.)
 import type { At, Script } from './types';
 
 const steps = (times: At[], gain: number, sound = 'step-stone', pan = 0) => times.map((at, i) => ({ at, sound, gain: gain - (i % 2) * 1.5, pan: pan + (i % 2 ? 0.08 : -0.08) }));
@@ -85,16 +91,17 @@ export const F005: Script = {
       enter: { kind: 'redact' },
       what: 'Night on the rim. Tally and Ivo sit side by side at the edge, small, from behind. The moment we arrive, the fog over the black bowl lights up with a face: a boy, District 3 blue, and Tally counts it. Then a girl, District 4 green. Her two fingers tap her knee on each.',
       camera: 'Low behind them, wide, looking up at the fog; a slow push in toward them.',
-      sound: 'A breath of wind. Water lapping far below. The face tone as each face strikes. Her count, quiet.',
+      sound: 'A breath of wind. Water lapping far below. The face tone as each face strikes. Her count: the first aloud, quiet; the second on her fingers.',
       // Tell, then show: the narrator says what the sky does, and the first face strikes as the line ends.
       lead: 0.25,
       lines: [
         { id: 'l30', who: 'narrator', text: 'Every night, the Capitol shows the faces of the dead.', note: 'Even and plain: the rule, for anyone new.' },
-        { id: 'l02', who: 'tally-brenn', text: 'One.', gain: -5, after: 0.6, note: 'Quiet and exact, on the first face. A number, not a feeling.' },
+        { id: 'l02', who: 'tally-brenn', text: 'One.', gain: -5, after: 0.6, delivery: 'soft', note: 'Quiet and exact, on the first face. A number, not a feeling.' },
         { id: 'l03', who: 'narrator', text: 'Eight died on day one. One was from Tally’s district.', after: 0.6, note: 'Even, under the first face. The second sentence lands on her name.' },
-        { id: 'l04', who: 'tally-brenn', text: 'Two.', gain: -5, after: 0.65 },
       ],
-      cues: [...counted('l02'), ...counted('l04', -11)],
+      // The second face she counts on her fingers alone.
+      hold: 1.45,
+      cues: [...counted('l02'), { at: 'l03.end+0.1', sound: 'face', gain: -11 }, { at: 'l03.end+0.69', sound: 'tap', gain: -27 }],
       // The view's creep, made a push you can feel: about a metre closer and a touch tighter. Tipped
       // down 4-5 degrees from the view so the two of them sit above the bottom fifth (the player's
       // title and buttons), with the faces still high in the fog.
@@ -105,13 +112,13 @@ export const F005: Script = {
     {
       id: 's03',
       scene: 'night',
-      what: 'Over Tally’s shoulder, up at the fog. The third face fills it, District 5 yellow: Davin, thirteen. Her own district. She says the number, and her fingers do not tap. Her head comes down a little.',
+      what: 'Over Tally’s shoulder, up at the fog. The third face fills it, District 5 yellow: Davin, thirteen. Her own district. She does not say the number; she says his name, and her fingers do not tap. Her head comes down a little.',
       camera: 'Over her right shoulder, low, looking up; very slow.',
       sound: 'The face tone. Her voice, smaller. Wind.',
       dur: 3.0,
       lead: 0.8,
       hold: 0.6,
-      lines: [{ id: 'l05', who: 'tally-brenn', text: 'Three.', gain: -7, speed: 0.94, note: 'The same count, but it catches. She keeps it level.' }],
+      lines: [{ id: 'l05', who: 'tally-brenn', text: 'Davin.', gain: -7, speed: 0.94, delivery: 'soft', note: 'Not the number: his name. The count catches on him. She keeps it level.' }],
       cues: counted('l05', -8, false),
       set: { view: 'sky', faces: ['davin'], stillAt: 'l05.end+0.1', recordY: 300 },
     },
@@ -124,8 +131,8 @@ export const F005: Script = {
       lead: 0.5,
       hold: 0.5,
       lines: [
-        { id: 'l06', who: 'ivo-sett', text: 'You knew him?', gain: -3, note: 'Gently. He has just understood.' },
-        { id: 'l07', who: 'tally-brenn', text: 'He read meters. With his dad.', gain: -4, after: 0.45, note: 'A fact, filed. That is how she grieves.' },
+        { id: 'l06', who: 'ivo-sett', text: 'You knew him?', gain: -3, delivery: 'soft', note: 'Gently. He has just understood.' },
+        { id: 'l07', who: 'tally-brenn', text: 'I told him he had time.', gain: -4, after: 0.5, delivery: 'breaking', note: 'Rolling his father’s sleeves on the train she told him "Four rolls. You’ve got time." She does not look away from the fog.' },
       ],
       act: {
         ivo: [{ at: 'l06-0.45', over: 0.5, pose: { head: { pitch: -0.05, yaw: 0.85 } } }],
@@ -136,27 +143,20 @@ export const F005: Script = {
     {
       id: 's05',
       scene: 'night',
-      what: 'Ivo’s face as the rest go by: District 6 blue, District 7 green, District 9 amber, District 11 lime, District 12 orange, each colour washing over him in turn. Off, Tally counts them all. The last face goes out and the fog is dark, and he is still looking at it.',
+      what: 'Ivo’s face as the rest go by: District 6 blue, District 7 green, District 9 amber, District 11 lime, District 12 orange, each colour washing over him in turn. Off, Tally counts them all on her fingers, without a word. The last face goes out and the fog is dark, and he is still looking at it.',
       camera: 'Close on Ivo from out over the drop; a slow push in.',
-      sound: 'The face tone, five times. Her count, steady again, and her fingers. The fog going out, a soft drop in the air.',
-      lead: 0.6,
-      hold: 0.8,
-      lines: [
-        { id: 'l08', who: 'tally-brenn', text: 'Four.', gain: -6 },
-        { id: 'l09', who: 'tally-brenn', text: 'Five.', gain: -6, after: 0.36 },
-        { id: 'l10', who: 'tally-brenn', text: 'Six.', gain: -6, after: 0.36 },
-        { id: 'l11', who: 'tally-brenn', text: 'Seven.', gain: -6, after: 0.36 },
-        { id: 'l12', who: 'tally-brenn', text: 'Eight.', gain: -6, after: 0.36 },
-      ],
-      cues: [...counted('l08', -12), ...counted('l09', -12), ...counted('l10', -12), ...counted('l11', -12), ...counted('l12', -11)],
-      overlays: [{ at: 0.2, kind: 'tag', who: 'ivo-sett', text: 'IVO SETT', sub: '15 · DISTRICT 8', until: 'l12.end' }],
+      sound: 'The face tone, five times, and her fingers counting each, off; no words. The fog going out, a soft drop in the air.',
+      // No words: the five go by in the face tone and her fingers, off, counting them.
+      dur: 5.0,
+      cues: [{ at: 0.5, sound: 'face', gain: -12 }, { at: 1.09, sound: 'tap', gain: -27 }, { at: 1.2, sound: 'face', gain: -12 }, { at: 1.79, sound: 'tap', gain: -27 }, { at: 1.9, sound: 'face', gain: -12 }, { at: 2.49, sound: 'tap', gain: -27 }, { at: 2.6, sound: 'face', gain: -12 }, { at: 3.19, sound: 'tap', gain: -27 }, { at: 3.3, sound: 'face', gain: -11 }, { at: 3.89, sound: 'tap', gain: -27 }],
+      overlays: [{ at: 0.2, kind: 'tag', who: 'ivo-sett', text: 'IVO SETT', sub: '15 · DISTRICT 8', until: 4.2 }],
       // In front of his face, about on the line he looks along (up at the faces), not under his chin: from
       // the view's low lens his tipped-back head showed a bare dome and his short cap only as a rim.
       cam: {
         from: { pos: [24.8, 1.45, 46.95], look: [24.6, 0.82, 48.85], fov: 32 },
         to: { pos: [24.78, 1.45, 47.1], look: [24.6, 0.82, 48.85], fov: 31 },
       },
-      set: { view: 'ivo', faces: ['rollo', 'briony', 'hob', 'lettie', 'cole'], recordY: 540, facesOff: 'l12.end+0.45' },
+      set: { view: 'ivo', faces: ['rollo', 'briony', 'hob', 'lettie', 'cole'], recordY: 540, facesOff: 4.35 },
     },
     {
       id: 's06',
@@ -236,7 +236,7 @@ export const F005: Script = {
       dur: 2.3,
       lead: 0.6,
       hold: 0.4,
-      lines: [{ id: 'l19', who: 'ivo-sett', text: "They've seen us.", gain: -2, note: 'Out of breath, flat with fear.' }],
+      lines: [{ id: 'l19', who: 'ivo-sett', text: "They've seen us.", gain: -2, delivery: 'tight', note: 'Out of breath, flat with fear.' }],
       cues: steps([0.1, 0.38, 0.66, 0.94, 1.22, 1.5, 1.78, 2.06], -13),
       set: { view: 'flee', shake: 2.2 },
     },
@@ -250,7 +250,7 @@ export const F005: Script = {
       dur: 4.5,
       lead: 0.7,
       hold: 1.2,
-      lines: [{ id: 'l20', who: 'wynn-davey', text: "In. Quiet. Don't touch the walls.", gain: -4, note: 'A whisper, quick and practical. She has decided; it costs her.' }],
+      lines: [{ id: 'l20', who: 'wynn-davey', text: "In. Quiet. Don't touch the walls.", gain: -4, delivery: 'whisper', note: 'A whisper, quick and practical. She has decided; it costs her.' }],
       cues: [{ at: 0.15, sound: 'whistle2', gain: -12, pan: -0.15 }, ...steps(['l20.end+0.35', 'l20.end+0.6', 'l20.end+0.9', 'l20.end+1.15'], -15)],
       overlays: [
         { at: 0.5, kind: 'tag', who: 'wynn-davey', text: 'WYNN DAVEY', sub: '14 · DISTRICT 12', until: 'l20.end+0.3' },
@@ -299,8 +299,8 @@ export const F005: Script = {
       lead: 0.3,
       hold: 0.6,
       lines: [
-        { id: 'l22', who: 'wynn-davey', text: 'Four of us now.', gain: -4, note: 'Small, almost glad, testing it.' },
-        { id: 'l23', who: 'tor-ashlar', text: 'For now.', gain: -2, after: 0.5, note: 'Flat. Not a threat: arithmetic.' },
+        { id: 'l22', who: 'wynn-davey', text: 'Four of us now.', gain: -4, delivery: 'soft', note: 'Small, almost glad, testing it.' },
+        { id: 'l23', who: 'tor-ashlar', text: 'For now.', gain: -2, after: 0.5, delivery: 'flat', note: 'Flat. Not a threat: arithmetic.' },
       ],
       set: { view: 'four', lift: 1.4, fill: 0.5 },
     },
@@ -324,22 +324,21 @@ export const F005: Script = {
     {
       id: 's16',
       scene: 'night',
-      what: 'Night two, from inside the tunnel. The four sit in the mouth; beyond them the faces come onto the fog. District 2 red: Petra; Tor looks away. District 8 violet: Odile; Ivo’s head goes down. District 10, District 11. Tally counts. Wynn, deeper in, does not look up.',
+      what: 'Night two, from inside the tunnel. The four sit in the mouth; beyond them the faces come onto the fog. District 2 red: Petra; Tor looks away. District 8 violet: Odile; Ivo’s head goes down. District 10, District 11. Tally counts them on her fingers. Tor, not looking at her, says what he sees; she answers. Wynn, deeper in, does not look up.',
       camera: 'From inside the tunnel, low, past the four to the fog; a very slow creep.',
-      sound: 'The face tone. Tally’s count. Drips behind them.',
+      sound: 'The face tone and her fingers, four times. Two quiet voices. Drips behind them.',
       lead: 0.2,
       hold: 0.5,
       lines: [
         { id: 'l36', who: 'narrator', text: 'Night two. Four more faces.', note: 'Even. Logging it.' },
-        { id: 'l25', who: 'tally-brenn', text: 'One.', gain: -6, after: 0.6 },
-        { id: 'l26', who: 'tally-brenn', text: 'Two.', gain: -6, after: 0.6 },
-        { id: 'l27', who: 'tally-brenn', text: 'Three.', gain: -6, after: 0.6 },
-        { id: 'l28', who: 'tally-brenn', text: 'Four.', gain: -6, after: 0.6 },
+        { id: 'l25', who: 'tor-ashlar', text: 'You count every one.', gain: -3, after: 3.3, delivery: 'flat', note: 'Not looking at her. Not a question: he has watched her do it two nights running.' },
+        { id: 'l26', who: 'tally-brenn', text: 'Somebody should.', gain: -4, after: 0.5, delivery: 'soft', note: 'Simply. Her whole reason, in two words.' },
       ],
-      cues: [...counted('l25', -11), ...counted('l26', -11), ...counted('l27', -12), ...counted('l28', -12)],
+      // Four faces on her fingers, then his line and hers.
+      cues: [0.3, 1.0, 1.7, 2.4].flatMap((d, i) => [{ at: `l36.end+${d}`, sound: 'face', gain: i < 2 ? -11 : -12 }, { at: `l36.end+${(d + 0.59).toFixed(2)}`, sound: 'tap', gain: -27 }]),
       act: {
-        tor: [{ at: 'l25-0.3', over: 0.7, pose: { head: { pitch: 0.35, yaw: -0.9 } } }],
-        ivo: [{ at: 'l26-0.25', over: 0.8, pose: { head: { pitch: 0.55, yaw: 0 } } }],
+        tor: [{ at: 'l36.end', over: 0.7, pose: { head: { pitch: 0.35, yaw: -0.9 } } }],
+        ivo: [{ at: 'l36.end+0.75', over: 0.8, pose: { head: { pitch: 0.55, yaw: 0 } } }],
       },
       set: { view: 'mouth', faces: ['petra', 'odile', 'abe', 'rufus'], recordY: 1010 },
     },
