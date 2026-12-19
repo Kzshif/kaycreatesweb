@@ -61,6 +61,12 @@ export function setStatus(file, patch) {
 
 const out = (file, ...p) => path.join(UNAIRED, 'output', file, ...p);
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+/** Plates draw mouths from the words and the picture captions them, so neither may run on a timeline
+ * whose word timings the time stage dropped (it drops them whenever a line moves): align must run first. */
+const needWords = (tl) => {
+  if (tl.lines.some((l) => l.text || l.who) && !(tl.words ?? []).length) throw new Error('timeline has no word timings (a line moved since align ran): run the align stage first');
+  return tl;
+};
 const writeJson = (p, v) => {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n');
@@ -247,6 +253,7 @@ export const stages = {
     // Keep the word timings only if no line moved (mouth tracks are measured again below).
     const bare = (ls) => ls.map(({ mouth, ...l }) => l);
     if (old?.words && JSON.stringify(bare(old.lines)) === JSON.stringify(tl.lines)) tl.words = old.words;
+    else if (old?.words) console.log('  note  lines moved: word timings dropped, run align before plates and video');
     writeJson(out(sc.file, 'timeline.json'), tl);
     // How each spoken line moves its speaker's mouth, from its recording.
     py([path.join(UNAIRED, 'tools/mouth.py'), out(sc.file, 'timeline.json'), out(sc.file)]);
@@ -332,7 +339,7 @@ export const stages = {
   async plates(sc) {
     const { plates } = await import('./plates.mjs');
     const { closeBrowser } = await import('./render.mjs');
-    const r = await plates(sc, readJson(out(sc.file, 'timeline.json')));
+    const r = await plates(sc, needWords(readJson(out(sc.file, 'timeline.json'))));
     await closeBrowser();
     console.log(`  ${r.rendered} plates rendered${r.rendered ? ` in ${r.seconds.toFixed(0)}s` : ''}, ${r.cached} cached`);
   },
@@ -345,7 +352,7 @@ export const stages = {
   },
 
   async video(sc) {
-    const tl = readJson(out(sc.file, 'timeline.json'));
+    const tl = needWords(readJson(out(sc.file, 'timeline.json')));
     const { plates } = await import('./plates.mjs');
     const { picture } = await import('./video.mjs');
     const { closeBrowser } = await import('./render.mjs');
