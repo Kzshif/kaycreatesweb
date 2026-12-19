@@ -29,3 +29,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Agent worktrees (each is its own git checkout; their work is merged by hand)
+.claude/worktrees/
