@@ -7,7 +7,7 @@ import type { Pose } from '../three/figure/rig';
 import type { Cam, Lens, V3 } from '../three/Stage';
 
 /** Voices, by casting.json role id. */
-export type Role = 'narrator' | 'tally-brenn' | 'tor-ashlar' | 'ivo-sett' | 'margit-brenn' | 'nim-brenn' | 'tertius-bloom' | 'hollis-vale' | 'ilse-sett' | 'wynn-davey';
+export type Role = 'narrator' | 'tally-brenn' | 'tor-ashlar' | 'ivo-sett' | 'margit-brenn' | 'nim-brenn' | 'tertius-bloom' | 'hollis-vale' | 'ilse-sett' | 'wynn-davey' | 'davin-strake';
 
 /**
  * A moment inside a shot: seconds from the shot's start, or relative to one of its lines or to its
@@ -52,6 +52,10 @@ export type Key = {
   hold?: { R?: Held | null; L?: Held | null };
   /** Parts of the resting posture to let go of from here, so the pose sets them outright. */
   free?: Part[];
+  /** Hold back the figure's own life from this key on: 0..1 for all of it, or part by part (scenes/acting.ts Still). */
+  still?: import('../scenes/acting').Still;
+  /** Gestures from the acting library (scenes/acting.ts Gesture): reach, take, crouch. */
+  do?: import('../scenes/acting').Does;
 };
 
 export type Part = 'armL' | 'armR' | 'legL' | 'legR' | 'head' | 'lean';

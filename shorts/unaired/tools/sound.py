@@ -822,6 +822,45 @@ def amb_night():
     return norm(loopable(x), 0.5)
 
 
+def amb_train():
+    """Inside the dining car at speed, at dusk: the bogies' rumble, a rail joint every 0.91 s taken by
+    two wheelsets (da-dum), the china answering it on the table, the lacquer creaking, air rushing past
+    the windows. The joints are 22 to the loop's 20 s, so the rhythm runs straight through the seam."""
+    n = int(21.5 * SR)
+    t = np.arange(n) / SR
+    r = rng(461)
+    rumble = filt(brown(n, 462), "low", 170, 2) * (0.85 + 0.15 * np.sin(2 * np.pi * 0.37 * t)) * 0.9
+    roar = filt(r.standard_normal(n), "band", [90, 600], 2) * 0.06
+    air = wind(21.5, 463, 300, 1600, gust=0.08) * 0.28
+    joints = np.zeros(n)
+    china = np.zeros(n)
+    period = 20.0 / 22
+    m = int(0.09 * SR)
+    k = np.arange(m) / SR
+    thump = filt(r.standard_normal(m), "band", [45, 320], 2) * np.exp(-k / 0.026)
+    tick = filt(r.standard_normal(m), "band", [1800, 5200], 2) * np.exp(-k / 0.006)
+    q = int(0.5 * SR)
+    kq = np.arange(q) / SR
+    for i in range(int(21.5 / period) + 1):
+        at = 0.2 + i * period
+        for j, g in ((0, 1.0), (0.2, 0.75)):
+            place(joints, thump * g + tick * g * 0.6, at + j)
+        if i % 3 == 1:
+            ping = sum(np.sin(2 * np.pi * f0 * kq) * a for f0, a in ((3150, 1), (4730, 0.6), (6120, 0.3))) * np.exp(-kq / 0.07) * 0.012
+            place(china, ping, at + 0.02)
+    creaks = np.zeros(n)
+    p = 1.1
+    while p < 20.5:
+        cm = int(r.uniform(0.12, 0.3) * SR)
+        ck = np.arange(cm) / SR
+        f0 = r.uniform(260, 820)
+        c = filt(r.standard_normal(cm), "band", [f0 * 0.9, f0 * 1.1], 2) * np.sin(np.pi * ck / ck[-1]) ** 2
+        place(creaks, c * r.uniform(0.05, 0.12), p)
+        p += r.uniform(1.6, 3.8)
+    x = rumble * 0.5 + roar + air + joints * 2.6 + china + creaks
+    return norm(loopable(x), 0.6)
+
+
 # Ambiences: 20 s, loopable.
 
 def amb_square():
@@ -939,6 +978,7 @@ LIBRARY = {
     "knuckle": (knuckle, "Knuckles cracked slowly, one hand: three small dry pops."),
     "amb-tunnel": (amb_tunnel, "Ambience: inside a stone tunnel, dead air, drips near and far, a wick fluttering. Loops."),
     "amb-night": (amb_night, "Ambience: the quarry at night, a breath of wind, water far below, the fog's faint hum. Loops."),
+    "amb-train": (amb_train, "Ambience: inside a train's dining car at speed, rail joints, china on the table, creaks, wind. Loops."),
     "whoosh": (whoosh, "A whip pan: air torn past the lens, swept up and back down."),
     "punch": (punch, "A zoom cut's hit: a short low thump and a breath of air."),
 }

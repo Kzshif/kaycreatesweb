@@ -14,6 +14,7 @@ import { Birds, FogBank, Motes } from '../three/fx';
 import { mountains } from '../three/terrain';
 import { TurbineRidge } from '../three/sets/District5';
 import { BALL, MIC, ReapingSquare, ROPE_Z, SQUARE, penZ, squareCrowd } from '../three/sets/Square';
+import { SquareDress } from '../three/sets/SquareDress';
 import { Crowd, DRESS, crowdReactions, type CrowdSet } from '../three/figure/Crowd';
 import { Figure } from '../three/figure/Figure';
 import { actAs, camAt, kitOff, lensAt, pulses, setting, shotDepth, type Actor, type ShotCtx } from './acting';
@@ -155,6 +156,7 @@ export const SquareScene: React.FC<{ ctx: ShotCtx; width: number; height: number
         <TurbineRidge from={[-140, 0, 245]} to={[120, 0, 232]} count={9} h={50} frame={f} mat={far.turbine} light={far.beacon} seed={4} />
       </group>
       <ReapingSquare />
+      <SquareDress />
       <Crowd people={people.kids} glow={0.1} seed={21} faces={{ from: cam.pos, range: 11 }} dress={DRESS.reaping} life={1.2 * (cs.life ?? 1)} frame={f} react={react} murmur={cs.murmur} />
       <Crowd people={people.families} glow={0.08} seed={22} faces={{ from: cam.pos, range: 11 }} dress={DRESS.families} life={cs.life} frame={f} react={react} murmur={cs.murmur} />
       <Crowd people={people.keepers} glow={0.16} seed={23} life={0.25} frame={f} react={react} stance="attention" />

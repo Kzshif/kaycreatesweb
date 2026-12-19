@@ -14,5 +14,6 @@ export const SLOTS: Record<string, string[]> = {
   quarry: ['tally', 'tor', 'ivo', 'cameo', 'ansel'],
   night: ['tally', 'ivo', 'tor', 'wynn'],
   daytwo: ['tally', 'ivo', 'tor', 'wynn', 'ansel', 'petra', 'cameo', 'orrin', 'skerry', 'ada', 'lina', 'archivist'],
+  train: ['tally', 'davin', 'hollis'],
   tunnel: ['tally', 'ivo', 'tor', 'wynn', 'cameo', 'orrin', 'skerry', 'ada', 'lina'],
 };

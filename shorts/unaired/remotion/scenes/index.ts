@@ -17,6 +17,7 @@ import { QuarryScene } from './QuarryScene';
 import { NightScene } from './NightScene';
 import { DayTwoScene } from './DayTwoScene';
 import { TunnelScene } from './TunnelScene';
+import { TrainScene } from './TrainScene';
 import type { PlatedScene } from './plated';
 
 export type SceneProps = { ctx: ShotCtx; width: number; height: number };
@@ -37,4 +38,5 @@ export const SCENES: Record<PlatedScene, React.FC<SceneProps>> = {
   night: NightScene,
   daytwo: DayTwoScene,
   tunnel: TunnelScene,
+  train: TrainScene,
 };

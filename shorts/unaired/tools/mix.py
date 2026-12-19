@@ -57,7 +57,7 @@ LIB = UNAIRED / "sound"
 AMB = {"square": "amb-square", "goodbye": "amb-room", "platform": "amb-platform", "card": "amb-archive", "end": "amb-archive",
        "index": "amb-archive", "record": "amb-archive", "static": None, "prairie": "amb-prairie", "hall": "amb-hall", "capitol": "amb-capitol",
        "archive": "amb-archive", "tour": "amb-tour", "yard": "amb-yard", "corridor": "amb-capitol", "glassroom": "amb-capitol",
-       "interview": "amb-hall", "torroom": "amb-quarters", "quarry": "amb-quarry", "night": "amb-night", "daytwo": "amb-quarry", "tunnel": "amb-tunnel"}
+       "interview": "amb-hall", "torroom": "amb-quarters", "quarry": "amb-quarry", "night": "amb-night", "daytwo": "amb-quarry", "tunnel": "amb-tunnel", "train": "amb-train"}
 # How far each bed sits under the dialogue in the gaps, and under speech (dB).
 AMB_GAPS, AMB_UNDER = -10.0, -20.0
 DRONE_GAPS, DRONE_UNDER = -12.0, -22.0  # under the score as well as the words since v4
@@ -70,7 +70,7 @@ MUSIC_CLEAR = 12.0
 NARRATOR_ROOM = (0.3, 0.05)
 ROOM = {"square": (0.9, 0.09), "goodbye": (0.45, 0.12), "platform": (0.7, 0.1), "card": (0.25, 0.04), "end": (0.25, 0.04),
         "yard": (1.6, 0.16), "corridor": (0.9, 0.1), "glassroom": (0.6, 0.08), "interview": (1.2, 0.1), "torroom": (0.4, 0.06),
-        "quarry": (1.8, 0.13)}
+        "quarry": (1.8, 0.13), "train": (0.35, 0.08)}
 # The drone's chords (Hz). Before the turn: an open fifth with a ninth worrying at it. After: the
 # sixth chord, warmer and sadder. The end card: D minor, under the archive's D-F-E-A.
 CHORDS = {"before": [73.42, 110.0, 164.81], "after": [58.27, 87.31, 146.83], "end": [73.42, 110.0, 174.61]}

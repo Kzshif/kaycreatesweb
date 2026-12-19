@@ -6,7 +6,7 @@ import type { MouthTrack } from '../files/timing';
 import { atIn, easeFn } from '../files/timing';
 import type { Held } from '../three/figure/Figure';
 import { look } from '../three/figure/looks';
-import type { Pose } from '../three/figure/rig';
+import { ARM_REST, LEG_REST, bones, legTo, ss, trail, type Build, type Limb, type Pose } from '../three/figure/rig';
 import type { Cam, Lens, V3 } from '../three/Stage';
 
 /** A line placed in shot time (seconds from the cut). */
@@ -64,17 +64,121 @@ const toward = (from: unknown, to: unknown, w: number): unknown => {
 /** When a key starts, in shot seconds. */
 export const keyAt = (k: Key, ctx: Pick<ShotCtx, 'lines' | 'dur'>) => atIn(k.at, ctx.lines, ctx.dur);
 
+/** How much of a figure's own life to hold back from a key on (Key.still): 0..1 for all of it, or part by part. */
+export type Still = number | { body?: number; head?: number; armL?: number; armR?: number };
+
 /**
- * The actor at the shot time: the scene's base, with every key that has started applied in order.
- * `posture` is the figure's resting posture: a key that frees a part folds that part of the posture
- * into the pose first, so the limb starts its move from exactly where it was.
+ * A gesture from the acting library, played from its key's moment (Key.do). The key's `over` is how long
+ * the move in takes; `len`, how long it is held once there (reach and crouch: until a later gesture lets
+ * go); `back`, how long the return takes.
+ * - reach: a hand (`side`, default R) to a point in the world (`to`, metres). The head turns to it first
+ *   and lingers on it; the elbow gathers on the way, so the hand travels in an arc. Without `to`: let go.
+ * - take: reach for `to`; on contact the prop (`what`, default 'key') is in the hand, which carries it back.
+ * - crouch: down to a head height (`to`, metres off the floor: a child's) or by `amount` (0..1, default
+ *   0.7), feet planted, knees out, arms forward; `amount: 0` stands back up.
  */
-export function act(base: Actor, keys: Key[] | undefined, ctx: Pick<ShotCtx, 't' | 'lines' | 'dur'>, posture: Pose = {}): Actor {
-  if (!keys?.length) return base;
+export type Gesture =
+  | { g: 'reach'; side?: 'L' | 'R'; to?: V3; len?: number; back?: number }
+  | { g: 'take'; side?: 'L' | 'R'; to: V3; what?: Held; len?: number; back?: number }
+  | { g: 'crouch'; to?: number; amount?: number; len?: number; back?: number };
+export type Does = Gesture | Gesture[];
+type KeyX = Key & { still?: Still; do?: Does };
+type Bones = ReturnType<typeof bones> & { build: Build };
+type Hand = { to?: V3; w: number };
+type Limbs = 'armL' | 'armR' | 'legL' | 'legR';
+
+const ease = easeFn('inOut');
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const rotY = (v: V3, a: number): V3 => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], -v[0] * Math.sin(a) + v[2] * Math.cos(a)];
+const bonesOf = (who?: string): Bones => {
+  const lk = who ? look(who) : undefined;
+  const build: Build = { height: (lk?.heightCm ?? 170) / 100, ...(lk?.build ?? {}) };
+  return { ...bones(build), build };
+};
+
+/** How far into a gesture t is: `inn`, 0..1 on the way in; `out`, 0..1 on the way back. */
+const phase = (t: number, s: number, over: number, len: number, back: number) => ({
+  inn: over > 0 ? ease(clamp01((t - s) / over)) : t >= s ? 1 : 0,
+  out: Number.isFinite(len) ? ease(clamp01((t - s - over - len) / Math.max(back, 1e-3))) : 0,
+});
+
+/** Add `d` to a limb; a number neither the pose nor the posture names starts from the rig's default. */
+const bump = (pose: Pose, posture: Pose, part: Limbs, d: { fwd?: number; out?: number; bend?: number }): Limb => {
+  const rest = part.startsWith('arm') ? ARM_REST : LEG_REST;
+  const l: Limb = { ...(pose[part] ?? {}) };
+  for (const f of ['fwd', 'out', 'bend'] as const) if (d[f] !== undefined) l[f] = (l[f] ?? (posture[part]?.[f] === undefined ? rest[f] : 0)) + d[f]!;
+  return l;
+};
+
+/** The crouch (0..1) that brings the head down to `to` metres off the floor. */
+const crouchFor = (b: Bones, to: number) => clamp01((b.build.height - b.hr - to) / (0.62 * b.legLen + 0.03 * b.build.height));
+
+function play(gs: Gesture[], s: number, over: number | undefined, t: number, out: Actor, hands: Record<'L' | 'R', Hand>, crouch: { c: number }, b: Bones) {
+  for (const g of gs) {
+    if (g.g === 'crouch') {
+      const target = g.to !== undefined ? crouchFor(b, g.to) : clamp01(g.amount ?? 0.7);
+      const p = phase(t, s, over ?? 0.9, g.len ?? Infinity, g.back ?? 0.9);
+      crouch.c = (crouch.c + (target - crouch.c) * p.inn) * (1 - p.out);
+      continue;
+    }
+    const side = g.side ?? 'R';
+    const h = hands[side];
+    const take = g.g === 'take';
+    const inT = over ?? (take ? 0.7 : 0.8);
+    const p = phase(t, s, inT, g.len ?? (take ? 0.15 : Infinity), g.back ?? (take ? 0.9 : 0.8));
+    if (g.to) {
+      h.to = h.to && h.w > 0 ? lerpV(h.to, g.to, p.inn) : g.to;
+      h.w = (h.w + (1 - h.w) * p.inn) * (1 - p.out);
+    } else h.w *= 1 - p.inn;
+    if (take && t >= s + inT) out.hold[side] = g.what ?? 'key';
+  }
+}
+
+/** The gestures' share of the pose: the crouch, and each reaching hand with the head looking where it goes. */
+function gestures(a: Actor, hands: Record<'L' | 'R', Hand>, c: number, posture: Pose, b: Bones): Actor {
+  const reaching = (['L', 'R'] as const).filter((sd) => hands[sd].w > 1e-4 && hands[sd].to);
+  if (c <= 1e-4 && !reaching.length) return a;
+  const free = a.free ?? [];
+  const pst = (part: Limbs): Pose => (free.includes(part) ? {} : posture);
+  const quiet = { ...a.pose.quiet };
+  let pose: Pose = { ...a.pose, quiet };
+  if (c > 1e-4) {
+    // Knees and hips fold with the feet kept under the hips; the body leans in to balance, and the arms
+    // come forward over the knees and the head comes up later (squared: they arrive last).
+    const L = b.legLen;
+    const k = legTo(b.build, 0, L * (1 - 0.62 * c));
+    const k0 = legTo(b.build, 0, L);
+    const dl = { fwd: k.fwd - k0.fwd, out: 0.1 * c, bend: k.bend - k0.bend };
+    const da = { fwd: 0.5 * c * c, out: 0.1 * c, bend: 0.55 * c * c };
+    pose = { ...pose, lean: (pose.lean ?? 0) + 0.3 * c, head: { ...pose.head, pitch: (pose.head?.pitch ?? 0) - 0.28 * c * c } };
+    for (const part of ['legL', 'legR'] as const) pose[part] = bump(pose, pst(part), part, dl);
+    for (const part of ['armL', 'armR'] as const) pose[part] = bump(pose, pst(part), part, da);
+    quiet.body = Math.max(quiet.body ?? 0, c);
+  }
+  const reach: NonNullable<Pose['reach']> = {};
+  for (const sd of reaching) {
+    const h = hands[sd];
+    reach[sd] = { to: h.to!, w: h.w };
+    const d = rotY([h.to![0] - a.mark[0], h.to![1] - a.mark[1], h.to![2] - a.mark[2]], -a.facing);
+    const yaw = Math.max(-1, Math.min(1, Math.atan2(d[0], d[2])));
+    const pitch = Math.max(-0.45, Math.min(0.8, Math.atan2(b.build.height * 0.9 - d[1], Math.max(0.2, Math.hypot(d[0], d[2])))));
+    const hw = ss(0, 0.55, h.w);
+    pose.head = { ...pose.head, yaw: lerp(pose.head?.yaw ?? 0, yaw, 0.6 * hw), pitch: lerp(pose.head?.pitch ?? 0, pitch, 0.5 * hw) };
+    const arm = sd === 'L' ? 'armL' : 'armR';
+    quiet[arm] = Math.max(quiet[arm] ?? 0, h.w);
+    quiet.head = Math.max(quiet.head ?? 0, hw);
+  }
+  if (reaching.length) pose.reach = reach;
+  return { ...a, pose };
+}
+
+/** The keys at shot time t, gestures and all (act() adds the follow-through). */
+function core(base: Actor, timed: { k: KeyX; s: number }[], t: number, posture: Pose, b: Bones): Actor {
   const out: Actor = { ...base, pose: base.pose, hold: { ...base.hold }, free: [...(base.free ?? [])] };
-  const timed = keys.map((k) => ({ k, s: keyAt(k, ctx) })).sort((a, b) => a.s - b.s);
+  const hands: Record<'L' | 'R', Hand> = { L: { w: 0 }, R: { w: 0 } };
+  const crouch = { c: 0 };
   for (const { k, s } of timed) {
-    if (ctx.t < s) break;
+    if (t < s) break;
     for (const part of k.free ?? []) {
       if (out.free!.includes(part)) continue;
       out.free!.push(part);
@@ -82,13 +186,13 @@ export function act(base: Actor, keys: Key[] | undefined, ctx: Pick<ShotCtx, 't'
       if (rest !== undefined) out.pose = { ...out.pose, [part]: add(rest, (out.pose as Record<string, unknown>)[part]) } as Pose;
     }
     const over = k.over ?? 0;
-    const w = over <= 0 ? 1 : easeFn('inOut')((ctx.t - s) / over);
+    const w = over <= 0 ? 1 : easeFn('inOut')((t - s) / over);
     if (k.pose) out.pose = toward(out.pose, k.pose, w) as Pose;
     if (k.mark) out.mark = [lerp(out.mark[0], k.mark[0], w), lerp(out.mark[1], k.mark[1], w), lerp(out.mark[2], k.mark[2], w)];
     if (k.facing !== undefined) out.facing = lerp(out.facing, k.facing, w);
     if (k.breath !== undefined) out.breath = lerp(out.breath, k.breath, w);
     // A prop changes hands halfway through the key, so it is never in two hands or in none.
-    if (k.hold && ctx.t >= s + over / 2) {
+    if (k.hold && t >= s + over / 2) {
       for (const side of ['R', 'L'] as const) {
         if (side in k.hold) {
           const v = k.hold[side];
@@ -97,12 +201,39 @@ export function act(base: Actor, keys: Key[] | undefined, ctx: Pick<ShotCtx, 't'
         }
       }
     }
+    if (k.still !== undefined) {
+      const q = typeof k.still === 'number' ? { body: k.still, head: k.still, armL: k.still, armR: k.still } : k.still;
+      out.pose = toward(out.pose, { quiet: q }, w) as Pose;
+    }
+    if (k.do) play(([] as Gesture[]).concat(k.do), s, k.over, t, out, hands, crouch, b);
   }
+  return gestures(out, hands, crouch.c, posture, b);
+}
+
+/**
+ * The actor at the shot time: the scene's base, with every key that has started applied in order.
+ * `posture` is the figure's resting posture: a key that frees a part folds that part of the posture
+ * into the pose first, so the limb starts its move from exactly where it was. Gestures (Key.do) and
+ * calm (Key.still) play on top, and pose.lag carries the follow-through: how far a spring hung on the
+ * figure trails the moves the keys make (hair, scarf and coat tails swing with it in Figure).
+ */
+export function act(base: Actor, keys: Key[] | undefined, ctx: Pick<ShotCtx, 't' | 'lines' | 'dur'>, posture: Pose = {}, who?: string): Actor {
+  if (!keys?.length) return base;
+  const timed = (keys as KeyX[]).map((k) => ({ k, s: keyAt(k, ctx) })).sort((x, y) => x.s - y.s);
+  const b = bonesOf(who);
+  const out = core(base, timed, ctx.t, posture, b);
+  const f0 = out.facing;
+  const lag = trail((tau) => {
+    const a = core(base, timed, tau, posture, b);
+    const m = rotY(a.mark, -f0);
+    return [m[0], m[2], a.facing, a.pose.head?.yaw ?? 0, a.pose.head?.pitch ?? 0, a.pose.lean ?? 0];
+  }, ctx.t, { from: 0 });
+  if (lag.some((v) => Math.abs(v) > 1e-4)) out.pose = { ...out.pose, lag: { x: lag[0], z: lag[1], turn: lag[2], yaw: lag[3], pitch: lag[4], lean: lag[5] } };
   return out;
 }
 
 /** act() for a cast member: a key that frees a limb starts it from where their resting posture held it. */
-export const actAs = (who: string, base: Actor, keys: Key[] | undefined, ctx: Pick<ShotCtx, 't' | 'lines' | 'dur'>) => act(base, keys, ctx, look(who).posture);
+export const actAs = (who: string, base: Actor, keys: Key[] | undefined, ctx: Pick<ShotCtx, 't' | 'lines' | 'dur'>) => act(base, keys, ctx, look(who).posture, who);
 
 /** A short, sharp movement that peaks at each given time: a tap of two fingers, a flinch. */
 export const pulses = (t: number, at: number[], width = 0.12) => at.reduce((m, a) => Math.max(m, Math.exp(-(((t - a) / width) ** 2))), 0);

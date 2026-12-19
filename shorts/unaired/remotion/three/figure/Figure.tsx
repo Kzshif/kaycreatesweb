@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { C, districtHex, mix } from '../../kit/tokens';
 import { hash } from '../../kit/noise';
 import { add, dot, layer, len, norm, Pose, qRot, scale, solve, sub, V, type Brows, type Mouth, type Skeleton } from './rig';
-import { Speech, voiceMouth } from './speech';
+import { Speech, voiceAccent, voiceMouth } from './speech';
+import { layerLife, life, reachArms, trail } from './rig';
 import { HANGING, hairParts, look as getLook, type Hair as HairKind, type Kit, type Look } from './looks';
 import { CameraPos } from '../Stage';
 
@@ -851,6 +852,8 @@ const BROW_ELEVATION = 0.5;
  * elevation on the head) at which they still clear them. Hair on the crown or behind it never meets them.
  */
 const HAIR_CLEARS: Partial<Record<HairKind, number>> = { 'fringe-flick': 0.6, swept: 0.6, crop: 0.66, 'flat-crown': 0.7, bowl: 0.66, cap: 0.63, 'cap-short': 0.63 };
+/** Hair that stands up from the crown, and so trails the head and swings past on a stop. */
+const TUFTS = new Set<string>(['cowlick', 'straw', 'spikes3', 'crest', 'topknot', 'loop']);
 
 /** Props a hand can hold. */
 export type Held = 'key' | 'slip' | 'card' | 'thread' | 'stylus' | 'blade' | 'whet';
@@ -866,21 +869,36 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
   const mats = useMats(lk, glow, accentHex);
   const seed = hash(lk.heightCm, lk.id.length, lk.id.charCodeAt(0));
 
-  // Life: breathing from the frame, a slow weight shift, and a little drift of the head.
+  // Life (rig.life): breathing, slow weight shifts, a head that wanders and now and then glances aside,
+  // a hand that will not keep still, all calmed by the pose's `quiet`. While they speak, a stressed word
+  // lifts the brows and dips the head a little. Hands sent to points in the world (pose.reach) land there.
   const t = frame / 30;
   const bpm = (lk.breath ?? 14) * (0.85 + 0.3 * seed);
   const ph = Math.sin(2 * Math.PI * (t * bpm) / 60 + seed * 6.28);
-  const sway = Math.sin(2 * Math.PI * t / (6.5 + seed * 3) + seed * 4) * 0.004;
-  const drift = Math.sin(2 * Math.PI * t / (4.1 + seed * 2) + seed * 9);
-  const life: Pose = {
-    shoulders: { raise: ph * 0.0032 * breath },
-    lean: -ph * 0.006 * breath,
-    sway,
-    head: { pitch: drift * 0.012, yaw: Math.sin(2 * Math.PI * t / 7.3 + seed) * 0.015 },
-  };
+  const speech = useContext(Speech);
+  const ownLife = life(frame, lk, breath, free ?? [], pose?.quiet);
+  const accent = voiceAccent(speech, who);
+  const talkPose: Pose | undefined = accent
+    ? { head: { pitch: (0.02 * accent.env + 0.045 * accent.onset) * accent.talk }, brows: { lift: (0.05 * accent.env + 0.2 * accent.onset) * accent.talk, inner: 0.05 * accent.onset * accent.talk } }
+    : undefined;
   const rest = free?.length ? Object.fromEntries(Object.entries(lk.posture).filter(([k]) => !free.includes(k as never))) : lk.posture;
-  const p = layer(rest as Pose, life, pose);
-  const sk = useMemo(() => solve({ height: lk.heightCm / 100, ...lk.build }, p), [JSON.stringify(p), lk]);
+  const bld = { height: lk.heightCm / 100, ...lk.build };
+  const p = reachArms(bld, layerLife(rest as Pose, ownLife, layer(pose, talkPose)), pose?.reach, at, facing);
+  const sk = useMemo(() => solve(bld, p), [JSON.stringify(p), lk]);
+  // Follow-through: what hangs off the figure trails its own life and the acting (pose.lag, from
+  // scenes/acting.ts), and swings past on a stop.
+  const H0 = lk.heightCm / 100;
+  const ownLag = trail((s) => {
+    const o = life(s * 30, lk, breath, free ?? [], pose?.quiet);
+    return [(o.sway ?? 0) * H0, o.head?.yaw ?? 0, o.head?.pitch ?? 0, o.lean ?? 0];
+  }, t, { win: 0.8 });
+  const lg = pose?.lag ?? {};
+  const lag = { x: ownLag[0] + (lg.x ?? 0), z: lg.z ?? 0, turn: lg.turn ?? 0, yaw: ownLag[1] + (lg.yaw ?? 0), pitch: ownLag[2] + (lg.pitch ?? 0), lean: ownLag[3] + (lg.lean ?? 0) };
+  const hangRot: [number, number, number] = [clamp(-4 * lag.z + lag.pitch + 0.8 * lag.lean, -0.07, 0.07), clamp(0.8 * lag.yaw + 0.3 * lag.turn, -0.1, 0.1), clamp(4 * lag.x, -0.07, 0.07)];
+  const tuftRot: [number, number, number] = [clamp(4 * lag.z + 1.6 * lag.pitch + 1.2 * lag.lean, -0.2, 0.2), 0, clamp(-4 * lag.x - 0.8 * lag.yaw, -0.2, 0.2)];
+  const trailOff: V = [clamp(1.5 * lag.x, -0.07, 0.07), 0, clamp(1.5 * lag.z + 0.3 * lag.lean, -0.07, 0.07)];
+  const trailing = (pts: V[]): V[] => pts.map((q, i) => add(q, scale(trailOff, Math.pow(i / Math.max(1, pts.length - 1), 1.4))));
+  const coatSwing: [number, number, number] = [clamp(1.6 * lag.x, -0.07, 0.07), clamp(1.6 * lag.z + 0.25 * lag.lean, -0.07, 0.07), clamp(0.5 * lag.turn, -0.25, 0.25)];
 
   const hr = sk.head.r;
   const H = sk.height;
@@ -919,7 +937,6 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
   // say (worried brows turn the corners down, a furrow presses the lips thin, brows flown up drop the
   // jaw), a lip pressed now and then, and the breath (hard breathing parts the lips). While one of
   // their own lines is spoken, the voice moves it and the expression shows through a little.
-  const speech = useContext(Speech);
   const bw = p.brows ?? {};
   const pant = Math.min(0.24, Math.max(0, (breath - 1.1) * 0.22));
   const pressT = 6 + seed * 5;
@@ -1013,14 +1030,28 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
         {lk.kit.includes('hood') ? null : (
           <>
             <group rotation={[-hairTip, 0, 0]}>
-              {tipParts.map((k) => (
-                <Hair key={k} kind={k} r={hr} mats={mats} frame={frame} />
-              ))}
+              {tipParts.map((k) =>
+                TUFTS.has(k) ? (
+                  // A tuft on the crown trails the head and swings past when it stops.
+                  <group key={k} position={[0, hr, 0]} rotation={tuftRot}>
+                    <group position={[0, -hr, 0]}>
+                      <Hair kind={k} r={hr} mats={mats} frame={frame} />
+                    </group>
+                  </group>
+                ) : (
+                  <Hair key={k} kind={k} r={hr} mats={mats} frame={frame} />
+                ),
+              )}
             </group>
             <group quaternion={hang}>
-              {hangParts.map((k) => (
-                <Hair key={k} kind={k} r={hr} mats={mats} frame={frame} />
-              ))}
+              {/* Hanging hair swings a little about the crown. */}
+              <group position={[0, hr, 0]} rotation={hangRot}>
+                <group position={[0, -hr, 0]}>
+                  {hangParts.map((k) => (
+                    <Hair key={k} kind={k} r={hr} mats={mats} frame={frame} />
+                  ))}
+                </group>
+              </group>
             </group>
           </>
         )}
@@ -1054,8 +1085,8 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
               <sphereGeometry args={[hr * 1.1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
             </mesh>
             <mesh geometry={BALL} material={mats.scarf} position={[0, -hr * 0.5, -hr * 0.92]} scale={[hr * 0.2, hr * 0.16, hr * 0.16]} castShadow={shadows} />
-            <Strand pts={[[hr * 0.05, -hr * 0.56, -hr * 0.96], [hr * 0.14, -hr * 0.86, -hr * 1.0], [hr * 0.2, -hr * 1.14, -hr * 0.93]]} r={hr * 0.065} mat={mats.scarf} seg={8} shadow={shadows} />
-            <Strand pts={[[-hr * 0.05, -hr * 0.56, -hr * 0.96], [-hr * 0.1, -hr * 0.9, -hr * 1.02], [-hr * 0.12, -hr * 1.24, -hr * 0.95]]} r={hr * 0.065} mat={mats.scarf} seg={8} shadow={shadows} />
+            <Strand pts={trailing([[hr * 0.05, -hr * 0.56, -hr * 0.96], [hr * 0.14, -hr * 0.86, -hr * 1.0], [hr * 0.2, -hr * 1.14, -hr * 0.93]])} r={hr * 0.065} mat={mats.scarf} seg={8} shadow={shadows} />
+            <Strand pts={trailing([[-hr * 0.05, -hr * 0.56, -hr * 0.96], [-hr * 0.1, -hr * 0.9, -hr * 1.02], [-hr * 0.12, -hr * 1.24, -hr * 0.95]])} r={hr * 0.065} mat={mats.scarf} seg={8} shadow={shadows} />
           </>
         ) : null}
       </group>
@@ -1109,7 +1140,7 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
             mat={mats.accent}
             shadow={shadows}
           />
-          <Strand pts={[inChest([hr * 0.3, hr * 0.05, hr * 0.48]), inChest([hr * 0.36, -hr * 1.0, hr * 0.62]), inChest([hr * 0.3, -hr * 2.0, hr * 0.6])]} r={hr * 0.09} mat={mats.accent} shadow={shadows} />
+          <Strand pts={trailing([inChest([hr * 0.3, hr * 0.05, hr * 0.48]), inChest([hr * 0.36, -hr * 1.0, hr * 0.62]), inChest([hr * 0.3, -hr * 2.0, hr * 0.6])])} r={hr * 0.09} mat={mats.accent} shadow={shadows} />
         </>
       ) : null}
 
@@ -1151,7 +1182,7 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
           <mesh material={mats.wool} position={add(sk.j.neck, qRot(sk.chestQ, [0, hr * 0.1, 0]))} quaternion={chestQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)))} castShadow={shadows}>
             <torusGeometry args={[hr * 0.6, hr * 0.3, 8, 16]} />
           </mesh>
-          <Strand pts={[inChest([hr * 0.35, -hr * 0.05, hr * 0.55]), inChest([hr * 0.5, -hr * 1.2, hr * 0.75]), inChest([hr * 0.42, -hr * 2.6, hr * 0.7])]} r={hr * 0.2} mat={mats.wool} shadow={shadows} />
+          <Strand pts={trailing([inChest([hr * 0.35, -hr * 0.05, hr * 0.55]), inChest([hr * 0.5, -hr * 1.2, hr * 0.75]), inChest([hr * 0.42, -hr * 2.6, hr * 0.7])])} r={hr * 0.2} mat={mats.wool} shadow={shadows} />
         </>
       ) : null}
 
@@ -1207,7 +1238,7 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
               <torusGeometry args={[hr * (0.54 - i * 0.05), hr * 0.17, 8, 18]} />
             </mesh>
           ))}
-          <Strand pts={[inChest([hr * 0.24, hr * 0.06, hr * 0.5]), inChest([hr * 0.32, -hr * 1.2, hr * 0.66]), inChest([hr * 0.28, -hr * 2.5, hr * 0.68]), inChest([hr * 0.24, -hr * 3.5, hr * 0.6])]} r={hr * 0.12} mat={mats.dark} shadow={shadows} />
+          <Strand pts={trailing([inChest([hr * 0.24, hr * 0.06, hr * 0.5]), inChest([hr * 0.32, -hr * 1.2, hr * 0.66]), inChest([hr * 0.28, -hr * 2.5, hr * 0.68]), inChest([hr * 0.24, -hr * 3.5, hr * 0.6])])} r={hr * 0.12} mat={mats.dark} shadow={shadows} />
         </>
       ) : null}
 
@@ -1243,7 +1274,7 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
       ) : null}
 
       {coat ? (
-        <Coat sk={sk} tone={mats.cloth} to={lk.coat?.to ?? 0.6} rolled={lk.id === 'davin-strake'} shadows={shadows} />
+        <Coat sk={sk} tone={mats.cloth} to={lk.coat?.to ?? 0.6} rolled={lk.id === 'davin-strake'} shadows={shadows} swing={coatSwing} />
       ) : null}
 
       {lk.kit.includes('cord-left') ? (
@@ -1282,7 +1313,7 @@ export const Figure: React.FC<FigureProps> = ({ who, at = [0, 0, 0], facing = 0,
 };
 
 /** A long coat hung from the shoulders: a low-poly lathe shell plus sleeves over the arm tubes. */
-const Coat: React.FC<{ sk: Skeleton; tone: Mat; to: number; rolled: boolean; shadows: boolean }> = ({ sk, tone, to, rolled, shadows }) => {
+const Coat: React.FC<{ sk: Skeleton; tone: Mat; to: number; rolled: boolean; shadows: boolean; swing?: [number, number, number] }> = ({ sk, tone, to, rolled, shadows, swing = [0, 0, 0] }) => {
   const H = sk.height;
   const sw = len(sub(sk.j.shoulderL, sk.j.shoulderR)) / 2;
   const top = sk.j.neck;
@@ -1299,8 +1330,22 @@ const Coat: React.FC<{ sk: Skeleton; tone: Mat; to: number; rolled: boolean; sha
     ];
     const g = new THREE.LatheGeometry(prof, 9);
     g.scale(1, 1, 0.62); // flatter front to back
+    // Below the waist the skirts trail the body (swing: x, z in metres at the hem, and a turn) and swing past it on a stop.
+    if (swing[0] || swing[1] || swing[2]) {
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        if (y >= -H * 0.3) continue;
+        const w = Math.pow(Math.min(1, (-y - H * 0.3) / Math.max(1e-3, drop - H * 0.3)), 1.5);
+        const a = swing[2] * w;
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        pos.setXYZ(i, x * Math.cos(a) + z * Math.sin(a) + swing[0] * w, y, -x * Math.sin(a) + z * Math.cos(a) + swing[1] * w);
+      }
+      g.computeVertexNormals();
+    }
     return g;
-  }, [H, sw, drop, sk.head.r]);
+  }, [H, sw, drop, sk.head.r, swing.map((v) => v.toFixed(3)).join()]);
   // The coat hangs: it follows the chest's lean but stays upright below the waist.
   const q = new THREE.Quaternion(...sk.chestQ).slerp(new THREE.Quaternion(), 0.45);
   const sleeves: React.ReactNode[] = [];

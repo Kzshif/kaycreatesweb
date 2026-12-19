@@ -2,9 +2,8 @@
 // crouching, and the arithmetic of poses. (QuarryScene, File 004, keeps its own copies so its cached
 // plates stay valid; move it onto these the next time File 004 is re-rendered.)
 import { look } from '../three/figure/looks';
-import { layer, solve, type Pose, type Skeleton } from '../three/figure/rig';
+import { layer, layerLife, life, reachArms, solve, type Pose, type Skeleton } from '../three/figure/rig';
 import type { V3 } from '../three/Stage';
-import { hash } from '../kit/noise';
 import type { Actor } from './acting';
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -112,21 +111,14 @@ export const strikes = (w: number, offset: number, from: number, to: number): nu
   return out.sort((a, b) => a - b);
 };
 
-/** The breathing and drift Figure adds on top of a pose (Figure.tsx), so a hand can be found exactly. */
-export const lifeOf = (who: string, frame: number, breath: number): Pose => {
-  const lk = look(who);
-  const seed = hash(lk.heightCm, lk.id.length, lk.id.charCodeAt(0));
-  const t = frame / 30;
-  const bpm = (lk.breath ?? 14) * (0.85 + 0.3 * seed);
-  const ph = Math.sin((2 * Math.PI * (t * bpm)) / 60 + seed * 6.28);
-  const sway = Math.sin((2 * Math.PI * t) / (6.5 + seed * 3) + seed * 4) * 0.004;
-  const drift = Math.sin((2 * Math.PI * t) / (4.1 + seed * 2) + seed * 9);
-  return { shoulders: { raise: ph * 0.0032 * breath }, lean: -ph * 0.006 * breath, sway, head: { pitch: drift * 0.012, yaw: Math.sin((2 * Math.PI * t) / 7.3 + seed) * 0.015 } };
-};
+/** The life Figure adds on top of a pose (rig.life, called as Figure calls it), so a hand can be found exactly. */
+export const lifeOf = (who: string, frame: number, breath: number, free: readonly string[] = [], quiet?: Pose['quiet']): Pose => life(frame, look(who), breath, free, quiet);
 /** The skeleton Figure will draw for this actor at this frame. */
 export const skeletonOf = (who: string, a: Actor, frame: number): Skeleton => {
   const lk = look(who);
   const rest = a.free?.length ? Object.fromEntries(Object.entries(lk.posture).filter(([k]) => !a.free!.includes(k as never))) : lk.posture;
-  return solve({ height: lk.heightCm / 100, ...lk.build }, layer(rest as Pose, lifeOf(who, frame, a.breath), a.pose));
+  const build = { height: lk.heightCm / 100, ...lk.build };
+  // As Figure draws it, bar the little dip of the head on a stressed word (the hands are the same).
+  return solve(build, reachArms(build, layerLife(rest as Pose, lifeOf(who, frame, a.breath, a.free ?? [], a.pose.quiet), a.pose), a.pose.reach, a.mark, a.facing));
 };
 export const jointOf = (sk: Skeleton, a: Actor, joint: keyof Skeleton['j']): V3 => addV(a.mark, rotY(sk.j[joint] as V3, a.facing));
