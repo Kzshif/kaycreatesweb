@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The 3D plates of a Short: every 3D shot rendered at full size on every frame, anti-aliased, and cached
 // per shot. (v1-v3 drew every second frame at two thirds size and blended the odd frames: thin lines
-// doubled up and shimmered, and the 1.5x enlargement softened them. Measured, not guessed.) A shot is drawn again only when something it depends on changes: its script entry, the
+// doubled up and shimmered, and the 1.5x enlargement softened them. Measured, not guessed.) A shot is drawn again only when something it depends on changes: its script entry (with the cues it draws from), the
 // timing of its lines, where it falls in the Short, the plate size or the 3D code. An interrupted run
 // picks up at the first missing frame.
 //
@@ -38,6 +38,14 @@ const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
  * scene leaves it unchanged.
  */
 const sceneHashes = new Map();
+
+/**
+ * The cue sounds a scene draws from, read from its source: cueTimes(ctx, 'face'), cueAt('cough'),
+ * sound === 'knock'. A plate that moves on a cue must be redrawn when the cue moves; until these were
+ * keyed, moving only a face cue left the old plates in place (nothing else in the key had changed).
+ */
+export const drawnSounds = (src) => new Set([...src.matchAll(/(?:cueTimes\(ctx,\s*|cueAt\(|\bsound === )'([a-z0-9-]+)'/g)].map((m) => m[1]));
+
 async function sceneHash(scene) {
   if (sceneHashes.has(scene)) return sceneHashes.get(scene);
   const { PLATED } = await loadTs(path.join(SRC, 'scenes/plated.ts'));
@@ -94,7 +102,8 @@ export async function platedShots(tl, sc = null) {
 /** Render whatever plates are missing or stale. Returns { rendered, cached, seconds }. */
 export async function plates(sc, tl, { scale = PLATE_SCALE, only = null, concurrency = plateConcurrency(), log = console.log } = {}) {
   const size = plateSize(scale);
-  // Only what a scene reads: descriptions, captions and sound cues never change a plate.
+  // Only what a scene reads: descriptions, captions and sound-only cues never change a plate. The cues a
+  // scene draws from (a face striking, a cough, a knock) do, and are keyed with the shot.
   const meta = { file: sc.file, district: sc.district, cast: sc.cast, continuity: sc.continuity, shots: sc.shots.map((s) => s.id) };
   const jobs = [];
   for (const ts of await platedShots(tl, sc)) {
@@ -102,10 +111,15 @@ export async function plates(sc, tl, { scale = PLATE_SCALE, only = null, concurr
     const t0 = ts.from / tl.fps;
     // Who speaks and how their mouth moves are drawn into the plate too.
     const lines = tl.lines.filter((l) => l.shot === ts.id).map((l) => ({ id: l.id, start: +(l.start - t0).toFixed(4), end: +(l.end - t0).toFixed(4), who: l.who, mouth: l.mouth ? sha1(JSON.stringify(l.mouth)) : null }));
-    const { scene, cam, lens, act, set } = sc.shots[ts.index];
+    const { scene, cam, lens, act, set, cues } = sc.shots[ts.index];
     const code = await sceneHash(scene);
     const looks = (await lookHash(code.src + JSON.stringify({ cast: sc.cast, set, act }))).hash;
-    const key = sha1(JSON.stringify({ code: code.hash, looks, size, meta, shot: { scene, cam, lens, act, set }, index: ts.index, from: ts.from, frames: ts.frames, lines }));
+    // The drawn cues by position (a scene may read them by index), sound-only ones as null; left out when
+    // there are none, so a shot that draws from no cue keeps the key it had before cues were keyed.
+    const reads = drawnSounds(code.src);
+    const drawn = (cues ?? []).map((c) => (reads.has(c.sound) ? [c.sound, c.at] : null));
+    const shot = { scene, cam, lens, act, set, ...(drawn.some(Boolean) ? { cues: drawn } : {}) };
+    const key = sha1(JSON.stringify({ code: code.hash, looks, size, meta, shot, index: ts.index, from: ts.from, frames: ts.frames, lines }));
     const dir = path.join(platesDir(sc.file), ts.id);
     const keyFile = path.join(dir, 'key.txt');
     if (!fs.existsSync(keyFile) || fs.readFileSync(keyFile, 'utf8') !== key) {
