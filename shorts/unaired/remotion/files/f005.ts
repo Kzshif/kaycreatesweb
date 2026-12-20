@@ -331,14 +331,15 @@ export const F005: Script = {
       hold: 0.5,
       lines: [
         { id: 'l36', who: 'narrator', text: 'Night two. Four more faces.', note: 'Even. Logging it.' },
-        { id: 'l25', who: 'tor-ashlar', text: 'You count every one.', gain: -3, after: 3.3, delivery: 'flat', note: 'Not looking at her. Not a question: he has watched her do it two nights running.' },
+        { id: 'l25', who: 'tor-ashlar', text: 'You count every one.', gain: -3, after: 2.0, delivery: 'flat', note: 'Not looking at her. Not a question: he has watched her do it two nights running.' },
         { id: 'l26', who: 'tally-brenn', text: 'Somebody should.', gain: -4, after: 0.5, delivery: 'soft', note: 'Simply. Her whole reason, in two words.' },
       ],
-      // Four faces on her fingers, then his line and hers.
-      cues: [0.3, 1.0, 1.7, 2.4].flatMap((d, i) => [{ at: `l36.end+${d}`, sound: 'face', gain: i < 2 ? -11 : -12 }, { at: `l36.end+${(d + 0.59).toFixed(2)}`, sound: 'tap', gain: -27 }]),
+      // The faces strike as the narrator logs them, from his first words: after them the mouth was dark
+      // for 2.5 s (the check's near-black stretch). Four on her fingers, then his line and hers.
+      cues: [0.35, 1.05, 1.75, 2.45].flatMap((d, i) => [{ at: `l36+${d}`, sound: 'face', gain: i < 2 ? -11 : -12 }, { at: `l36+${(d + 0.59).toFixed(2)}`, sound: 'tap', gain: -27 }]),
       act: {
-        tor: [{ at: 'l36.end', over: 0.7, pose: { head: { pitch: 0.35, yaw: -0.9 } } }],
-        ivo: [{ at: 'l36.end+0.75', over: 0.8, pose: { head: { pitch: 0.55, yaw: 0 } } }],
+        tor: [{ at: 'l36+0.2', over: 0.7, pose: { head: { pitch: 0.35, yaw: -0.9 } } }],
+        ivo: [{ at: 'l36+0.85', over: 0.8, pose: { head: { pitch: 0.55, yaw: 0 } } }],
       },
       // The view's own start, then a push of over half a metre to the three on the sill for the exchange,
       // easing round toward Tor: Tor left, Ivo centre, Tally right, the last face still whole on the fog
@@ -347,7 +348,8 @@ export const F005: Script = {
         from: { pos: [22.205, -10.31, -43.391], look: [19.8, -4.2, -10], fov: 50 },
         to: { pos: [22.21, -10.28, -42.79], look: [20.9, -4.6, -10], fov: 47 },
       },
-      set: { view: 'mouth', faces: ['petra', 'odile', 'abe', 'rufus'], recordY: 1010 },
+      // Captions at 1200, between the face's record line and the heads: at 1330 they sat on the speaker's bracket.
+      set: { view: 'mouth', faces: ['petra', 'odile', 'abe', 'rufus'], recordY: 1010, captionY: 1200 },
     },
     {
       id: 's17',
