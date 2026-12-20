@@ -76,8 +76,9 @@ export const F004: Script = {
       what: 'A cannon over black. The file card lands: THE 23RD HUNGER GAMES, File 3 of 10. The bar over the feed burns away: CUT AT 10:06. The bar over the reason stays. Then the stamp: UNAIRED.',
       camera: 'Flat, on the archive desk.',
       sound: 'The cannon first, alone. Then typewriter keys, the bar burning, the archive motif, the stamp.',
-      lead: 0.7,
-      hold: 0.3,
+      // 0.55 in, 0.45 after (was 0.7 and 0.3): the first line ends by 3 s, the card holds as long.
+      lead: 0.55,
+      hold: 0.45,
       lines: [{ id: 'l01', who: 'narrator', text: 'The twenty-third Hunger Games. Day one.', note: 'Archival calm. Reading the log, not telling a story.' }],
       cues: [
         { at: 0.05, sound: 'cannon', gain: -3 },
@@ -311,7 +312,8 @@ export const F004: Script = {
         { at: 'l12.end+0.55', until: 'l12.end+1.95', kind: 'fallen', who: 'fenn', text: '23RD HUNGER GAMES · DAY 1', remain: 22 },
         { at: 'l12.end+2.15', until: 'l12.end+3.55', kind: 'fallen', who: 'hob', text: '23RD HUNGER GAMES · DAY 1', remain: 21 },
       ],
-      set: { view: 'ledge', captionY: 1480 },
+      // 1468, not 1480: a two-word caption is set large, and at 1480 its foot reached 1540, into the buttons.
+      set: { view: 'ledge', captionY: 1468 },
     },
     {
       id: 's14',

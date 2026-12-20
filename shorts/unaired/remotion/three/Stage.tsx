@@ -2,7 +2,7 @@
 // (depth of field, bloom for the district lights, a vignette). Nothing here animates by itself:
 // every value comes from props computed from useCurrentFrame() by the caller.
 import { useFrame, useThree } from '@react-three/fiber';
-import { BloomEffect, DepthOfFieldEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
+import { BlendFunction, BloomEffect, DepthOfFieldEffect, Effect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { ThreeCanvas } from '@remotion/three';
 import { useCurrentFrame } from 'remotion';
 import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
@@ -10,6 +10,29 @@ import * as THREE from 'three';
 import { Air, type AirT } from './fx';
 
 export type V3 = [number, number, number];
+
+/**
+ * A ceiling on the scene's light, before anything spreads it. A sun glint on still water can pass the
+ * half-float buffer's limit (65504) and be stored as infinity; the bloom's blur and the depth of field
+ * then carry it, and the NaN it makes, across the whole frame, which renders black (File 004's drain:
+ * 18 black frames, measured). Capped here, and any NaN dropped, a glint stays a glint. SRC, not a mix:
+ * mixing infinity with anything is NaN again.
+ */
+const CEILING = 32;
+class CeilingEffect extends Effect {
+  constructor() {
+    super(
+      'CeilingEffect',
+      `uniform float ceiling;
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+  vec3 c = inputColor.rgb;
+  if (any(isnan(c))) c = vec3(0.0);
+  outputColor = vec4(min(c, vec3(ceiling)), inputColor.a);
+}`,
+      { blendFunction: BlendFunction.SRC, uniforms: new Map([['ceiling', new THREE.Uniform(CEILING)]]) },
+    );
+  }
+}
 
 export type Cam = {
   pos: V3;
@@ -64,6 +87,7 @@ const LensPass: React.FC<{ lens: Lens; exposure: number }> = ({ lens, exposure }
     // camera moves (measured: +20% render time for clean edges at full size).
     const c = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
     c.addPass(new RenderPass(scene, camera));
+    c.addPass(new EffectPass(camera, new CeilingEffect()));
     let dof: DepthOfFieldEffect | null = null;
     if (hasFocus) {
       dof = new DepthOfFieldEffect(camera, { worldFocusRange: 4, bokehScale: 3, resolutionScale: 0.5 });

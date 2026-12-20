@@ -325,7 +325,7 @@ export const F005: Script = {
       id: 's16',
       scene: 'night',
       what: 'Night two, from inside the tunnel. The four sit in the mouth; beyond them the faces come onto the fog. District 2 red: Petra; Tor looks away. District 8 violet: Odile; Ivo’s head goes down. District 10, District 11. Tally counts them on her fingers. Tor, not looking at her, says what he sees; she answers. Wynn, deeper in, does not look up.',
-      camera: 'From inside the tunnel, low, past the four to the fog; a very slow creep.',
+      camera: 'From inside the tunnel, low, past the four to the fog; a slow push in to the three on the sill, Wynn sliding to the edge.',
       sound: 'The face tone and her fingers, four times. Two quiet voices. Drips behind them.',
       lead: 0.2,
       hold: 0.5,
@@ -339,6 +339,13 @@ export const F005: Script = {
       act: {
         tor: [{ at: 'l36.end', over: 0.7, pose: { head: { pitch: 0.35, yaw: -0.9 } } }],
         ivo: [{ at: 'l36.end+0.75', over: 0.8, pose: { head: { pitch: 0.55, yaw: 0 } } }],
+      },
+      // The view's own start, then a push of over half a metre to the three on the sill for the exchange,
+      // easing round toward Tor: Tor left, Ivo centre, Tally right, the last face still whole on the fog
+      // (squared up to the mouth, it slid off the right edge); Wynn, deeper in, slides to the edge.
+      cam: {
+        from: { pos: [22.205, -10.31, -43.391], look: [19.8, -4.2, -10], fov: 50 },
+        to: { pos: [22.21, -10.28, -42.79], look: [20.9, -4.6, -10], fov: 47 },
       },
       set: { view: 'mouth', faces: ['petra', 'odile', 'abe', 'rufus'], recordY: 1010 },
     },
