@@ -334,12 +334,13 @@ export const F005: Script = {
         { id: 'l25', who: 'tor-ashlar', text: 'You count every one.', gain: -3, after: 2.0, delivery: 'flat', note: 'Not looking at her. Not a question: he has watched her do it two nights running.' },
         { id: 'l26', who: 'tally-brenn', text: 'Somebody should.', gain: -4, after: 0.5, delivery: 'soft', note: 'Simply. Her whole reason, in two words.' },
       ],
-      // The faces strike as the narrator logs them, from his first words: after them the mouth was dark
-      // for 2.5 s (the check's near-black stretch). Four on her fingers, then his line and hers.
-      cues: [0.35, 1.05, 1.75, 2.45].flatMap((d, i) => [{ at: `l36+${d}`, sound: 'face', gain: i < 2 ? -11 : -12 }, { at: `l36+${(d + 0.59).toFixed(2)}`, sound: 'tap', gain: -27 }]),
+      // The first face strikes on the cut and the rest as the narrator logs them: after his line the mouth
+      // was dark for 2.5 s, and even from his first words for 1.0 s (the check's near-black stretch, which
+      // fails at a second). Four on her fingers, then his line and hers.
+      cues: [0.1, 0.8, 1.5, 2.2].flatMap((d, i) => [{ at: d, sound: 'face', gain: i < 2 ? -11 : -12 }, { at: +(d + 0.59).toFixed(2), sound: 'tap', gain: -27 }]),
       act: {
-        tor: [{ at: 'l36+0.2', over: 0.7, pose: { head: { pitch: 0.35, yaw: -0.9 } } }],
-        ivo: [{ at: 'l36+0.85', over: 0.8, pose: { head: { pitch: 0.55, yaw: 0 } } }],
+        tor: [{ at: 0, over: 0.7, pose: { head: { pitch: 0.35, yaw: -0.9 } } }],
+        ivo: [{ at: 0.65, over: 0.8, pose: { head: { pitch: 0.55, yaw: 0 } } }],
       },
       // The view's own start, then a push of over half a metre to the three on the sill for the exchange,
       // easing round toward Tor: Tor left, Ivo centre, Tally right, the last face still whole on the fog
