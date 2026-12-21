@@ -1,0 +1,12 @@
+# Real client data must never be committed to this repo.
+#
+# The blank template (uber-self-assessment-workbook.xlsx) and the guides ARE
+# tracked. Everything below is working papers containing someone's financial
+# details and belongs on an encrypted disk, not in version control.
+
+clients/
+working-papers/
+*-filled.xlsx
+*-2025-26.xlsx
+*.pdf
+*.csv
